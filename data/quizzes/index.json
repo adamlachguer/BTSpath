@@ -705,6 +705,14 @@
       "demo": false
     },
     {
+      "id": "linux-s3-archivage",
+      "file": "linux-s3-sauvegarde.json",
+      "title": "Archivage et compression",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-archivage2",
+      "demo": false
+    },
+    {
       "id": "linux-s3-synthese",
       "file": "linux-s3-synthese.json",
       "title": "Synthèse — administration d'un serveur",

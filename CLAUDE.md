@@ -65,7 +65,7 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
 - Done (quiz): every chapter that has text (86). LINUX CHP1–5, CHP16, CHP17 · NETWORK all (S1 ch1–7, IPv4, transport, application, VLSM, EIGRP; S2 ch1–7, 10, 11; S3 ch1–7). Older: LINUX CHP6, S3 Noyau, Démarrage, Systèmes de fichiers, Quotas (+Samba/NFS in same PDF), RAID, LVM · NETWORK S3 Ch3 VLAN · SEP S1 complete (S41 Chap1, Chap3–12; no Chap2 file exists) · SEP S2 complete (S42 Chap1–13) · SEP S3 complete (S43 Chap1–10) · SEP S4 complete (S44 Chap1–2, Chap4–10; no Chap3 file exists).
 - LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions, not
   committed): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
-  synthese (10 each; synthese uses chapterId chap-9-quotas). Old course-based S3 quizzes were replaced.
+  synthese (10 each; synthese uses chapterId chap-9-quotas; archivage2 chapter reuses `linux-s3-sauvegarde.json`). Old course-based S3 quizzes were replaced.
 - SEP S4: skipped Chap1 exercise "nom complet Alain Post" (DN order reversed vs the course slide), Chap2 last
   exercise and Chap6 "mettre à jour une application publiée" (no answer in the course).
 - SEP S3: Chap1 is short (tool said "probably scanned" but text was enough for 11 questions); Chap10 short (10 q).
