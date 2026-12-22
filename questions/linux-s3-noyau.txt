@@ -1,0 +1,369 @@
+QUIZ — Le noyau Linux
+Linux · Semestre 3 · Chapitre 1. Questions tirées du support de cours.
+
+1. Sous quelle licence le noyau Linux est-il diffusé ?
+   A) GNU General Public License (GPL) version 2.0  <-- bonne réponse
+   B) Licence BSD
+   C) Licence commerciale de Linus Torvalds
+   D) Licence Apache 2.0
+
+2. Jusqu'à la version 2.6, que signifie un numéro de version mineure pair ?
+   A) Un noyau stable  <-- bonne réponse
+   B) Un noyau en développement
+   C) Un correctif de sécurité
+   D) Une version majeure
+   Explication : Un nombre pair indique un noyau stable, un nombre impair un noyau en développement.
+
+3. Parmi les quatre méthodes pour configurer un noyau, laquelle est la plus facile et la plus courante ?
+   A) La modification dynamique des paramètres  <-- bonne réponse
+   B) La construction d'un noyau à partir de zéro
+   C) Le chargement de modules à la volée
+   D) Le passage de paramètres par LILO ou GRUB
+   Explication : La construction à partir des sources est au contraire la plus difficile et la moins souvent nécessaire.
+
+4. Dans quel répertoire se trouvent les paramètres du noyau modifiables dynamiquement ?
+   A) /proc/sys  <-- bonne réponse
+   B) /boot
+   C) /lib/modules
+   D) /etc/init.d
+
+5. Pourquoi une modification faite dans /proc/sys est-elle perdue au redémarrage ?
+   A) Car /proc est un système de fichiers virtuel qui n'existe qu'en mémoire centrale  <-- bonne réponse
+   B) Car /proc est effacé par fsck
+   C) Car le noyau est recompilé à chaque démarrage
+   D) Car /proc est monté en lecture seule
+
+6. Quel fichier permet de mémoriser les paramètres du noyau à appliquer au démarrage ?
+   A) /etc/sysctl.conf  <-- bonne réponse
+   B) /etc/inittab
+   C) /etc/modprobe.conf
+   D) /boot/grub/grub.conf
+
+7. Quel paramètre active ou désactive le routage entre les cartes réseaux ?
+   A) /proc/sys/net/ipv4/ip_forward  <-- bonne réponse
+   B) /proc/sys/net/ipv4/icmp_echo_ignore_all
+   C) /proc/sys/kernel/hostname
+   D) /proc/sys/fs/file-max
+   Explication : icmp_echo_ignore_all bloque les réponses au ping ; ip_forward active le routage.
+
+8. Dans quel fichier sont stockées les informations de configuration du noyau ?
+   A) Le fichier .config à la racine du répertoire source  <-- bonne réponse
+   B) Le fichier Makefile
+   C) Le fichier System.map
+   D) Le fichier /etc/sysctl.conf
+   Explication : Il est déconseillé de le modifier à la main : on utilise make config, make menuconfig, etc.
+
+9. Avec make config, que signifie la réponse « m » ?
+   A) Construire un module chargé de façon dynamique  <-- bonne réponse
+   B) Intégrer la fonction directement dans le noyau
+   C) Ne pas activer la fonction
+   D) Afficher l'aide de la fonction
+
+10. Que fait make oldconfig ?
+   A) Il construit une configuration basée sur une configuration pré-construite  <-- bonne réponse
+   B) Il restaure l'ancien noyau
+   C) Il supprime le fichier .config
+   D) Il ouvre une interface graphique
+
+11. Quels outils de configuration du noyau utilisent une interface graphique ?
+   A) make gconfig et make xconfig  <-- bonne réponse
+   B) make menuconfig et make config
+   C) make oldconfig et make install
+   D) make modules_install et make
+   Explication : make menuconfig fonctionne en mode console avec les touches fléchées.
+
+12. Quelle est la différence entre insmod et modprobe ?
+   A) modprobe charge aussi les dépendances du module, insmod ne les gère pas  <-- bonne réponse
+   B) insmod charge les dépendances, modprobe non
+   C) modprobe ne fait que lister les modules
+   D) Il n'y a aucune différence
+   Explication : insmod vfat.ko échoue si fat.ko n'est pas chargé ; modprobe vfat charge automatiquement fat.
+
+13. Quelle commande met à jour le fichier modules.dep (dépendances entre modules) ?
+   A) depmod  <-- bonne réponse
+   B) lsmod
+   C) modinfo
+   D) rmmod
+
+============================================================
+TERMINAL — Le noyau Linux — les exemples du cours
+Refais les exemples du chapitre 1, dans l'ordre du cours : paramètres dynamiques, construction et installation du noyau 2.6.35.5, mise à jour par patch, puis gestion des modules (fat / vfat).
+
+Étape 1 — 3. Modification dynamique des paramètres
+   Tâche : Fixe à 32768 le nombre maximal de fichiers que le système peut ouvrir simultanément (fichier /proc/sys/fs/file-max).
+   Commande : # echo 32768 > /proc/sys/fs/file-max
+   (accepté aussi : echo 32768 >/proc/sys/fs/file-max)
+   Indice : echo valeur > fichier
+
+Étape 2 — 3. Modification dynamique des paramètres
+   Tâche : Avec la commande sysctl, donne la valeur 1 au paramètre ip_forward pour activer le routage.
+   Commande : # sysctl -w net.ipv4.ip_forward=1
+   Indice : sysctl -w nom.du.parametre=valeur
+
+Étape 3 — 4. Construction d'un noyau Linux
+   Tâche : Décompresse et extrais l'archive linux-2.6.35.5.tar.bz2.
+   Commande : $ tar xjfv linux-2.6.35.5.tar.bz2
+   (accepté aussi : tar -xjfv linux-2.6.35.5.tar.bz2)
+   (accepté aussi : tar xvjf linux-2.6.35.5.tar.bz2)
+   (accepté aussi : tar -xvjf linux-2.6.35.5.tar.bz2)
+   (accepté aussi : tar xjvf linux-2.6.35.5.tar.bz2)
+   (accepté aussi : tar -xjvf linux-2.6.35.5.tar.bz2)
+   Indice : tar avec les options x, j, f, v.
+
+Étape 4 — 4. Construction d'un noyau Linux
+   Tâche : Entre dans le répertoire créé par l'extraction.
+   Commande : $ cd linux-2.6.35.5/
+   (accepté aussi : cd linux-2.6.35.5)
+   Indice : cd + nom du répertoire.
+
+Étape 5 — 4. Construction d'un noyau Linux
+   Tâche : Liste l'arborescence du code source.
+   Commande : $ ls
+   Indice : Commande de listage.
+   Sortie :
+      arch COPYING crypto drivers fs init Kbuild lib Makefile net REPORTING-BUGS
+      scripts sound usr block CREDITS Documentation firmware include ipc kernel
+      MAINTAINERS mm README samples security tools virt
+
+Étape 6 — 4.1.2 Make oldconfig
+   Tâche : Construis la configuration du nouveau noyau à partir de la configuration pré-construite du noyau courant.
+   Commande : $ make oldconfig
+   Indice : make + old + config.
+   Sortie :
+      scripts/kconfig/conf -o arch/x86/Kconfig
+      # using defaults found in /boot/config-2.6.32-24-generic
+      /boot/config-2.6.32-24-generic:556:warning: symbol value 'm' invalid for
+      PCCARD_NONSTATIC
+      /boot/config-2.6.32-24-generic:3031:warning: symbol value 'm' invalid for
+      MFD_WM831X
+      /boot/config-2.6.32-24-generic:3032:warning: symbol value 'm' invalid for
+      MFD_WM8350
+      /boot/config-2.6.32-24-generic:3033:warning: symbol value 'm' invalid for
+      MFD_WM8350_I2C
+      /boot/config-2.6.32-24-generic:3038:warning: symbol value 'm' invalid for
+      AB3100_CORE
+      /boot/config-2.6.32-24-generic:3505:warning: symbol value 'm' invalid for
+      FB_VESA
+      /boot/config-2.6.32-24-generic:4174:warning: symbol value 'm' invalid for
+      MMC_RICOH_MMC
+      * Restart config...
+      * General setup
+      Prompt for development and/or incomplete code/drivers (EXPERIMENTAL)
+      [Y/n/?] y
+      Cross-compiler tool prefix (CROSS_COMPILE) [] (NEW)
+
+Étape 7 — 4.2 Compilation du noyau
+   Tâche : Compile le noyau avec la configuration définie.
+   Commande : $ make
+   Indice : Une seule commande, sans argument.
+
+Étape 8 — 4.3.1 Scripts d'installation
+   Tâche : Installe les modules dynamiques compilés (ils iront dans /lib/modules/2.6.35.5).
+   Commande : # make modules_install
+   Indice : make + modules_install
+
+Étape 9 — 4.3.1 Scripts d'installation
+   Tâche : Installe l'image du nouveau noyau.
+   Commande : # make install
+   Indice : make + install
+   Note : make install vérifie le noyau, l'installe dans /boot, crée les images RAM Disk et ajoute une entrée au chargeur de démarrage.
+
+Étape 10 — 4.3.2 Installation manuelle
+   Tâche : Installation manuelle : copie le noyau (architecture 386) dans /boot sous le nom vmlinuz-2.6.35.5.
+   Commande : # cp arch/i386/boot/bzImage /boot/vmlinuz-2.6.35.5
+   Indice : cp arch/i386/boot/bzImage …
+
+Étape 11 — 4.3.2 Installation manuelle
+   Tâche : Copie System.map dans /boot sous le nom System.map-2.6.35.5.
+   Commande : # cp System.map /boot/System.map-2.6.35.5
+   Indice : cp System.map …
+
+Étape 12 — 4.3.2 Installation manuelle
+   Tâche : Construis l'image initrd /boot/initrd-2.6.35.5.img à partir de /lib/modules/2.6.35.5.
+   Commande : # mkinitrd -o /boot/initrd-2.6.35.5.img /lib/modules/2.6.35.5
+   Indice : mkinitrd -o image répertoire_modules
+
+Étape 13 — 5. Mise à jour d'un noyau
+   Tâche : Va dans le répertoire source du noyau pour sauvegarder la configuration.
+   Commande : $ cd linux-2.6.35.5
+   (accepté aussi : cd linux-2.6.35.5/)
+   Indice : cd …
+
+Étape 14 — 5. Mise à jour d'un noyau
+   Tâche : Sauvegarde le fichier .config dans ../good_config.
+   Commande : $ cp .config ../good_config
+   Indice : cp source destination
+
+Étape 15 — 5. Mise à jour d'un noyau
+   Tâche : Décompresse le premier patch patch-2.6.35.5-6.bz2 (mode verbeux).
+   Commande : $ bzip2 -dv patch-2.6.35.5-6.bz2
+   (accepté aussi : bzip2 -vd patch-2.6.35.5-6.bz2)
+   (accepté aussi : bzip2 -d -v patch-2.6.35.5-6.bz2)
+   Indice : bzip2 -dv fichier.bz2
+
+Étape 16 — 5. Mise à jour d'un noyau
+   Tâche : Décompresse le second patch patch-2.6.35.6-7.bz2.
+   Commande : $ bzip2 -dv patch-2.6.35.6-7.bz2
+   (accepté aussi : bzip2 -vd patch-2.6.35.6-7.bz2)
+   (accepté aussi : bzip2 -d -v patch-2.6.35.6-7.bz2)
+   Indice : Même commande, autre fichier.
+
+Étape 17 — 5. Mise à jour d'un noyau
+   Tâche : Place-toi dans le répertoire linux-2.6.35.5.
+   Commande : $ cd linux-2.6.35.5
+   (accepté aussi : cd linux-2.6.35.5/)
+   Indice : cd …
+
+Étape 18 — 5. Mise à jour d'un noyau
+   Tâche : Applique le patch ../patch-2.6.35.5-6 (passage en 2.6.35.6).
+   Commande : $ patch -p1 < ../patch-2.6.35.5-6
+   (accepté aussi : patch -p1 <../patch-2.6.35.5-6)
+   Indice : patch -p1 < fichier_patch
+
+Étape 19 — 5. Mise à jour d'un noyau
+   Tâche : Examine le début du Makefile pour voir le changement de version.
+   Commande : $ head Makefile
+   Indice : head fichier
+
+Étape 20 — 5. Mise à jour d'un noyau
+   Tâche : Applique le patch ../patch-2.6.35.6-7 (passage en 2.6.35.7).
+   Commande : $ patch -p1 < ../patch-2.6.35.6-7
+   (accepté aussi : patch -p1 <../patch-2.6.35.6-7)
+   Indice : Même commande, second patch.
+
+Étape 21 — 6.1 lsmod
+   Tâche : Liste les modules actuellement chargés.
+   Commande : # lsmod
+   Indice : ls + mod
+   Sortie :
+      Module Size Used by
+      fglrx 1482380 70
+      nls_iso8859_1 8192 1
+      nls_cp437 9856 1
+      vfat 16128 1
+      fat 52636 1 vfat
+   Note : Le module fat est utilisé par le module vfat.
+
+Étape 22 — 6.1 lsmod
+   Tâche : Affiche le fichier virtuel que lsmod remet en forme.
+   Commande : # cat /proc/modules
+   Indice : Le fichier est dans /proc.
+   Sortie :
+      fglrx 1482380 60 - Live 0xf9a55000 (P)
+      nls_iso8859_1 8192 0 - Live 0xf94d0000
+      nls_cp437 9856 0 - Live 0xf94ed000
+
+Étape 23 — 6.2 depmod
+   Tâche : Cherche vfat dans le fichier modules.dep du noyau en cours (utilise $(uname -r)).
+   Commande : # grep vfat /lib/modules/$(uname -r)/modules.dep
+   Indice : grep vfat /lib/modules/$(uname -r)/…
+   Sortie :
+      /lib/modules/2.6.22.17-0.1-default/kernel/fs/vfat/vfat.ko:
+      /lib/modules/2.6.22.17-0.1-default/kernel/fs/fat/fat.ko
+   Note : vfat.ko dépend de fat.ko : fat.ko doit être chargé en premier.
+
+Étape 24 — 6.3 modinfo
+   Tâche : Affiche les informations sur le module vfat.
+   Commande : # modinfo vfat
+   Indice : mod + info
+   Sortie :
+      filename: /lib/modules/2.6.22.17-0.1-default/kernel/fs/fat/fat.ko
+      license: GPL
+      srcversion: 886B1B65F96E53415B5811C
+      depends:
+      supported: yes
+      vermagic: 2.6.22.17-0.1-default SMP mod_unload 586
+
+Étape 25 — 6.4 insmod
+   Tâche : Essaie de charger vfat.ko avec insmod.
+   Commande : # insmod vfat.ko
+   Indice : insmod fichier.ko
+   Sortie :
+      insmod: error inserting ’vfat.ko’: -1 Unknown symbol in module
+   Note : Erreur : vfat.ko dépend de fat.ko, et insmod ne gère pas les dépendances.
+
+Étape 26 — 6.4 insmod
+   Tâche : Charge d'abord le module fat.ko.
+   Commande : # insmod fat.ko
+   Indice : La dépendance d'abord.
+
+Étape 27 — 6.4 insmod
+   Tâche : Charge maintenant vfat.ko.
+   Commande : # insmod vfat.ko
+   Indice : Même commande qu'avant.
+
+Étape 28 — 6.4 insmod
+   Tâche : Vérifie que les modules fat sont chargés (lsmod filtré par grep).
+   Commande : # lsmod|grep fat
+   (accepté aussi : lsmod | grep fat)
+   Indice : lsmod | grep …
+   Sortie :
+      vfat 16128 0
+      fat 52636 1 vfat
+
+Étape 29 — 6.5 rmmod
+   Tâche : Essaie de décharger le module fat.
+   Commande : # rmmod fat
+   Indice : rmmod nom_module
+   Sortie :
+      ERROR: Module fat is in use by vfat
+
+Étape 30 — 6.5 rmmod
+   Tâche : Décharge d'abord le module vfat.
+   Commande : # rmmod vfat
+   Indice : Celui qui utilise fat.
+
+Étape 31 — 6.5 rmmod
+   Tâche : Décharge maintenant le module fat.
+   Commande : # rmmod fat
+   Indice : Il n'est plus utilisé.
+
+Étape 32 — 6.6 modprobe
+   Tâche : Vérifie qu'aucun module fat n'est chargé.
+   Commande : # lsmod|grep fat
+   (accepté aussi : lsmod | grep fat)
+   Indice : lsmod | grep …
+
+Étape 33 — 6.6 modprobe
+   Tâche : Charge vfat avec modprobe (fat sera chargé automatiquement).
+   Commande : # modprobe vfat
+   Indice : modprobe nom_module
+
+Étape 34 — 6.6 modprobe
+   Tâche : Vérifie les modules fat chargés.
+   Commande : # lsmod|grep fat
+   (accepté aussi : lsmod | grep fat)
+   Indice : lsmod | grep …
+   Sortie :
+      vfat 16128 0
+      fat 52636 1 vfat
+
+Étape 35 — 6.6 modprobe
+   Tâche : Décharge vfat et les modules dont il dépend.
+   Commande : # modprobe -r vfat
+   Indice : Option -r de modprobe.
+
+Étape 36 — 6.6 modprobe
+   Tâche : Vérifie que plus aucun module fat n'est chargé.
+   Commande : # lsmod|grep fat
+   (accepté aussi : lsmod | grep fat)
+   Indice : lsmod | grep …
+
+Étape 37 — 7. Paramètres depuis le chargeur de démarrage
+   Tâche : À l'invite LILO : charge le noyau « linux », avec la racine /dev/sda1 et deux cartes Ethernet (eth0, eth1).
+   Commande : LILO: linux root=/dev/sda1 ether=0,0,eth0 ether=0,0,eth1
+   Indice : linux root=… ether=0,0,eth0 ether=0,0,eth1
+
+Étape 38 — 7. Paramètres depuis le chargeur de démarrage
+   Tâche : Même chose avec GRUB : indique le noyau /vmlinuz et les mêmes paramètres.
+   Commande : grub> kernel /vmlinuz root=/dev/sda1 ether=0,0,eth0 ether=0,0,eth1
+   Indice : kernel /vmlinuz root=… ether=…
+
+Étape 39 — 7. Paramètres depuis le chargeur de démarrage
+   Tâche : Démarre le système.
+   Commande : grub> boot
+   Indice : Un seul mot.
+
+Étape 40 — DÉFI — Défi
+   Tâche : Retour au shell root : charge le module vfat avec toutes ses dépendances, en une seule commande.
+   Commande : # modprobe vfat
