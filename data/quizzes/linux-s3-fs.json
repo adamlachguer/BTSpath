@@ -1,90 +1,106 @@
 {
   "title": "Systèmes de fichiers Linux",
-  "description": "Linux · Semestre 3 · Chapitre 4. Questions tirées du support de cours.",
+  "description": "Linux · Semestre 3 · Chapitre 4. Questions de révision (cas pratiques).",
   "questions": [
     {
-      "question": "Qu'est-ce que ext3 ajoute par rapport à ext2 ?",
-      "choices": ["Un journal de transactions", "Le support des ACL", "Le chiffrement", "Le RAID"],
+      "question": "Une partition ext3 contient des données. On souhaite vérifier les erreurs sans les effacer.",
+      "choices": [
+        "umount /mnt/data puis e2fsck /dev/sdb1",
+        "mount -a puis mkfs /dev/sdb1",
+        "mkfs -t ext3 /dev/sdb1"
+      ],
       "answer": 0,
-      "explanation": "Le journal accélère les vérifications et la récupération en cas de crash."
+      "explanation": "mkfs recrée le filesystem ; e2fsck vérifie le filesystem démonté."
     },
     {
-      "question": "Quelle est la taille maximum de fichier en ext4 selon le cours ?",
-      "choices": ["16 téraoctets", "2 téraoctets", "8 exaoctets", "32 téraoctets"],
+      "question": "Un montage manuel réussit mais disparaît après redémarrage. Quelle correction ?",
+      "choices": [
+        "Ajouter une entrée correcte dans /etc/fstab",
+        "Reformater en ext3",
+        "Ajouter le disque dans /etc/inittab"
+      ],
       "answer": 0,
-      "explanation": "Elle passe de 2 To en ext3 à 16 To en ext4."
+      "explanation": "Le montage manuel ne définit pas la persistance."
     },
     {
-      "question": "Quel filesystem est le filesystem historique des serveurs Unix, avec 8 exaoctets maximum ?",
-      "choices": ["xfs", "reiserfs", "ext2", "proc"],
-      "answer": 0
-    },
-    {
-      "question": "Que permet de visualiser le filesystem virtuel /sys ?",
-      "choices": ["Des éléments systèmes liés aux périphériques", "Les fichiers des utilisateurs", "Les journaux de démarrage", "Les quotas de disque"],
+      "question": "Après une coupure, pourquoi ext3 est-il préférable à ext2 pour la récupération ?",
+      "choices": [
+        "Son journal facilite la récupération",
+        "Il interdit toute perte de données",
+        "Il duplique toutes les données sur deux disques"
+      ],
       "answer": 0,
-      "explanation": "/proc montre surtout les éléments liés aux processus (et des informations matériel)."
+      "explanation": "La journalisation ne remplace ni RAID ni sauvegarde."
     },
     {
-      "question": "Quelle commande crée un filesystem ext3 ?",
-      "choices": ["mke2fs -j device", "mke2fs device", "tune2fs -l device", "fsck -t ext3 device"],
+      "question": "Le montage /dev/sdb1 /mnt/data fonctionne en ro. Quel changement autorise l’écriture si les permissions le permettent ?",
+      "choices": [
+        "Utiliser rw au montage",
+        "Changer le dernier champ fstab à 0",
+        "Utiliser noauto"
+      ],
       "answer": 0,
-      "explanation": "Sans -j, mke2fs crée un filesystem ext2."
+      "explanation": "ro et rw déterminent le mode de montage."
     },
     {
-      "question": "Quelle option fait fonctionner e2fsck en mode non interactif ?",
-      "choices": ["-p", "-f", "-j", "-l"],
-      "answer": 0
-    },
-    {
-      "question": "Comment convertir un filesystem ext2 en ext3 ?",
-      "choices": ["tune2fs -j device", "mkfs -t ext3 device", "e2fsck -p device", "tune2fs -L device"],
+      "question": "Une entrée fstab contient noauto. Que se passe-t-il avec mount -a ?",
+      "choices": [
+        "Elle est ignorée",
+        "Elle est formatée",
+        "Elle est montée en lecture seule"
+      ],
       "answer": 0,
-      "explanation": "tune2fs ajoute un journal au filesystem ext2."
+      "explanation": "noauto exclut le montage automatique par mount -a."
     },
     {
-      "question": "Dans la sortie de tune2fs -l, quelle mention indique un filesystem ext3 ?",
-      "choices": ["has_journal", "large_file", "dir_index", "resize_inode"],
-      "answer": 0
-    },
-    {
-      "question": "Quelle différence entre le label et l'UUID d'un filesystem ?",
-      "choices": ["L'UUID est affecté automatiquement à la création, le label est donné par l'administrateur", "Le label est automatique, l'UUID est donné par l'administrateur", "Le label fait 128 bits", "L'UUID ne peut jamais être modifié"],
-      "answer": 0
-    },
-    {
-      "question": "Où se trouvent par défaut les règles de udev ?",
-      "choices": ["/etc/udev/rules.d", "/etc/udev/udev.conf", "/dev/disk", "/proc/udev"],
+      "question": "Une partition ext2 existante doit bénéficier de la journalisation sans recréer le filesystem. Quelle commande ?",
+      "choices": [
+        "tune2fs -j /dev/sdb1",
+        "mkswap /dev/sdb1",
+        "mkfs -t ext3 /dev/sdb1"
+      ],
       "answer": 0,
-      "explanation": "L'emplacement est précisé dans /etc/udev/udev.conf ; sans information, c'est /etc/udev/rules.d."
+      "explanation": "tune2fs -j ajoute un journal ; mkfs recrée le filesystem."
     },
     {
-      "question": "Quelle commande traite la défaillance physique d'un disque (défaut de surface) ?",
-      "choices": ["badblocks", "fsck", "tune2fs", "dmesg"],
+      "question": "On veut identifier les partitions d’un disque avant de choisir celle à monter. Quelle commande ?",
+      "choices": [
+        "fdisk -l",
+        "swapon -s",
+        "mount -a"
+      ],
       "answer": 0,
-      "explanation": "fsck répare les incohérences d'écriture ; badblocks référence les blocs physiquement défectueux."
+      "explanation": "fdisk -l affiche les tables de partitions ; mount -a monte les entrées configurées."
     },
     {
-      "question": "Dans /etc/fstab, quelle valeur du 6e champ (fsck) pour le filesystem monté sur / ?",
-      "choices": ["1", "2", "0", "6"],
-      "answer": 0,
-      "explanation": "1 pour /, 2 pour les autres, 0 pour ne jamais vérifier."
+      "question": "Le fichier fstab utilise un label pour identifier une partition. Comment définir ce label sur ext ?",
+      "choices": [
+        "mount -L DATA /dev/sdb1",
+        "tune2fs -L DATA /dev/sdb1",
+        "fsck -L DATA /dev/sdb1"
+      ],
+      "answer": 1,
+      "explanation": "tune2fs -L attribue un label au filesystem ext."
     },
     {
-      "question": "Quels périphériques de /etc/fstab ne sont pas montés par mount -a au démarrage ?",
-      "choices": ["Ceux qui ont l'option noauto", "Ceux qui ont l'option user", "Ceux de type swap", "Ceux qui ont l'option defaults"],
-      "answer": 0
+      "question": "Une partition vide réservée au swap doit devenir utilisable immédiatement. Quel ordre ?",
+      "choices": [
+        "swapon puis mkfs -t ext3",
+        "mkswap /dev/sdb2 puis swapon /dev/sdb2",
+        "mount puis swapoff"
+      ],
+      "answer": 1,
+      "explanation": "mkswap initialise le swap et swapon l’active."
     },
     {
-      "question": "Si le swap est placé sur une partition, de quel type doit-elle être créée ?",
-      "choices": ["82", "83", "8e", "fd"],
-      "answer": 0
-    },
-    {
-      "question": "Quelle commande affiche les espaces de swap utilisés ?",
-      "choices": ["swapon -s", "mkswap -s", "swapoff -a", "mount -s"],
-      "answer": 0,
-      "explanation": "On peut aussi lire le fichier /proc/swaps."
+      "question": "Le swap est actif mais doit être retiré avant une intervention. Comment vérifier puis désactiver ?",
+      "choices": [
+        "fdisk -l puis umount /dev/sdb2",
+        "mkswap puis mount -a",
+        "swapon -s puis swapoff /dev/sdb2"
+      ],
+      "answer": 2,
+      "explanation": "Le swap n’est pas un filesystem monté comme ext3."
     }
   ]
 }

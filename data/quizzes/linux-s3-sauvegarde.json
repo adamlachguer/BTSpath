@@ -1,0 +1,106 @@
+{
+  "title": "Sauvegarde, archivage et compression",
+  "description": "Linux · Semestre 3 · Sauvegarde. Questions de révision (cas pratiques).",
+  "questions": [
+    {
+      "question": "Regrouper cours/ dans une archive compressée puis vérifier son contenu sans extraction.",
+      "choices": [
+        "tar -czf cours.tar.gz cours puis tar -tzf cours.tar.gz",
+        "tar -xzf cours.tar.gz puis tar -czf cours.tar.gz cours",
+        "tar -cf cours.tar.gz cours puis gunzip cours.tar.gz"
+      ],
+      "answer": 0,
+      "explanation": "c crée, z compresse, t liste, f désigne le fichier."
+    },
+    {
+      "question": "Un collègue crée cours.tar avec tar -cf. Pourquoi la taille reste proche des originaux ?",
+      "choices": [
+        "Archivage sans compression",
+        "La commande a extrait les fichiers",
+        "Le RAID empêche la compression"
+      ],
+      "answer": 0,
+      "explanation": "tar sans option de compression regroupe les fichiers."
+    },
+    {
+      "question": "On possède cours.tar.gz et souhaite restaurer ses fichiers.",
+      "choices": [
+        "tar -czf cours.tar.gz cours",
+        "tar -tzf cours.tar.gz",
+        "tar -xzf cours.tar.gz"
+      ],
+      "answer": 2,
+      "explanation": "x extrait, t liste, c crée."
+    },
+    {
+      "question": "Le disque contenant les données et leur unique archive tombe en panne. Quel défaut ?",
+      "choices": [
+        "La sauvegarde est sur le même support que les originaux",
+        "Le format tar interdit la restauration",
+        "Il fallait uniquement gzip"
+      ],
+      "answer": 0,
+      "explanation": "Une copie indépendante protège contre la perte du support source."
+    },
+    {
+      "question": "gunzip cours.tar.gz a produit cours.tar. Que reste-t-il à faire pour récupérer les fichiers ?",
+      "choices": [
+        "tar -xf cours.tar",
+        "gzip cours.tar",
+        "tar -tf cours.tar"
+      ],
+      "answer": 0,
+      "explanation": "Décompression et extraction sont deux opérations distinctes."
+    },
+    {
+      "question": "On doit produire une archive non compressée puis la compresser séparément. Quel ordre ?",
+      "choices": [
+        "tar -cf cours.tar cours puis gzip cours.tar",
+        "gzip cours puis tar -xf cours.tar",
+        "tar -tf cours.tar puis gunzip cours.tar"
+      ],
+      "answer": 0,
+      "explanation": "tar regroupe les fichiers ; gzip compresse ensuite l’archive."
+    },
+    {
+      "question": "Un administrateur exécute tar -tzf cours.tar.gz. Que peut-il conclure si la liste apparaît ?",
+      "choices": [
+        "Une nouvelle archive a été créée.",
+        "Il peut consulter les membres sans les restaurer.",
+        "Tous les fichiers sont restaurés."
+      ],
+      "answer": 1,
+      "explanation": "t liste, z décompresse à la lecture et f désigne l’archive."
+    },
+    {
+      "question": "On souhaite restaurer uniquement cours/td.txt présent sous ce nom dans une archive tar. Quelle commande ?",
+      "choices": [
+        "tar -xf cours.tar cours/td.txt",
+        "tar -tf cours.tar cours/td.txt",
+        "tar -cf cours.tar cours/td.txt"
+      ],
+      "answer": 0,
+      "explanation": "x extrait le membre demandé, c crée et t liste."
+    },
+    {
+      "question": "Un fichier rapport.txt est compressé par gzip, sans tar. Comment le récupérer ?",
+      "choices": [
+        "gunzip rapport.txt.gz",
+        "tar -cf rapport.txt.gz rapport.txt",
+        "tar -xf rapport.txt.gz"
+      ],
+      "answer": 0,
+      "explanation": "gzip seul ne crée pas une archive tar."
+    },
+    {
+      "question": "Deux archives contiennent les mêmes fichiers, l’une est compressée. Laquelle permet une restauration ?",
+      "choices": [
+        "Seulement celle non compressée.",
+        "Les deux, avec les options adaptées.",
+        "Seulement celle compressée."
+      ],
+      "answer": 1,
+      "explanation": "La compression et la possibilité de restaurer sont deux propriétés distinctes."
+    }
+  ]
+}

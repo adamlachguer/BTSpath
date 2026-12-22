@@ -1,0 +1,106 @@
+{
+  "title": "Synthèse — administration d'un serveur",
+  "description": "Linux · Semestre 3 · Synthèse. Questions de révision (cas pratiques).",
+  "questions": [
+    {
+      "question": "Serveur de cours : quatre disques de 500 Gio, tolérance à une panne, volumes redimensionnables.",
+      "choices": [
+        "RAID 0 puis LVM",
+        "RAID 5 puis LVM puis filesystem",
+        "LVM seul sur les quatre disques"
+      ],
+      "answer": 1,
+      "explanation": "RAID 5 fournit 1500 Gio théoriques et tolère une panne ; LVM gère les volumes."
+    },
+    {
+      "question": "Les étudiants Windows doivent lire les cours, les postes Linux utilisent NFS. Quels fichiers serveur ?",
+      "choices": [
+        "/etc/sysctl.conf et /etc/mdadm.conf",
+        "/etc/fstab et /etc/inittab",
+        "/etc/samba/smb.conf et /etc/exports"
+      ],
+      "answer": 2,
+      "explanation": "Les configurations des deux services sont distinctes."
+    },
+    {
+      "question": "Un client NFS monte un export ro avec -o rw. Peut-il modifier les fichiers ?",
+      "choices": [
+        "Oui, le client remplace les droits serveur",
+        "Oui, si root_squash est activé",
+        "Non, le serveur impose ro"
+      ],
+      "answer": 2,
+      "explanation": "Le client ne peut pas augmenter les droits accordés par le serveur."
+    },
+    {
+      "question": "Une suppression accidentelle est immédiatement répercutée sur un miroir RAID 1. Comment restaurer ?",
+      "choices": [
+        "Utiliser une sauvegarde antérieure indépendante",
+        "Augmenter le VG",
+        "Retirer un disque du miroir après suppression"
+      ],
+      "answer": 0,
+      "explanation": "Le miroir réplique les modifications ; il ne conserve pas un historique."
+    },
+    {
+      "question": "Chaque soir à 22 h, archiver et compresser /cours vers un support de sauvegarde monté.",
+      "choices": [
+        "0 22 * * * tar -czf /mnt/backup/cours.tar.gz /cours",
+        "0 22 * * * tar -xzf /mnt/backup/cours.tar.gz",
+        "22 0 * * * tar -tzf /mnt/backup/cours.tar.gz"
+      ],
+      "answer": 0,
+      "explanation": "cron fixe l’horaire et tar crée l’archive compressée. Cet exemple écrase la copie précédente."
+    },
+    {
+      "question": "Un volume local doit être monté au démarrage avec quotas utilisateurs ; le partage NFS doit aussi être monté sur le client.",
+      "choices": [
+        "Configurer uniquement exports",
+        "Configurer fstab sur les machines concernées ; usrquota sur le filesystem local",
+        "Configurer uniquement smb.conf"
+      ],
+      "answer": 1,
+      "explanation": "fstab décrit les montages locaux et distants ; usrquota concerne le filesystem local."
+    },
+    {
+      "question": "Un partage Samba est en rw mais un utilisateur atteint son quota disque.",
+      "choices": [
+        "L’écriture peut échouer malgré writable = yes",
+        "Il suffit de rendre le partage visible",
+        "Samba annule les quotas"
+      ],
+      "answer": 0,
+      "explanation": "Les permissions de partage ne suppriment pas les limites du filesystem."
+    },
+    {
+      "question": "Associer les commandes de diagnostic à leur rôle.",
+      "choices": [
+        "lsmod : modules ; mdadm --detail : RAID ; vgdisplay : VG ; repquota : quotas",
+        "lsmod : RAID ; vgdisplay : quotas ; repquota : modules",
+        "mdadm --detail : Samba ; repquota : NFS"
+      ],
+      "answer": 0,
+      "explanation": "Chaque couche dispose de ses outils de consultation."
+    },
+    {
+      "question": "Après panne, le RAID est sain mais ext3 doit être contrôlé.",
+      "choices": [
+        "Recréer le RAID",
+        "Démonter le filesystem puis utiliser e2fsck sur son périphérique",
+        "Exécuter pvcreate sur le filesystem"
+      ],
+      "answer": 1,
+      "explanation": "Un RAID sain ne garantit pas l’intégrité du filesystem."
+    },
+    {
+      "question": "Les étudiants doivent consulter un partage sans modifier les cours ni obtenir les privilèges root distants.",
+      "choices": [
+        "NFS rw,no_root_squash ; Samba writable = yes",
+        "NFS async ; Samba browseable = no",
+        "NFS ro,root_squash ; Samba writable = no"
+      ],
+      "answer": 2,
+      "explanation": "Les permissions d’écriture et le traitement de root sont distincts de la visibilité et des performances."
+    }
+  ]
+}

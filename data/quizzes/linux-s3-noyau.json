@@ -1,77 +1,106 @@
 {
   "title": "Le noyau Linux",
-  "description": "Linux · Semestre 3 · Chapitre 1. Questions tirées du support de cours.",
+  "description": "Linux · Semestre 3 · Chapitre 1. Questions de révision (cas pratiques).",
   "questions": [
     {
-      "question": "Sous quelle licence le noyau Linux est-il diffusé ?",
-      "choices": ["GNU General Public License (GPL) version 2.0", "Licence BSD", "Licence commerciale de Linus Torvalds", "Licence Apache 2.0"],
-      "answer": 0
+      "question": "vfat dépend de fat, aucun des deux ne figure dans lsmod. Quelle action est la plus adaptée ?",
+      "choices": [
+        "rmmod fat",
+        "modprobe vfat",
+        "insmod vfat.ko seul"
+      ],
+      "answer": 1,
+      "explanation": "modprobe charge les dépendances nécessaires."
     },
     {
-      "question": "Jusqu'à la version 2.6, que signifie un numéro de version mineure pair ?",
-      "choices": ["Un noyau stable", "Un noyau en développement", "Un correctif de sécurité", "Une version majeure"],
+      "question": "lsmod indique fat utilisé par vfat. Les deux modules sont inutilisés par ailleurs. Quel ordre de retrait ?",
+      "choices": [
+        "rmmod fat puis rmmod vfat",
+        "insmod fat puis rmmod vfat",
+        "rmmod vfat puis rmmod fat"
+      ],
+      "answer": 2,
+      "explanation": "On retire le module dépendant avant sa dépendance."
+    },
+    {
+      "question": "Après sysctl -w net.ipv4.ip_forward=1, le réglage disparaît au redémarrage. Pourquoi ?",
+      "choices": [
+        "Le changement était temporaire ; configurer /etc/sysctl.conf",
+        "Il faut modifier /etc/fstab",
+        "Le noyau doit être recompilé"
+      ],
       "answer": 0,
-      "explanation": "Un nombre pair indique un noyau stable, un nombre impair un noyau en développement."
+      "explanation": "sysctl -w agit sur le noyau actif ; sysctl.conf sert à la configuration persistante étudiée."
     },
     {
-      "question": "Parmi les quatre méthodes pour configurer un noyau, laquelle est la plus facile et la plus courante ?",
-      "choices": ["La modification dynamique des paramètres", "La construction d'un noyau à partir de zéro", "Le chargement de modules à la volée", "Le passage de paramètres par LILO ou GRUB"],
-      "answer": 0,
-      "explanation": "La construction à partir des sources est au contraire la plus difficile et la moins souvent nécessaire."
+      "question": "Un pilote est disponible sous forme de module. Pourquoi le préférer à une recompilation ?",
+      "choices": [
+        "Changer la version du BIOS",
+        "Rendre le pilote indépendant du noyau",
+        "Ajouter la fonctionnalité au noyau actif sans reconstruire tout le noyau"
+      ],
+      "answer": 2,
+      "explanation": "Un module étend dynamiquement les fonctionnalités du noyau."
     },
     {
-      "question": "Dans quel répertoire se trouvent les paramètres du noyau modifiables dynamiquement ?",
-      "choices": ["/proc/sys", "/boot", "/lib/modules", "/etc/init.d"],
-      "answer": 0
+      "question": "uname -r affiche une version, lsmod affiche une liste. Quelle conclusion ?",
+      "choices": [
+        "Les deux listent les modules installés",
+        "Le premier identifie le noyau actif, le second ses modules chargés",
+        "lsmod affiche la version du noyau"
+      ],
+      "answer": 1,
+      "explanation": "Les commandes répondent à deux besoins distincts."
     },
     {
-      "question": "Pourquoi une modification faite dans /proc/sys est-elle perdue au redémarrage ?",
-      "choices": ["Car /proc est un système de fichiers virtuel qui n'existe qu'en mémoire centrale", "Car /proc est effacé par fsck", "Car le noyau est recompilé à chaque démarrage", "Car /proc est monté en lecture seule"],
-      "answer": 0
+      "question": "Un noyau doit être mis à jour en conservant les choix de configuration précédents. Quel outil est adapté ?",
+      "choices": [
+        "make install",
+        "make modules_install",
+        "make oldconfig"
+      ],
+      "answer": 2,
+      "explanation": "make oldconfig reprend la configuration précédente et demande les nouveaux choix."
     },
     {
-      "question": "Quel fichier permet de mémoriser les paramètres du noyau à appliquer au démarrage ?",
-      "choices": ["/etc/sysctl.conf", "/etc/inittab", "/etc/modprobe.conf", "/boot/grub/grub.conf"],
-      "answer": 0
+      "question": "Un administrateur souhaite connaître les dépendances déclarées d’un module avant de le charger. Quelle commande ?",
+      "choices": [
+        "lsmod",
+        "modinfo vfat",
+        "uname -r"
+      ],
+      "answer": 1,
+      "explanation": "modinfo décrit le module, notamment ses dépendances ; lsmod montre les modules chargés."
     },
     {
-      "question": "Quel paramètre active ou désactive le routage entre les cartes réseaux ?",
-      "choices": ["/proc/sys/net/ipv4/ip_forward", "/proc/sys/net/ipv4/icmp_echo_ignore_all", "/proc/sys/kernel/hostname", "/proc/sys/fs/file-max"],
-      "answer": 0,
-      "explanation": "icmp_echo_ignore_all bloque les réponses au ping ; ip_forward active le routage."
+      "question": "Après installation de nouveaux modules, les informations de dépendances doivent être recalculées. Quelle commande ?",
+      "choices": [
+        "make menuconfig",
+        "rmmod",
+        "depmod"
+      ],
+      "answer": 2,
+      "explanation": "depmod reconstruit les informations de dépendances utilisées par modprobe."
     },
     {
-      "question": "Dans quel fichier sont stockées les informations de configuration du noyau ?",
-      "choices": ["Le fichier .config à la racine du répertoire source", "Le fichier Makefile", "Le fichier System.map", "Le fichier /etc/sysctl.conf"],
-      "answer": 0,
-      "explanation": "Il est déconseillé de le modifier à la main : on utilise make config, make menuconfig, etc."
+      "question": "Le noyau est configuré mais pas encore compilé. Quel ordre suit le cours ?",
+      "choices": [
+        "make modules_install → make oldconfig → make",
+        "make install → make → make modules_install",
+        "make → make modules_install → make install"
+      ],
+      "answer": 2,
+      "explanation": "La compilation précède l’installation des modules et du noyau."
     },
     {
-      "question": "Avec make config, que signifie la réponse « m » ?",
-      "choices": ["Construire un module chargé de façon dynamique", "Intégrer la fonction directement dans le noyau", "Ne pas activer la fonction", "Afficher l'aide de la fonction"],
-      "answer": 0
-    },
-    {
-      "question": "Que fait make oldconfig ?",
-      "choices": ["Il construit une configuration basée sur une configuration pré-construite", "Il restaure l'ancien noyau", "Il supprime le fichier .config", "Il ouvre une interface graphique"],
-      "answer": 0
-    },
-    {
-      "question": "Quels outils de configuration du noyau utilisent une interface graphique ?",
-      "choices": ["make gconfig et make xconfig", "make menuconfig et make config", "make oldconfig et make install", "make modules_install et make"],
-      "answer": 0,
-      "explanation": "make menuconfig fonctionne en mode console avec les touches fléchées."
-    },
-    {
-      "question": "Quelle est la différence entre insmod et modprobe ?",
-      "choices": ["modprobe charge aussi les dépendances du module, insmod ne les gère pas", "insmod charge les dépendances, modprobe non", "modprobe ne fait que lister les modules", "Il n'y a aucune différence"],
-      "answer": 0,
-      "explanation": "insmod vfat.ko échoue si fat.ko n'est pas chargé ; modprobe vfat charge automatiquement fat."
-    },
-    {
-      "question": "Quelle commande met à jour le fichier modules.dep (dépendances entre modules) ?",
-      "choices": ["depmod", "lsmod", "modinfo", "rmmod"],
-      "answer": 0
+      "question": "Une option est intégrée statiquement au noyau, une autre est compilée comme module. Quelle différence ?",
+      "choices": [
+        "La première est toujours visible dans lsmod.",
+        "Les deux doivent être chargées par insmod.",
+        "La première est intégrée à l’image du noyau ; la seconde peut être chargée séparément."
+      ],
+      "answer": 2,
+      "explanation": "lsmod recense les modules chargés, pas les fonctionnalités intégrées statiquement."
     }
   ]
 }

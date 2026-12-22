@@ -1,0 +1,106 @@
+{
+  "title": "Maîtrise du temps — cron et at",
+  "description": "Linux · Semestre 3 · Planification des tâches. Questions de révision (cas pratiques).",
+  "questions": [
+    {
+      "question": "Exécuter /backup.sh à 7 h 45 du lundi au vendredi.",
+      "choices": [
+        "45 7 1-5 * * /backup.sh",
+        "45 7 * * 1-5 /backup.sh",
+        "7 45 * * 1-5 /backup.sh"
+      ],
+      "answer": 1,
+      "explanation": "Le dernier champ est le jour de semaine."
+    },
+    {
+      "question": "Une sauvegarde exceptionnelle demain à 14 h 17 et une sauvegarde quotidienne à 22 h.",
+      "choices": [
+        "Deux tâches cron quotidiennes",
+        "Deux tâches at sans reprogrammation",
+        "at 14:17 tomorrow ; cron : 0 22 * * * /backup.sh"
+      ],
+      "answer": 2,
+      "explanation": "at est ponctuel ; cron est récurrent."
+    },
+    {
+      "question": "La tâche at numéro 7 est erronée. On veut la supprimer sans toucher aux tâches récurrentes.",
+      "choices": [
+        "crontab -r",
+        "atq 7",
+        "atrm 7"
+      ],
+      "answer": 2,
+      "explanation": "atrm supprime une tâche at ; crontab -r supprime la table cron."
+    },
+    {
+      "question": "Comparer 15 * * * * et */15 * * * *.",
+      "choices": [
+        "La première à la minute 15 de chaque heure ; la seconde toutes les 15 minutes",
+        "La première tous les jours à 15 h",
+        "Les deux toutes les 15 minutes"
+      ],
+      "answer": 0,
+      "explanation": "Une valeur fixe et un pas ont des significations différentes."
+    },
+    {
+      "question": "Une tâche récurrente est absente de atq. Quelle vérification ?",
+      "choices": [
+        "crontab -l",
+        "atrm 1",
+        "lsmod"
+      ],
+      "answer": 0,
+      "explanation": "atq ne liste pas les tâches cron."
+    },
+    {
+      "question": "Une tâche doit s’exécuter à 8 h 05 et 8 h 35 chaque jour. Quelle expression ?",
+      "choices": [
+        "5,35 8 * * *",
+        "5-35 8 * * *",
+        "8 5,35 * * *"
+      ],
+      "answer": 0,
+      "explanation": "La liste des minutes sélectionne exactement deux instants."
+    },
+    {
+      "question": "Un script doit tourner le premier jour de chaque mois à 6 h.",
+      "choices": [
+        "0 6 1 * *",
+        "0 6 * 1 *",
+        "0 6 * * 1"
+      ],
+      "answer": 0,
+      "explanation": "Le troisième champ est le jour du mois."
+    },
+    {
+      "question": "Une tâche doit tourner chaque jour à 9 h et 17 h.",
+      "choices": [
+        "0 9,17 * * *",
+        "9,17 0 * * *",
+        "0 9-17 * * *"
+      ],
+      "answer": 0,
+      "explanation": "La liste sélectionne deux heures, pas toute la plage."
+    },
+    {
+      "question": "Un collègue veut supprimer une seule ligne cron mais conserver les autres. Quelle méthode ?",
+      "choices": [
+        "crontab -e et retirer la ligne",
+        "crontab -r",
+        "atrm 1"
+      ],
+      "answer": 0,
+      "explanation": "crontab -r supprime la table entière ; atrm concerne at."
+    },
+    {
+      "question": "Une tâche ponctuelle est programmée demain à 14 h 17. Comment confirmer sa présence sans l’exécuter ?",
+      "choices": [
+        "atq",
+        "crontab -l",
+        "atrm 17"
+      ],
+      "answer": 0,
+      "explanation": "atq affiche les tâches ponctuelles en attente."
+    }
+  ]
+}

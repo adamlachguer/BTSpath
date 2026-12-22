@@ -1,84 +1,106 @@
 {
-  "title": "Démarrage du système",
-  "description": "Linux · Semestre 3 · Chapitre 2. Questions tirées du support de cours.",
+  "title": "Démarrage du système SysV",
+  "description": "Linux · Semestre 3 · Chapitre 2. Questions de révision (cas pratiques).",
   "questions": [
     {
-      "question": "Dans quel ordre les programmes de démarrage sont-ils lancés ?",
-      "choices": ["BIOS, chargeur de démarrage, noyau, init", "Noyau, BIOS, init, chargeur de démarrage", "Chargeur de démarrage, BIOS, init, noyau", "init, noyau, BIOS, chargeur de démarrage"],
-      "answer": 0
-    },
-    {
-      "question": "Que charge le BIOS au démarrage ?",
-      "choices": ["Les 512 premiers octets du disque : le MBR", "Le fichier /etc/inittab", "Le processus init", "Tout le contenu de /boot"],
-      "answer": 0
-    },
-    {
-      "question": "Quel fichier permet à init de connaître le niveau d'exécution par défaut ?",
-      "choices": ["/etc/inittab", "/etc/fstab", "/etc/sysctl.conf", "/boot/grub/device.map"],
+      "question": "GRUB affiche son menu mais le noyau ne démarre pas. Quelle étape a déjà réussi ?",
+      "choices": [
+        "BIOS et chargement de GRUB",
+        "init et démarrage des services",
+        "Montage de la racine par le noyau"
+      ],
       "answer": 0,
-      "explanation": "Il est défini sur la ligne initdefault, par exemple id:5:initdefault:"
+      "explanation": "Le menu GRUB précède le lancement du noyau."
     },
     {
-      "question": "À quoi correspond le niveau d'exécution 5 ?",
-      "choices": ["Multi-utilisateur, avec réseau, avec environnement graphique X Window", "Mode mono utilisateur pour la maintenance", "Redémarrage de la machine", "Multi-utilisateur sans réseau"],
-      "answer": 0
-    },
-    {
-      "question": "Quel niveau d'exécution redémarre la machine ?",
-      "choices": ["6", "0", "1", "3"],
+      "question": "Le système démarre au niveau 3. On veut passer au niveau 5 maintenant et au prochain démarrage.",
+      "choices": [
+        "telinit 5 et modifier initdefault dans /etc/inittab",
+        "Modifier /etc/fstab puis mount -a",
+        "telinit q uniquement"
+      ],
       "answer": 0,
-      "explanation": "0 = Halt (arrêt), 6 = Reboot."
+      "explanation": "Le changement immédiat et le niveau par défaut sont distincts."
     },
     {
-      "question": "Dans /etc/inittab, que fait l'action respawn ?",
-      "choices": ["Relance automatiquement le processus s'il se termine", "Exécute la commande une seule fois au démarrage", "Ignore la ligne", "Attend la fin de la commande avant de continuer"],
+      "question": "Après modification de /etc/inittab, quelle commande demande à init de relire ce fichier ?",
+      "choices": [
+        "telinit 0",
+        "telinit q",
+        "telinit 6"
+      ],
+      "answer": 1,
+      "explanation": "q demande une relecture ; 0 arrête et 6 redémarre."
+    },
+    {
+      "question": "Quel enchaînement respecte les responsabilités du démarrage étudié ?",
+      "choices": [
+        "BIOS → init → GRUB → noyau",
+        "BIOS → GRUB → noyau (racine) → init (services)",
+        "GRUB → noyau → BIOS → init"
+      ],
+      "answer": 1,
+      "explanation": "Le noyau monte la racine puis lance init."
+    },
+    {
+      "question": "Un administrateur confond les niveaux 0 et 6. Quelle différence ?",
+      "choices": [
+        "0 arrête ; 6 redémarre",
+        "0 redémarre ; 6 arrête",
+        "Les deux relisent inittab"
+      ],
       "answer": 0,
-      "explanation": "C'est le cas des terminaux (mingetty) quand un utilisateur se déconnecte."
+      "explanation": "Les deux niveaux ont des objectifs différents."
     },
     {
-      "question": "Quelle action de /etc/inittab est exécutée une seule et unique fois lors du démarrage du système ?",
-      "choices": ["sysinit", "respawn", "off", "ctrlaltdel"],
-      "answer": 0
-    },
-    {
-      "question": "La commande runlevel affiche « N 5 ». Que signifie le N ?",
-      "choices": ["Il n'y a pas de précédent niveau", "Le niveau Normal", "Le système n'a pas de réseau", "Le niveau 0"],
+      "question": "Dans /etc/rc3.d, S20serviceA et S80serviceB existent. Quel ordre de démarrage ?",
+      "choices": [
+        "A avant B",
+        "B avant A",
+        "Les deux sont arrêtés"
+      ],
       "answer": 0,
-      "explanation": "La première valeur est le niveau précédent, la seconde le niveau actuel."
+      "explanation": "S indique le démarrage et le numéro fixe l’ordre."
     },
     {
-      "question": "Que fait la commande telinit q ?",
-      "choices": ["init relit le fichier /etc/inittab s'il a été modifié", "init quitte et arrête la machine", "init passe au niveau 1", "init se relance sans relire inittab"],
+      "question": "Un service doit démarrer aux niveaux 2 à 5 et s’arrêter aux niveaux 1 et 6. Quel outil Debian configure les liens ?",
+      "choices": [
+        "runlevel",
+        "telinit",
+        "update-rc.d"
+      ],
+      "answer": 2,
+      "explanation": "update-rc.d gère les liens des scripts SysV selon les niveaux."
+    },
+    {
+      "question": "Un service doit être lancé immédiatement, sans changer de niveau ni modifier son démarrage futur. Quelle action ?",
+      "choices": [
+        "/etc/init.d/nom_service start",
+        "update-rc.d nom_service remove",
+        "telinit 6"
+      ],
       "answer": 0,
-      "explanation": "Avec u, init se relance sans relire inittab."
+      "explanation": "Le script de service agit immédiatement ; les liens de démarrage sont distincts."
     },
     {
-      "question": "Dans /etc/rc3.d, que signifie le lien S80postfix ?",
-      "choices": ["Démarrer (S = start) le service postfix avec l'ordre 80", "Arrêter le service postfix avec l'ordre 80", "Postfix démarre au niveau 80", "Postfix est un service système (S = system)"],
-      "answer": 0,
-      "explanation": "Forme [SK]nnservice : S = start, K = kill (stop), nn = ordre de 00 à 99."
+      "question": "Comparer Upstart et SysV dans le cours.",
+      "choices": [
+        "SysV ne gère aucun service.",
+        "Upstart est un système de fichiers.",
+        "Upstart réagit aux événements ; SysV organise les services par niveaux d’exécution."
+      ],
+      "answer": 2,
+      "explanation": "Upstart peut aussi émuler les niveaux traditionnels."
     },
     {
-      "question": "Quel argument d'un script de /etc/init.d envoie un signal SIGHUP pour forcer le service à relire sa configuration ?",
-      "choices": ["reload", "restart", "status", "stop"],
-      "answer": 0
-    },
-    {
-      "question": "Sous Debian, quelle commande maintient les liens vers les scripts de démarrage dans /etc/rcN.d ?",
-      "choices": ["update-rc.d", "telinit", "chroot", "grub-install"],
-      "answer": 0,
-      "explanation": "La liste des niveaux d'exécution doit impérativement être suivie d'un point."
-    },
-    {
-      "question": "Sur quoi fonctionne le système Upstart ?",
-      "choices": ["Sur les événements (ex. l'ajout d'un périphérique)", "Uniquement sur les niveaux d'exécution", "Sur le fichier /etc/inittab", "Sur le BIOS"],
-      "answer": 0,
-      "explanation": "Ses scripts sont placés dans /etc/init (anciennement /etc/event.d)."
-    },
-    {
-      "question": "Comment vérifier le système de fichiers racine alors qu'on ne peut pas le démonter ?",
-      "choices": ["Le remonter en lecture seule (mount -o remount,ro /) puis lancer fsck /", "Lancer fsck / directement sans rien faire", "Utiliser grub-install /dev/sda", "Passer au niveau d'exécution 6"],
-      "answer": 0
+      "question": "Le menu GRUB ne s’affiche plus après un incident sur le MBR. Quelle démarche du cours ?",
+      "choices": [
+        "Modifier les quotas.",
+        "Formater la partition racine.",
+        "Démarrer sur un support de dépannage et réparer GRUB."
+      ],
+      "answer": 2,
+      "explanation": "Un support de dépannage permet de réparer le chargeur sans reformater les données."
     }
   ]
 }

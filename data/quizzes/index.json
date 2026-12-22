@@ -19,7 +19,7 @@
     {
       "id": "linux-s3-demarrage",
       "file": "linux-s3-demarrage.json",
-      "title": "Démarrage du système",
+      "title": "Démarrage du système SysV",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-2-demarrage-du-systeme-controle",
       "demo": false
@@ -35,7 +35,7 @@
     {
       "id": "linux-s3-quotas",
       "file": "linux-s3-quotas.json",
-      "title": "Quotas de disque, Samba et NFS",
+      "title": "Quotas, Samba et NFS",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-9-quotas",
       "demo": false
@@ -43,7 +43,7 @@
     {
       "id": "linux-s3-raid",
       "file": "linux-s3-raid.json",
-      "title": "RAID — Partitionnement avancé",
+      "title": "RAID",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-7-raid",
       "demo": false
@@ -686,6 +686,30 @@
       "title": "Protocole VTP",
       "subject": "NETWORK",
       "chapterId": "network-s3-s33-ch4-protocole-vtp",
+      "demo": false
+    },
+    {
+      "id": "linux-s3-cron",
+      "file": "linux-s3-cron.json",
+      "title": "Maîtrise du temps — cron et at",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-planification-des-taches-avec-cron",
+      "demo": false
+    },
+    {
+      "id": "linux-s3-sauvegarde",
+      "file": "linux-s3-sauvegarde.json",
+      "title": "Sauvegarde, archivage et compression",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chapitre-sauvegardevd",
+      "demo": false
+    },
+    {
+      "id": "linux-s3-synthese",
+      "file": "linux-s3-synthese.json",
+      "title": "Synthèse — administration d'un serveur",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-9-quotas",
       "demo": false
     }
   ]

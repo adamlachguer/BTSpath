@@ -1,80 +1,306 @@
 {
-  "title": "Quotas de disque, Samba et NFS",
-  "description": "Linux · Semestre 3 · Chapitre 9 (avec Samba et NFS, chap. 10–11 du même support). Questions tirées du support de cours.",
+  "title": "Quotas, Samba et NFS",
+  "description": "Linux · Semestre 3 · Chapitres 9 à 11. Questions de révision (cas pratiques).",
   "questions": [
     {
-      "question": "Dans /etc/fstab, quelle option permet d'appliquer un quota au niveau utilisateur ?",
-      "choices": ["usrquota", "grpquota", "quotaon", "defaults"],
+      "question": "Soft 450 Mio, hard 500 Mio, usage 480 Mio, délai non expiré. Ajout de 30 Mio ?",
+      "choices": [
+        "510 Mio autorisés pendant le sursis",
+        "Refus de dépasser 500 Mio ; au plus 20 Mio supplémentaires",
+        "Toute écriture interdite dès 450 Mio"
+      ],
+      "answer": 1,
+      "explanation": "Le sursis concerne la limite souple, jamais la limite stricte."
+    },
+    {
+      "question": "Configurer soft 600 Mo et hard 750 Mo selon la conversion du cours.",
+      "choices": [
+        "614400 Ko et 768000 Ko",
+        "600000 Ko et 750000 Ko",
+        "768000 Ko et 614400 Ko"
+      ],
       "answer": 0,
-      "explanation": "grpquota permet d'appliquer un quota au niveau groupe d'utilisateurs."
+      "explanation": "Multiplier chaque valeur par 1024."
     },
     {
-      "question": "Quelle commande remonte à chaud la partition / après avoir déclaré les quotas ?",
-      "choices": ["mount -o remount /", "quotacheck -ugv /", "umount -l /", "mount -a /"],
-      "answer": 0
+      "question": "Le quota doit concerner le groupe sri et non chaque utilisateur.",
+      "choices": [
+        "grpquota et edquota -u sri",
+        "usrquota et edquota -u sri",
+        "grpquota et edquota -g sri"
+      ],
+      "answer": 2,
+      "explanation": "-g cible un groupe ; -u cible un utilisateur."
     },
     {
-      "question": "Quelle commande fait prendre conscience au système de l'existence du fichier de définition des quotas ?",
-      "choices": ["quotacheck -ugv /dev/sda1", "quotaon -aug", "repquota /dev/sda1", "edquota -u sri2"],
-      "answer": 0
+      "question": "Les options usrquota et grpquota viennent d’être ajoutées dans fstab pour /. Quel enchaînement du cours ?",
+      "choices": [
+        "quotaon puis mkfs",
+        "Remontage, préparation des fichiers quota, quotacheck, configuration, quotaon",
+        "repquota puis suppression de fstab"
+      ],
+      "answer": 1,
+      "explanation": "Il faut préparer le filesystem et les données de quota avant activation."
     },
     {
-      "question": "Quelle commande édite le quota de l'utilisateur sri2 sur /dev/sda1 ?",
-      "choices": ["edquota -u sri2 -f /dev/sda1", "edquota -g sri2 -f /dev/sda1", "quotaon -u sri2", "repquota sri2"],
-      "answer": 0
-    },
-    {
-      "question": "Une limite maximale de 500 Mo s'écrit comment dans edquota ?",
-      "choices": ["512000 (en Ko)", "500 (en Mo)", "500000 (en Ko)", "460800 (en Ko)"],
+      "question": "Un utilisateur ne peut plus écrire malgré beaucoup d’espace libre. repquota indique hard atteint.",
+      "choices": [
+        "Le quota individuel bloque les nouvelles allocations",
+        "Le disque est forcément plein",
+        "Le serveur Samba est arrêté"
+      ],
       "answer": 0,
-      "explanation": "Les valeurs sont en Ko : 500 Mo x 1024 = 512000 Ko."
+      "explanation": "Le quota est indépendant de l’espace libre global."
     },
     {
-      "question": "Quelle commande active les quotas ?",
-      "choices": ["quotaon -aug", "quotaoff -au", "quotacheck -ugv", "repquota -a"],
-      "answer": 0
+      "question": "Un utilisateur a 300 Mio de limite souple, 400 Mio de limite stricte et utilise 350 Mio. Le sursis a expiré. Peut-il ajouter 10 Mio ?",
+      "choices": [
+        "Oui, car il reste sous 400 Mio.",
+        "Non, tant qu’il reste au-dessus de la limite souple.",
+        "Oui, si le disque est libre."
+      ],
+      "answer": 1,
+      "explanation": "Après expiration du sursis, la limite souple devient bloquante pour les nouvelles allocations."
     },
     {
-      "question": "Quelle commande affiche le récapitulatif des quotas en cours sur /dev/sda1 ?",
-      "choices": ["repquota /dev/sda1", "edquota /dev/sda1", "quotacheck /dev/sda1", "df /dev/sda1"],
-      "answer": 0
+      "question": "Un groupe a un quota de 900 Mio ; deux membres utilisent 450 et 430 Mio. Un troisième veut ajouter 30 Mio. Limite stricte ?",
+      "choices": [
+        "Le quota groupe est ignoré.",
+        "Autorisé car chaque membre est sous 900 Mio.",
+        "Refus au-delà des 20 Mio disponibles pour le groupe."
+      ],
+      "answer": 2,
+      "explanation": "Le quota groupe porte sur la consommation cumulée attribuée au groupe."
     },
     {
-      "question": "Que fait quotaoff -au sans nom de partition ?",
-      "choices": ["Désactive le quota sur toutes les partitions du disque dur", "Désactive le quota seulement sur /dev/sda1", "Active le quota pour tous les utilisateurs", "Supprime le fichier aquota.user"],
-      "answer": 0
-    },
-    {
-      "question": "Comment s'appelle le protocole de communication entre Windows et Linux utilisé par Samba ?",
-      "choices": ["SMB (Server Message Block)", "NFS (Network File System)", "SSH", "FTP"],
-      "answer": 0
-    },
-    {
-      "question": "Quel démon Samba montre les services offerts (affichage dans le voisinage réseau) ?",
-      "choices": ["nmbd", "smbd", "smbclient", "testparm"],
+      "question": "Le quota est configuré mais pas activé. Quelle commande du cours ?",
+      "choices": [
+        "quotaon -aug",
+        "repquota /dev/sda1",
+        "edquota -u ali"
+      ],
       "answer": 0,
-      "explanation": "smbd fournit l'authentification et l'accès aux ressources."
+      "explanation": "quotaon active les quotas ; repquota les rapporte et edquota édite les limites."
     },
     {
-      "question": "Quel outil vérifie la syntaxe du fichier /etc/samba/smb.conf ?",
-      "choices": ["testparm", "smbtar", "smbpasswd", "nmbd"],
-      "answer": 0
+      "question": "On veut contrôler le nombre de fichiers même si leur taille est faible. Quelle colonne de quota ?",
+      "choices": [
+        "La période de montage",
+        "Les limites d’inodes",
+        "Les limites de blocs uniquement"
+      ],
+      "answer": 1,
+      "explanation": "Les inodes permettent de limiter le nombre d’objets alloués."
     },
     {
-      "question": "Dans /etc/exportfs (NFS), que fait l'option root_squash ?",
-      "choices": ["Elle convertit les droits root du client en droits d'utilisateur anonyme", "Elle conserve les droits root du client sur le partage", "Elle partage en lecture seule", "Elle force les connexions sur un port inférieur à 1024"],
+      "question": "Le fichier aquota.user existe mais le système doit vérifier les informations de quotas. Quelle commande du cours ?",
+      "choices": [
+        "quotaoff -au",
+        "quotacheck -ugv /dev/sda1",
+        "repquota /dev/sda1"
+      ],
+      "answer": 1,
+      "explanation": "quotacheck vérifie et construit les informations de consommation."
+    },
+    {
+      "question": "Partage invisible dans le voisinage mais accessible par son nom aux utilisateurs autorisés.",
+      "choices": [
+        "writable = no",
+        "browseable = no",
+        "guest ok = no"
+      ],
+      "answer": 1,
+      "explanation": "browseable contrôle la visibilité, pas l’autorisation directe."
+    },
+    {
+      "question": "Un compte Linux ali existe mais doit être ajouté à Samba.",
+      "choices": [
+        "testparm ali",
+        "smbpasswd -a ali",
+        "smbclient -L ali"
+      ],
+      "answer": 1,
+      "explanation": "Le compte Samba doit être configuré."
+    },
+    {
+      "question": "Les utilisateurs doivent être authentifiés et lire sans modifier.",
+      "choices": [
+        "guest ok = yes ; writable = yes",
+        "browseable = no ; writable = yes",
+        "guest ok = no ; writable = no"
+      ],
+      "answer": 2,
+      "explanation": "Les options répondent séparément à l’authentification et à l’écriture."
+    },
+    {
+      "question": "Après modification de smb.conf, vérifier la syntaxe puis lister les partages depuis un client.",
+      "choices": [
+        "showmount -e IP sur serveur ; testparm sur client",
+        "testparm sur serveur ; smbclient -L IP sur client",
+        "repquota puis smbpasswd -a"
+      ],
+      "answer": 1,
+      "explanation": "testparm contrôle la configuration ; smbclient liste les ressources SMB."
+    },
+    {
+      "question": "Dans smbclient, récupérer rapport.pdf puis envoyer reponse.txt.",
+      "choices": [
+        "put rapport.pdf puis get reponse.txt",
+        "get rapport.pdf puis put reponse.txt",
+        "get rapport.pdf puis get reponse.txt"
+      ],
+      "answer": 1,
+      "explanation": "get télécharge ; put envoie."
+    },
+    {
+      "question": "Les clients voient le serveur dans le voisinage, mais l’authentification échoue. Quel démon est directement concerné par l’accès ?",
+      "choices": [
+        "smbd",
+        "nmbd",
+        "smbclient"
+      ],
       "answer": 0,
-      "explanation": "no_root_squash conserve les droits root : c'est dangereux."
+      "explanation": "smbd assure l’authentification et l’accès ; nmbd participe à la découverte."
     },
     {
-      "question": "Quelle commande active les partages NFS configurés ?",
-      "choices": ["exportfs -a", "showmount -e", "mount -a", "smbclient -L"],
-      "answer": 0
+      "question": "Un administrateur place workgroup et server string dans une section de partage. Où doivent-ils être définis ?",
+      "choices": [
+        "[global]",
+        "[printers]",
+        "[homes]"
+      ],
+      "answer": 0,
+      "explanation": "Ces paramètres décrivent le serveur dans son ensemble."
     },
     {
-      "question": "Depuis le client, quelle commande liste les volumes NFS disponibles sur le serveur 192.168.0.10 ?",
-      "choices": ["showmount -e 192.168.0.10", "exportfs 192.168.0.10", "smbclient -L 192.168.0.10", "mount -a 192.168.0.10"],
-      "answer": 0
+      "question": "Un partage doit autoriser l’écriture mais les fichiers créés doivent respecter un masque. Quelle option concerne les permissions de création ?",
+      "choices": [
+        "create mask",
+        "server string",
+        "browseable"
+      ],
+      "answer": 0,
+      "explanation": "create mask limite les bits de permissions des nouveaux fichiers."
+    },
+    {
+      "question": "Un poste Linux doit ouvrir le partage Cours du serveur 192.168.1.10 avec le compte ali. Quelle commande ?",
+      "choices": [
+        "showmount -e 192.168.1.10",
+        "smbclient -L 192.168.1.10",
+        "smbclient //192.168.1.10/Cours -U ali"
+      ],
+      "answer": 2,
+      "explanation": "La première ouvre une session sur la ressource ; -L liste les partages."
+    },
+    {
+      "question": "Un partage d’imprimante doit être déclaré comme imprimable. Quelle option ?",
+      "choices": [
+        "browseable = yes",
+        "printable = yes",
+        "writable = yes"
+      ],
+      "answer": 1,
+      "explanation": "printable désigne une ressource d’impression, indépendamment de la visibilité."
+    },
+    {
+      "question": "Le serveur doit autoriser 192.168.1.20 en écriture et 192.168.1.30 en lecture sur /cours.",
+      "choices": [
+        "/cours 192.168.1.20(ro) 192.168.1.30(rw)",
+        "/cours 192.168.1.0/24(rw)",
+        "/cours 192.168.1.20(rw) 192.168.1.30(ro)"
+      ],
+      "answer": 2,
+      "explanation": "Chaque client reçoit ses propres options dans /etc/exports."
+    },
+    {
+      "question": "Le serveur confirme une écriture encore en RAM puis subit une coupure. Quelle option explique ce risque ?",
+      "choices": [
+        "sync",
+        "async",
+        "root_squash"
+      ],
+      "answer": 1,
+      "explanation": "async peut confirmer avant stockage stable."
+    },
+    {
+      "question": "Le root distant doit perdre ses privilèges root et le serveur vérifier l’appartenance au sous-répertoire exporté.",
+      "choices": [
+        "root_squash,no_subtree_check",
+        "root_squash,subtree_check",
+        "no_root_squash,no_subtree_check"
+      ],
+      "answer": 1,
+      "explanation": "Les deux options traitent des risques différents."
+    },
+    {
+      "question": "Un client utilise un port source 3500 et le serveur NFS classique exige secure.",
+      "choices": [
+        "Requête acceptée car 3500 dépasse 1024",
+        "Le serveur doit écouter sur 1024",
+        "Requête refusée ; le seuil concerne le port source client"
+      ],
+      "answer": 2,
+      "explanation": "secure exige normalement un port source inférieur à 1024 pour les requêtes non GSS."
+    },
+    {
+      "question": "Le serveur vient de modifier /etc/exports. Activer, découvrir puis monter /cours.",
+      "choices": [
+        "exportfs -a sur serveur ; showmount -e IP puis mount -t nfs IP:/cours /mnt/nfs sur client",
+        "showmount -e IP sur serveur ; exportfs -a sur client",
+        "mount -a sur serveur ; smbclient -L IP sur client"
+      ],
+      "answer": 0,
+      "explanation": "Activation côté serveur, découverte et montage côté client (modèle NFS du cours)."
+    },
+    {
+      "question": "Le client Linux doit monter automatiquement /cours du serveur 192.168.1.10 sur /mnt/nfs. Quelle entrée fstab ?",
+      "choices": [
+        "/mnt/nfs 192.168.1.10:/cours ext3 defaults 0 0",
+        "/cours 192.168.1.10(rw,sync)",
+        "192.168.1.10:/cours /mnt/nfs nfs defaults,auto 0 0"
+      ],
+      "answer": 2,
+      "explanation": "fstab client décrit la source distante, le point local, le type et les options."
+    },
+    {
+      "question": "Un serveur exporte /cours vers 192.168.5.0/24. Un client 192.168.6.20 veut accéder. Quelle conclusion ?",
+      "choices": [
+        "Il est autorisé car son adresse commence par 192.168.",
+        "Cette règle ne l’autorise pas.",
+        "Il suffit de monter avec rw."
+      ],
+      "answer": 1,
+      "explanation": "Le réseau autorisé est 192.168.5.0/24."
+    },
+    {
+      "question": "Le serveur doit confirmer seulement après stockage stable et éviter le délai de regroupement des écritures. Quelles options ?",
+      "choices": [
+        "async,wdelay",
+        "ro,no_root_squash",
+        "sync,no_wdelay"
+      ],
+      "answer": 2,
+      "explanation": "sync impose la confirmation après stockage stable ; no_wdelay évite le délai de regroupement."
+    },
+    {
+      "question": "Un client veut consulter les exports puis libérer son montage local. Quelles commandes ?",
+      "choices": [
+        "smbclient -L puis quotaoff",
+        "showmount -e 192.168.1.10 puis umount /mnt/nfs",
+        "exportfs -a puis mkfs /mnt/nfs"
+      ],
+      "answer": 1,
+      "explanation": "showmount interroge le serveur NFS classique ; umount retire le montage local."
+    },
+    {
+      "question": "Le client root accède à un export rw,root_squash. Quelle conclusion ?",
+      "choices": [
+        "root_squash impose toujours ro à tous les clients.",
+        "L’écriture dépend des droits de l’identité anonyme sur les fichiers.",
+        "Root conserve automatiquement tous ses privilèges."
+      ],
+      "answer": 1,
+      "explanation": "root_squash transforme l’identité root distante, sans changer rw en ro."
     }
   ]
 }

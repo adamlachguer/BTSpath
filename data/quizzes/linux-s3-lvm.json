@@ -1,84 +1,106 @@
 {
   "title": "LVM — Logical Volume Manager",
-  "description": "Linux · Semestre 3 · Chapitre 8. Questions tirées du support de cours.",
+  "description": "Linux · Semestre 3 · Chapitre 8. Questions de révision (cas pratiques).",
   "questions": [
     {
-      "question": "De quels éléments se compose une architecture LVM ?",
-      "choices": ["PV, VG et LV", "MBR, GPT et LV", "Inode, bloc et superbloc", "RAID, VG et fstab"],
+      "question": "Deux PV de 80 et 120 Gio ; LV de 70 et 90 Gio. Espace libre théorique du VG ?",
+      "choices": [
+        "160 Gio",
+        "40 Gio",
+        "110 Gio"
+      ],
+      "answer": 1,
+      "explanation": "80+120−70−90=40 Gio, hors métadonnées."
+    },
+    {
+      "question": "VG vg1 existant et nouveau disque /dev/sdc1 non initialisé. Quel ordre ?",
+      "choices": [
+        "vgcreate vg1 /dev/sdc1 puis pvcreate /dev/sdc1",
+        "lvcreate -L 20G -n data vg1 puis vgextend",
+        "pvcreate /dev/sdc1 puis vgextend vg1 /dev/sdc1"
+      ],
+      "answer": 2,
+      "explanation": "Initialiser le PV puis étendre le VG existant."
+    },
+    {
+      "question": "LV data de 40 Gio ; objectif 60 Gio. Quelle commande ?",
+      "choices": [
+        "vgextend vg1 /dev/vg1/data",
+        "lvextend -L 60G /dev/vg1/data",
+        "lvextend -L +60G /dev/vg1/data"
+      ],
+      "answer": 1,
+      "explanation": "60G fixe la taille finale ; +60G ajoute 60 Gio. Le filesystem doit aussi être adapté."
+    },
+    {
+      "question": "Pourquoi combiner RAID et LVM ?",
+      "choices": [
+        "LVM remplace toute sauvegarde",
+        "RAID 0 garantit la redondance",
+        "RAID apporte la redondance selon le niveau ; LVM apporte la souplesse de gestion"
+      ],
+      "answer": 2,
+      "explanation": "Les deux couches répondent à des besoins différents."
+    },
+    {
+      "question": "Créer un snapshot de 1 Gio du LV data.",
+      "choices": [
+        "lvcreate -L 1G -s -n snap /dev/vg1/data",
+        "lvcreate -L 1G -n snap vg1",
+        "vgextend vg1 /dev/vg1/data"
+      ],
       "answer": 0,
-      "explanation": "Physical Volumes (PV) alimentent un Volume Group (VG), dans lequel on crée des Logical Volumes (LV)."
+      "explanation": "-s crée un snapshot du volume origine."
     },
     {
-      "question": "Quelle commande crée un volume physique sur /dev/sdb ?",
-      "choices": ["vgcreate /dev/sdb", "pvcreate /dev/sdb", "lvcreate /dev/sdb", "mkfs /dev/sdb"],
+      "question": "Un RAID /dev/md0 neuf doit héberger un LV data de 30 Gio dans vg1. Quel ordre ?",
+      "choices": [
+        "vgcreate vg1 /dev/md0 → pvcreate /dev/md0 → lvcreate -L 30G -n data vg1",
+        "pvcreate /dev/md0 → vgcreate vg1 /dev/md0 → lvcreate -L 30G -n data vg1",
+        "lvcreate -L 30G -n data vg1 → pvcreate /dev/md0"
+      ],
       "answer": 1,
-      "explanation": "Les commandes LVM = préfixe de l'objet (pv, vg, lv) + action (create, extend, reduce, display)."
+      "explanation": "Le PV alimente le VG qui fournit l’espace au LV."
     },
     {
-      "question": "Quelle est la bonne syntaxe pour créer le groupe de volumes vg1 à partir de /dev/sdb ?",
-      "choices": ["vgcreate /dev/sdb vg1", "vgcreate -n vg1 /dev/sdb", "vgcreate vg1 /dev/sdb", "pvcreate vg1 /dev/sdb"],
+      "question": "Le LV passe de 40 à 60 Gio, mais le filesystem garde sa taille. Pourquoi ?",
+      "choices": [
+        "L’extension du LV ne redimensionne pas automatiquement le filesystem avec lvextend seul.",
+        "Le VG est forcément plein.",
+        "Le snapshot bloque tout montage."
+      ],
+      "answer": 0,
+      "explanation": "Le périphérique bloc et le filesystem sont deux couches distinctes."
+    },
+    {
+      "question": "Un LV contient un filesystem ext3. Avant de réduire le LV, quelle précaution essentielle ?",
+      "choices": [
+        "Réduire d’abord le filesystem après sauvegarde et vérification.",
+        "Réduire d’abord le LV puis vérifier.",
+        "Formater le PV."
+      ],
+      "answer": 0,
+      "explanation": "Réduire le bloc avant son contenu risque de tronquer les données."
+    },
+    {
+      "question": "On souhaite distinguer capacité physique, espace libre du groupe et taille du volume logique. Quels outils ?",
+      "choices": [
+        "lvdisplay, pvdisplay, vgdisplay",
+        "fdisk, repquota, lsmod",
+        "pvdisplay, vgdisplay, lvdisplay"
+      ],
       "answer": 2,
-      "explanation": "Syntaxe : vgcreate nom_vg pv_device."
+      "explanation": "Les préfixes pv, vg et lv identifient les couches."
     },
     {
-      "question": "Dans « lvcreate -L 400M -n data1 vg1 », que représente -L ?",
-      "choices": ["Le nom du volume logique", "La taille du volume logique", "Le groupe de volumes", "Le type de système de fichiers"],
-      "answer": 1,
-      "explanation": "-L = taille, -n = nom du LV, puis le nom du VG d'où il est créé."
-    },
-    {
-      "question": "Sous quel chemin apparaît le volume logique data1 créé dans vg1 ?",
-      "choices": ["/dev/data1", "/mnt/vg1/data1", "/dev/vg1/data1", "/etc/lvm/data1"],
-      "answer": 2,
-      "explanation": "Le LV apparaît comme fichier spécial bloc dans le répertoire du VG sous /dev."
-    },
-    {
-      "question": "Quelle commande affiche les volumes physiques de façon concise (« l'essentiel en deux lignes ») ?",
-      "choices": ["pvdisplay", "pvs", "lvs", "fdisk -l"],
-      "answer": 1,
-      "explanation": "pvdisplay donne le détail, pvs la version courte. Idem vgdisplay/vgs et lvdisplay/lvs."
-    },
-    {
-      "question": "Il ne reste plus d'espace libre dans le VG. Que faut-il faire avant d'étendre le LV ?",
-      "choices": ["Réduire un autre LV avec lvreduce", "Étendre le VG avec vgextend après un pvcreate", "Recréer le VG", "Formater le LV"],
-      "answer": 1,
-      "explanation": "On crée un nouveau PV (pvcreate) puis on l'ajoute au VG avec vgextend nom_vg pv_device."
-    },
-    {
-      "question": "Que fait « lvextend -L +1G /dev/vg1/data1 » ?",
-      "choices": ["Fixe la taille du LV à exactement 1 Go", "Ajoute 1 Go à la taille actuelle du LV", "Crée un snapshot de 1 Go", "Ajoute 1 Go au VG"],
-      "answer": 1,
-      "explanation": "Avec le signe +, la taille indiquée s'ajoute à celle du volume existant."
-    },
-    {
-      "question": "Après avoir étendu un volume logique, que faut-il encore prévoir ?",
-      "choices": ["Rien, l'espace est utilisable immédiatement", "Étendre aussi le système de fichiers", "Supprimer le snapshot", "Redémarrer la machine"],
-      "answer": 1,
-      "explanation": "Un LV n'est qu'un espace de stockage : il faut étendre le filesystem pour exploiter l'espace ajouté."
-    },
-    {
-      "question": "Que se passe-t-il pour les données lors d'un lvreduce ?",
-      "choices": ["Elles sont déplacées automatiquement", "Les données des extents retirés sont perdues", "Elles sont copiées dans un snapshot", "Rien, lvreduce ne touche pas aux données"],
-      "answer": 1,
-      "explanation": "Les Logical Extents sont retirés dès l'exécution : toutes les précautions doivent être prises."
-    },
-    {
-      "question": "Quelle option de lvcreate indique qu'on crée un snapshot ?",
-      "choices": ["-n", "-L", "-s", "-S"],
-      "answer": 2,
-      "explanation": "Syntaxe : lvcreate -L taille -s -n nom_snapshot lv_origine."
-    },
-    {
-      "question": "Que stocke physiquement un snapshot LVM ?",
-      "choices": ["Une copie complète du volume d'origine", "Uniquement les différences avec le volume en production", "Seulement les métadonnées du VG", "Les fichiers supprimés"],
-      "answer": 1,
-      "explanation": "Sans écriture sur le volume d'origine, le snapshot ne consomme presque rien (« Allocated to snapshot » à 0 %)."
-    },
-    {
-      "question": "Pourquoi conseille-t-on de créer les PV sur des volumes RAID ?",
-      "choices": ["Pour aller plus vite", "Parce que la panne d'un seul PV rend inopérants tous les LV qui en dépendent", "Parce que LVM ne fonctionne pas sans RAID", "Pour économiser de l'espace"],
-      "answer": 1,
-      "explanation": "Dans une architecture à plusieurs PV, la défaillance du moindre d'entre eux rend les LV dépendants inopérants."
+      "question": "Un snapshot est créé puis le volume d’origine reçoit de nombreuses écritures. Quelle conséquence ?",
+      "choices": [
+        "L’espace consommé par le snapshot augmente.",
+        "Le VG gagne automatiquement de la capacité.",
+        "Le snapshot ne consomme jamais d’espace."
+      ],
+      "answer": 0,
+      "explanation": "Le snapshot conserve les blocs anciens nécessaires à l’état initial."
     }
   ]
 }
