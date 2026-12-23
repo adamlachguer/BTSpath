@@ -3,7 +3,7 @@
 
 const KEY = "btspath:v1";
 
-const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null });
+const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {} });
 
 let state = defaults();
 try {
@@ -90,6 +90,20 @@ export function setQuizBest(quizId, percent) {
   }
 }
 
+// wrong answers to review later: { quizId: [question text, ...] }
+export function getMistakes() {
+  return state.mistakes;
+}
+
+// wrong = true adds the question, wrong = false removes it (answered right).
+export function setMistake(quizId, question, wrong) {
+  const list = (state.mistakes[quizId] || []).filter((q) => q !== question);
+  if (wrong) list.push(question);
+  if (list.length) state.mistakes[quizId] = list;
+  else delete state.mistakes[quizId];
+  save();
+}
+
 // terminal labs: { index: next step, helped: [steps solved with help], done }
 export function getLab(labId) {
   return state.labs[labId] ?? null;
@@ -124,7 +138,11 @@ export function importBackup(text) {
   const days = Array.isArray(file.data.days) ? file.data.days.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-60) : [];
   const e = file.data.exam;
   const exam = e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && Array.isArray(e.chapters) ? { date: e.date, chapters: e.chapters.map(String) } : null;
-  state = { ...state, progress, quizBest, labs, days, exam, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
+  const mistakes = {};
+  for (const [id, v] of Object.entries(file.data.mistakes || {})) {
+    if (Array.isArray(v)) { const list = v.filter((q) => typeof q === "string"); if (list.length) mistakes[id] = list; }
+  }
+  state = { ...state, progress, quizBest, labs, days, exam, mistakes, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
   save();
   return Object.keys(progress).length;
 }

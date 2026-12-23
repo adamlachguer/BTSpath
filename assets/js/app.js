@@ -1,5 +1,5 @@
 // BTSPath — main application: loads the data, routes between pages, renders views.
-// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/plan  #/request  #/about
+// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/plan  #/request  #/about
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
@@ -88,7 +88,7 @@ const NAV = [
   { href: "#/subject/NETWORK", label: "Network", icon: "network", match: (p) => p === "subject/NETWORK" },
   { href: "#/subject/LINUX", label: "Linux", icon: "terminal", match: (p) => p === "subject/LINUX" },
   { href: "#/subject/SEP", label: "SEP", icon: "monitor", match: (p) => p === "subject/SEP" },
-  { href: "#/quizzes", label: "Quiz", icon: "quiz", match: (p) => p.startsWith("quiz") || p.startsWith("lab") },
+  { href: "#/quizzes", label: "Quiz", icon: "quiz", match: (p) => /^(quiz|lab|exam|review)/.test(p) },
 ];
 
 function renderChrome(path) {
@@ -352,7 +352,7 @@ function labCard(l) {
 }
 
 // Group quiz/lab entries by the semester of their chapter, in manifest order.
-function bySemester(entries, cardFn) {
+function bySemester(entries, cardFn, examSubject = null) {
   const order = (e) => manifest.resources.findIndex((r) => r.id === e.chapterId);
   const groups = {};
   [...entries].sort((a, b) => order(a) - order(b)).forEach((e) => {
@@ -361,13 +361,60 @@ function bySemester(entries, cardFn) {
   });
   return Object.entries(groups).map(([sem, list]) => `
     <div class="sem-group">
-      <h2 class="sem-title">${sem ? semesterLabel(sem) : "Autres"} <span class="count">${list.length}</span></h2>
+      <h2 class="sem-title">${sem ? semesterLabel(sem) : "Autres"} <span class="count">${list.length}</span>
+        ${examSubject && sem ? `<a class="btn btn-ghost btn-sm sem-exam" href="#/exam/${examSubject}/${esc(sem)}">${icon("clock", 16)} Examen blanc</a>` : ""}</h2>
       <div class="quiz-list">${list.map(cardFn).join("")}</div>
     </div>`).join("");
 }
 
+const subjectOf = (e) => manifest.resources.find((r) => r.id === e.chapterId)?.subject;
+const subjectQuizzes = (subjectId) => quizIndex.quizzes.filter((q) => !q.demo && subjectOf(q) === subjectId);
+
+// Mistakes are saved under the first quiz id that uses a file (some files have two index entries).
+const mistakeId = (file) => quizIndex.quizzes.find((q) => q.file === file).id;
+
+// Loads the questions of several quizzes. Each question keeps its quiz id (src) and title.
+// Two index entries can share one file: its questions are taken once.
+async function loadQuestions(entries) {
+  const seen = new Set();
+  const unique = entries.filter((e) => !seen.has(e.file) && seen.add(e.file));
+  const files = await Promise.all(unique.map((e) => getJSON(`data/quizzes/${e.file}`)));
+  return files.flatMap((f, i) => f.questions.map((q) => ({ ...q, src: mistakeId(unique[i].file), srcTitle: unique[i].title })));
+}
+
+const shuffled = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+// Number of different wrong questions saved for a subject.
+function mistakeCount(subjectId) {
+  const m = store.getMistakes();
+  const keys = new Set();
+  subjectQuizzes(subjectId).forEach((q) => (m[q.id] || []).forEach((text) => keys.add(`${q.file}|${text}`)));
+  return keys.size;
+}
+
+function practiceLinks(s) {
+  const n = mistakeCount(s.id);
+  return `<div class="quiz-list practice">
+      <a class="quiz-card" href="#/exam/${s.id}">
+        <span class="tile-icon">${icon("clock", 22)}</span>
+        <div><h3>Examen blanc par semestre — ${esc(s.name)}</h3>
+        <p class="muted">Questions mélangées des chapitres d'un semestre, avec chronomètre.</p></div>
+        <span class="quiz-best">Commencer</span>
+      </a>
+      <a class="quiz-card" href="#/review/${s.id}">
+        <span class="tile-icon">${icon("retry", 22)}</span>
+        <div><h3>Revoir mes erreurs</h3>
+        <p class="muted">Refais seulement les questions ratées. Une bonne réponse la retire de la liste.</p></div>
+        <span class="quiz-best">${n ? `${n} question${n > 1 ? "s" : ""}` : "Aucune erreur"}</span>
+      </a>
+    </div>`;
+}
+
 function viewQuizzes(subjectId) {
-  const subjectOf = (e) => manifest.resources.find((r) => r.id === e.chapterId)?.subject;
   const s = subjectById(subjectId) || manifest.subjects.find((x) => quizIndex.quizzes.some((q) => subjectOf(q) === x.id)) || manifest.subjects[0];
   const quizzes = quizIndex.quizzes.filter((q) => subjectOf(q) === s.id);
   const labs = labIndex.labs.filter((l) => subjectOf(l) === s.id);
@@ -384,7 +431,8 @@ function viewQuizzes(subjectId) {
           <span class="count">${quizIndex.quizzes.filter((q) => subjectOf(q) === x.id).length}</span></a>`).join("")}
       </div>
     </div>
-    ${quizzes.length ? bySemester(quizzes, quizCard) : `<div class="note">${icon("info", 18)}<p>Aucun quiz publié pour ${esc(s.name)} pour l'instant.</p></div>`}
+    ${quizzes.length ? practiceLinks(s) : ""}
+    ${quizzes.length ? bySemester(quizzes, quizCard, s.id) : `<div class="note">${icon("info", 18)}<p>Aucun quiz publié pour ${esc(s.name)} pour l'instant.</p></div>`}
     ${labs.length ? `
     <div class="section-head" style="margin-top:40px">
       <h2>Terminal guidé — ${esc(s.name)}</h2>
@@ -425,7 +473,83 @@ async function viewQuiz(id) {
     </div>
     <div class="quiz card" id="quiz"></div>
   </section>`;
-  renderQuiz(document.getElementById("quiz"), quiz, id);
+  const s = subjectById(subjectOf(entry));
+  renderQuiz(document.getElementById("quiz"), quiz, id, { mistakeId: mistakeId(entry.file), reviewHref: s && !entry.demo ? `#/review/${s.id}` : "" });
+}
+
+// Shows a quiz made of mixed questions (exam or review) on its own page.
+function showMixedQuiz(s, title, description, questions, options) {
+  app.innerHTML = `<section class="container section page narrow">
+    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} Quiz ${esc(s.name)}</a>
+    <div class="quiz-head">
+      <h1>${esc(title)}</h1>
+      <p class="muted">${esc(description)}</p>
+    </div>
+    <div class="quiz card" id="quiz"></div>
+  </section>`;
+  renderQuiz(document.getElementById("quiz"), { title, questions }, null, { reviewHref: `#/review/${s.id}`, ...options });
+}
+
+function viewExam(subjectId, semester) {
+  const s = subjectById(subjectId);
+  const quizzes = s ? subjectQuizzes(s.id) : [];
+  if (!quizzes.length) return viewNotFound();
+  const sems = [...new Set(quizzes.map((q) => manifest.resources.find((r) => r.id === q.chapterId)?.semester).filter(Boolean))].sort();
+  return `<section class="container section page narrow">
+    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} Quiz ${esc(s.name)}</a>
+    <div class="quiz-head">
+      <h1>Examen blanc — ${esc(s.name)}</h1>
+      <p class="muted">Des questions tirées au hasard dans les quiz des chapitres d'un semestre. Ce n'est pas un sujet officiel d'examen BTS.</p>
+    </div>
+    <form class="form card" id="exam-form" data-subject="${s.id}">
+      <div class="grid-2">
+        <label>Semestre
+          <select name="semester">
+            ${sems.map((x) => `<option value="${esc(x)}" ${x === semester ? "selected" : ""}>${esc(semesterLabel(x))}</option>`).join("")}
+          </select>
+        </label>
+        <label>Nombre de questions
+          <select name="count">
+            ${[10, 20, 30, 40].map((n) => `<option value="${n}" ${n === 20 ? "selected" : ""}>${n}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" name="timer" checked> Chronomètre : 1 minute par question</label>
+      <button class="btn btn-primary" type="submit">Commencer l'examen ${icon("arrow", 18)}</button>
+      <p class="form-status" id="exam-status" role="status"></p>
+    </form>
+  </section>`;
+}
+
+async function startExam(form) {
+  const s = subjectById(form.dataset.subject);
+  const fd = new FormData(form);
+  const sem = fd.get("semester");
+  const entries = subjectQuizzes(s.id).filter((q) => manifest.resources.find((r) => r.id === q.chapterId)?.semester === sem);
+  const questions = shuffled(await loadQuestions(entries)).slice(0, Number(fd.get("count")));
+  if (!questions.length) { document.getElementById("exam-status").textContent = "Aucune question pour ce choix."; return; }
+  showMixedQuiz(s, `Examen blanc — ${s.name} · ${semesterLabel(sem)}`,
+    `${questions.length} questions. Chaque question indique son chapitre.`,
+    questions, { timeLimit: fd.get("timer") ? questions.length * 60 : 0, backHref: `#/exam/${s.id}/${sem}`, backLabel: "Nouvel examen" });
+}
+
+async function viewReview(subjectId) {
+  const s = subjectById(subjectId);
+  if (!s) return (app.innerHTML = viewNotFound());
+  const m = store.getMistakes();
+  const entries = subjectQuizzes(s.id).filter((q) => m[q.id]?.length);
+  const wrong = new Set(entries.flatMap((q) => m[q.id].map((text) => `${q.file}|${text}`)));
+  const fileOf = Object.fromEntries(quizIndex.quizzes.map((q) => [q.id, q.file]));
+  const questions = (await loadQuestions(entries)).filter((q) => wrong.has(`${fileOf[q.src]}|${q.question}`));
+  if (!questions.length) {
+    app.innerHTML = `<section class="container section">${emptyState("check", "Aucune erreur à revoir",
+      `Les questions que tu rates dans les quiz ${s.name} apparaîtront ici.`,
+      `<a class="btn btn-primary" href="#/quizzes/${s.id}">Voir les quiz ${esc(s.name)}</a>`)}</section>`;
+    return;
+  }
+  showMixedQuiz(s, `Revoir mes erreurs — ${s.name}`,
+    `${questions.length} question${questions.length > 1 ? "s" : ""} ratée${questions.length > 1 ? "s" : ""}. Une bonne réponse retire la question de la liste.`,
+    shuffled(questions), { backHref: `#/quizzes/${s.id}`, backLabel: `Quiz ${s.name}` });
 }
 
 function viewRequest() {
@@ -656,13 +780,15 @@ async function route() {
   const path = location.hash.replace(/^#\/?/, "");
   if (path === "subjects") return; // in-page anchor
   renderChrome(path);
-  const [page, arg] = path.split("/");
+  const [page, arg, arg2] = path.split("/");
   try {
     if (page === "") app.innerHTML = viewHome();
     else if (page === "subject") { app.innerHTML = viewSubject(arg); renderLibrary(); }
     else if (page === "quizzes") app.innerHTML = viewQuizzes(arg);
     else if (page === "quiz") await viewQuiz(arg);
     else if (page === "lab") await viewLab(arg);
+    else if (page === "exam") app.innerHTML = viewExam(arg, arg2);
+    else if (page === "review") await viewReview(arg);
     else if (page === "request") { app.innerHTML = viewRequest(); fillChapterSelect(); }
     else if (page === "about") app.innerHTML = viewAbout();
     else if (page === "tools") { app.innerHTML = viewSubnet(); mountSubnet(); }
@@ -673,7 +799,7 @@ async function route() {
     console.error(err);
     app.innerHTML = `<section class="container section">${emptyState("info", "Impossible de charger cette page", esc(err.message))}</section>`;
   }
-  const titles = { "": "", subject: subjectById(arg)?.name, quizzes: "Quiz", quiz: "Quiz", lab: "Terminal", request: "Demander une ressource", about: "À propos", tools: "Calculateur IPv4", progress: "Ma progression", plan: "Planning de révision" };
+  const titles = { "": "", subject: subjectById(arg)?.name, quizzes: "Quiz", quiz: "Quiz", exam: "Examen blanc", review: "Revoir mes erreurs", lab: "Terminal", request: "Demander une ressource", about: "À propos", tools: "Calculateur IPv4", progress: "Ma progression", plan: "Planning de révision" };
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
 }
@@ -789,6 +915,11 @@ app.addEventListener("change", async (e) => {
 });
 
 app.addEventListener("submit", (e) => {
+  if (e.target.id === "exam-form") {
+    e.preventDefault();
+    startExam(e.target).catch((err) => { console.error(err); document.getElementById("exam-status").textContent = "Impossible de charger les questions."; });
+    return;
+  }
   if (e.target.id === "plan-form") {
     e.preventDefault();
     const fd = new FormData(e.target);

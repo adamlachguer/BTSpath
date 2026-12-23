@@ -1,9 +1,12 @@
 // Reusable multiple-choice quiz component.
-// Usage: renderQuiz(containerElement, quizData, quizId)
+// Usage: renderQuiz(containerElement, quizData, quizId, options)
 // quizData format: see data/quizzes/demo-btspath.json
+// A question may carry `src` (its quiz id) and `srcTitle` when it comes from another quiz
+// (mixed exam, mistakes review). options: { timeLimit (seconds), backHref, backLabel, reviewHref, mistakeId }
+// quizId = null: the best score is not saved (mixed modes).
 
 import { icon } from "./icons.js";
-import { getQuizBest, setQuizBest } from "./store.js";
+import { getQuizBest, setQuizBest, setMistake } from "./store.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -21,10 +24,26 @@ function shuffleChoices(questions) {
   });
 }
 
-export function renderQuiz(root, original, quizId) {
+export function renderQuiz(root, original, quizId, options = {}) {
   const quiz = { ...original, questions: shuffleChoices(original.questions) };
   let index = 0;
   let answers = []; // index chosen for each question
+  let endAt = 0, timer = null;
+
+  const clock = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+
+  function startTimer() {
+    clearInterval(timer);
+    if (!options.timeLimit) return;
+    endAt = Date.now() + options.timeLimit * 1000;
+    timer = setInterval(() => {
+      if (!root.isConnected) return clearInterval(timer);
+      const left = endAt - Date.now();
+      const el = root.querySelector("[data-timer]");
+      if (el) { el.textContent = clock(left); el.classList.toggle("low", left < 60000); }
+      if (left <= 0) { index = quiz.questions.length; result(true); }
+    }, 1000);
+  }
 
   function question() {
     const q = quiz.questions[index];
@@ -36,7 +55,9 @@ export function renderQuiz(root, original, quizId) {
       <div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${quiz.questions.length}" aria-valuenow="${index}">
         <span style="width:${pct}%"></span>
       </div>
-      <p class="quiz-count">Question ${index + 1} / ${quiz.questions.length}</p>
+      <p class="quiz-count">Question ${index + 1} / ${quiz.questions.length}
+        ${options.timeLimit ? `<span class="quiz-timer" data-timer aria-label="Temps restant">${clock(endAt - Date.now())}</span>` : ""}</p>
+      ${q.srcTitle ? `<p class="quiz-src">${esc(q.srcTitle)}</p>` : ""}
       <h2 class="quiz-question">${esc(q.question)}</h2>
       <div class="choices" role="group" aria-label="Réponses">
         ${q.choices.map((c, i) => {
@@ -62,12 +83,13 @@ export function renderQuiz(root, original, quizId) {
     if (done) root.querySelector("[data-next]").focus({ preventScroll: true });
   }
 
-  function result() {
+  function result(timeUp = false) {
+    clearInterval(timer);
     const score = answers.filter((a, i) => a === quiz.questions[i].answer).length;
     const total = quiz.questions.length;
     const pct = Math.round((score / total) * 100);
-    const previousBest = getQuizBest(quizId);
-    setQuizBest(quizId, pct);
+    const previousBest = quizId ? getQuizBest(quizId) : null;
+    if (quizId) setQuizBest(quizId, pct);
     const message = pct === 100 ? "Parfait, tout est juste !" : pct >= 70 ? "Très bien, continue comme ça." : pct >= 40 ? "Pas mal — relis le chapitre et réessaie." : "Reprends le chapitre, puis retente ta chance.";
     const r = 52, c = 2 * Math.PI * r;
 
@@ -78,11 +100,13 @@ export function renderQuiz(root, original, quizId) {
           <circle cx="60" cy="60" r="${r}" class="ring-value" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}"/>
         </svg>
         <div class="ring-label"><strong>${score}/${total}</strong><span>${pct}%</span></div>
+        ${timeUp ? `<p class="muted"><strong>Temps écoulé.</strong> Les questions sans réponse comptent comme fausses.</p>` : ""}
         <h2>${message}</h2>
         ${previousBest !== null ? `<p class="muted">Meilleur score précédent : ${previousBest}%</p>` : ""}
         <div class="row-actions center">
           <button class="btn btn-primary" data-retry>${icon("retry", 18)} Réessayer</button>
-          <a class="btn btn-ghost" href="#/quizzes">Tous les quiz</a>
+          ${score < total && options.reviewHref ? `<a class="btn btn-ghost" href="${options.reviewHref}">Revoir mes erreurs</a>` : ""}
+          <a class="btn btn-ghost" href="${options.backHref || "#/quizzes"}">${esc(options.backLabel || "Tous les quiz")}</a>
         </div>
       </div>
       <h3 class="review-title">Correction</h3>
@@ -91,6 +115,8 @@ export function renderQuiz(root, original, quizId) {
           <li class="${answers[i] === q.answer ? "good" : "bad"}">
             <span class="review-icon">${icon(answers[i] === q.answer ? "check" : "x", 16)}</span>
             <div><p>${esc(q.question)}</p>
+            ${q.srcTitle ? `<p class="quiz-src">${esc(q.srcTitle)}</p>` : ""}
+            ${answers[i] === undefined ? `<p class="muted">Pas de réponse.</p>` : ""}
             <p class="muted">Bonne réponse : ${esc(q.choices[q.answer])}</p></div>
           </li>`).join("")}
       </ol>`;
@@ -100,6 +126,9 @@ export function renderQuiz(root, original, quizId) {
   function choose(i) {
     if (answers[index] !== undefined || !(i in quiz.questions[index].choices)) return;
     answers[index] = i;
+    const q = quiz.questions[index];
+    const src = q.src ?? options.mistakeId ?? quizId;
+    if (src) setMistake(src, q.question, i !== q.answer);
     question();
   }
 
@@ -114,6 +143,7 @@ export function renderQuiz(root, original, quizId) {
       index = 0;
       answers = [];
       quiz.questions = shuffleChoices(original.questions);
+      startTimer();
       question();
     }
   };
@@ -128,5 +158,6 @@ export function renderQuiz(root, original, quizId) {
   };
   document.addEventListener("keydown", onKey);
 
+  startTimer();
   question();
 }

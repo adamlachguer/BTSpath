@@ -701,3 +701,14 @@ select { height: 42px; padding: 0 34px 0 14px; cursor: pointer; appearance: none
 .form .pick { display: flex; gap: 10px; align-items: start; font-weight: 400; font-size: .92rem; cursor: pointer; }
 .pick input { margin-top: 3px; accent-color: var(--accent); width: auto; height: auto; }
 .link-btn { background: none; border: 0; padding: 0 0 0 8px; font: inherit; font-weight: 600; color: var(--text); text-decoration: underline; cursor: pointer; }
+
+/* ---------- mixed exam & mistakes review ---------- */
+
+.practice { margin-bottom: 28px; }
+.form label.check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.form label.check input { width: 18px; height: 18px; accent-color: var(--primary); }
+.quiz-count { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.quiz-timer { font-variant-numeric: tabular-nums; font-size: .95rem; color: var(--text); background: var(--surface-2); padding: 3px 10px; border-radius: 8px; }
+.quiz-timer.low { color: #fff; background: var(--bad, #D64545); }
+.quiz-src { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.sem-title .sem-exam { margin-left: auto; font-size: .8rem; }
