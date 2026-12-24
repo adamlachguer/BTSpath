@@ -350,7 +350,7 @@ async function loadQuestions(entries) {
 // ---------- quiz page: one row per chapter, search + filters ----------
 
 // The page keeps its filters while you move between subjects and quizzes.
-const quizFilters = { subject: "", q: "", sem: "all", show: "all" };
+const quizFilters = { subject: "", q: "", show: "all" };
 const GOOD_SCORE = 80;
 const QUIZ_SHOW = {
   all: "Tout afficher",
@@ -413,7 +413,6 @@ function loadQuestionTexts() {
 const hasWords = (text, words) => words.every((w) =>
   /^\d+$/.test(w) ? new RegExp(`(^|[^0-9])${w}([^0-9]|$)`).test(text) : text.includes(w));
 
-const inSemester = (row, sem) => sem === "all" || row.r.semester.split("-").includes(sem);
 const rowScores = (row) => row.quizzes.map((q) => store.getQuizBest(q.id));
 const isRowDone = (row) => row.quizzes.length > 0 && rowScores(row).every((b) => b !== null);
 
@@ -430,7 +429,7 @@ function passesShow(row) {
 function searchQuizRows() {
   const q = norm(quizFilters.q.trim());
   const words = q.split(/\s+/).filter(Boolean);
-  return quizRows().filter((row) => inSemester(row, quizFilters.sem) && passesShow(row)).map((row) => {
+  return quizRows().filter(passesShow).map((row) => {
     const files = [...new Set(row.quizzes.map((x) => x.file))];
     const hits = q.length >= 3 && questionTexts
       ? files.reduce((n, f) => n + (questionTexts[f] || []).filter((t) => hasWords(t, words)).length, 0) : 0;
@@ -483,7 +482,7 @@ function renderQuizList() {
   document.querySelectorAll("[data-qcount]").forEach((el) => {
     el.textContent = all.filter((m) => !el.dataset.qcount || m.row.r.subject === el.dataset.qcount).length;
   });
-  const active = searching || f.sem !== "all" || f.show !== "all";
+  const active = searching || f.show !== "all";
   const loading = f.q.trim().length >= 3 && !questionTexts;
   document.getElementById("quiz-status").innerHTML = active
     ? `${list.length} chapitre${list.length > 1 ? "s" : ""} trouvé${list.length > 1 ? "s" : ""}${loading ? " · recherche dans les questions…" : ""}
@@ -528,8 +527,41 @@ function updateQuizSearch() {
   if (quizFilters.q.trim().length >= 3 && !questionTexts) loadQuestionTexts().then(renderQuizList);
 }
 
-function quizSemesters(subject) {
-  return [...new Set(quizRows().filter((x) => !subject || x.r.subject === subject).flatMap((x) => x.r.semester.split("-")))].sort();
+// Guided chooser: subject -> semester -> chapter -> buttons to open the quiz.
+const quizPick = { subject: "", sem: "", row: "" };
+
+function pickerHTML() {
+  const p = quizPick;
+  const rows = quizRows();
+  const ofSubject = rows.filter((x) => x.r.subject === p.subject);
+  const sems = [...new Set(ofSubject.map((x) => x.r.semester))];
+  const chapters = ofSubject.filter((x) => x.r.semester === p.sem);
+  const row = p.row === "" ? null : rows[Number(p.row)];
+  const step = (n, key, label, hint, options, enabled) => `<label class="pick-step${p[key] !== "" ? " is-done" : ""}">
+      <span><b>${n}</b> ${label}</span>
+      <select data-pick="${key}" ${enabled ? "" : "disabled"}>
+        <option value="">${hint}</option>
+        ${options.map(([v, text]) => `<option value="${v}" ${String(v) === p[key] ? "selected" : ""}>${esc(text)}</option>`).join("")}
+      </select>
+    </label>`;
+  return `<h2>Trouver mon quiz</h2>
+    <div class="pick-steps">
+      ${step(1, "subject", "Matière", "Choisis la matière", manifest.subjects.map((s) => [s.id, s.name]), true)}
+      ${step(2, "sem", "Semestre", "Choisis le semestre", sems.map((x) => [x, semesterLabel(x)]), p.subject)}
+      ${step(3, "row", "Quiz", "Choisis le quiz", chapters.map((x) => [rows.indexOf(x), `${x.num ? `${x.num}. ` : ""}${x.title}`]), p.sem)}
+    </div>
+    <div class="pick-go" aria-live="polite">${row
+      ? `<p><strong>${esc(row.title)}</strong> — clique pour commencer :</p><div class="qrow-actions">${row.quizzes.map(quizButton).join("")}${row.labs.map(labButton).join("")}</div>`
+      : ""}</div>`;
+}
+
+function updatePicker(key, value) {
+  const keys = ["subject", "sem", "row"];
+  quizPick[key] = value;
+  keys.slice(keys.indexOf(key) + 1).forEach((k) => { quizPick[k] = ""; }); // next steps start again
+  const box = document.getElementById("quiz-picker");
+  box.innerHTML = pickerHTML();
+  box.querySelector(`[data-pick="${key}"]`).focus();
 }
 
 const shuffled = (list) => {
@@ -559,26 +591,23 @@ function viewQuizzes(subjectId) {
   const s = subjectById(subjectId);
   const f = quizFilters;
   f.subject = s ? s.id : "";
-  const sems = quizSemesters(f.subject);
-  if (!sems.includes(f.sem)) f.sem = "all";
+  if (s && quizPick.subject !== s.id) Object.assign(quizPick, { subject: s.id, sem: "", row: "" });
   const demo = quizIndex.quizzes.filter((q) => q.demo);
   const tab = (id, name) => `<a class="tab" ${f.subject === id ? `aria-current="page"` : ""} href="#/quizzes${id ? `/${id}` : ""}">${esc(name)} <span class="count" data-qcount="${id}"></span></a>`;
 
   return `<section class="container section page quiz-page">
     <div class="section-head">
       <h1>Quiz</h1>
-      <p class="muted">Cherche un chapitre, une commande ou une notion. Ce ne sont pas des sujets officiels d'examen BTS.</p>
+      <p class="muted">Choisis ton quiz étape par étape, ou cherche un mot. Ce ne sont pas des sujets officiels d'examen BTS.</p>
     </div>
+    <div class="quiz-picker card" id="quiz-picker">${pickerHTML()}</div>
+    <h2 class="block-title">Ou chercher dans tous les quiz</h2>
     <div class="quiz-tools" role="search">
       <label class="field search-field">${icon("search", 20)}
         <input type="search" id="quiz-q" placeholder="Ex. : RAID, chapitre 4, mdadm, VLAN…" value="${esc(f.q)}" aria-label="Rechercher un quiz" autocomplete="off">
       </label>
       <nav class="tabs" aria-label="Matière">${tab("", "Tout")}${manifest.subjects.map((x) => tab(x.id, x.name)).join("")}</nav>
       <div class="filters">
-        <select id="quiz-sem" aria-label="Semestre">
-          <option value="all">Tous les semestres</option>
-          ${sems.map((x) => `<option value="${x}" ${f.sem === x ? "selected" : ""}>${semesterLabel(x)}</option>`).join("")}
-        </select>
         <select id="quiz-show" aria-label="Afficher">
           ${Object.entries(QUIZ_SHOW).map(([id, label]) => `<option value="${id}" ${f.show === id ? "selected" : ""}>${label}</option>`).join("")}
         </select>
@@ -1013,7 +1042,7 @@ app.addEventListener("click", async (e) => {
   }
 
   if (t.closest("[data-qreset]")) {
-    Object.assign(quizFilters, { q: "", sem: "all", show: "all" });
+    Object.assign(quizFilters, { q: "", show: "all" });
     app.innerHTML = viewQuizzes(quizFilters.subject);
     renderQuizList();
     document.getElementById("quiz-q").focus();
@@ -1067,7 +1096,7 @@ app.addEventListener("change", async (e) => {
     }
     return;
   }
-  if (e.target.id === "quiz-sem") { quizFilters.sem = e.target.value; renderQuizList(); }
+  if (e.target.dataset.pick) { updatePicker(e.target.dataset.pick, e.target.value); return; }
   if (e.target.id === "quiz-show") { quizFilters.show = e.target.value; renderQuizList(); }
   if (e.target.id === "lib-type") { filters.type = e.target.value; renderLibrary(); }
   if (e.target.id === "lib-status") { filters.status = e.target.value; renderLibrary(); }

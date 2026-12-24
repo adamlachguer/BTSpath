@@ -390,6 +390,16 @@ select { height: 42px; padding: 0 34px 0 14px; cursor: pointer; appearance: none
 
 /* ---------- quizzes ---------- */
 
+.quiz-picker { padding: 20px; margin-bottom: 28px; }
+.quiz-picker h2 { font-size: 1.15rem; font-weight: 800; margin-bottom: 14px; }
+.pick-steps { display: grid; gap: 14px; }
+@media (min-width: 800px) { .pick-steps { grid-template-columns: 1fr 1fr 2fr; } }
+.pick-step { display: grid; gap: 6px; min-width: 0; font-size: .875rem; font-weight: 700; }
+.pick-step b { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 4px; border-radius: 50%; background: var(--surface-2); font-size: .8rem; }
+.pick-step.is-done b { background: var(--accent); color: var(--accent-ink); }
+.pick-step select { width: 100%; height: 48px; text-overflow: ellipsis; }
+.pick-step select:disabled { opacity: .5; cursor: not-allowed; }
+.pick-go:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .quiz-tools { display: grid; gap: 12px; margin-bottom: 16px; }
 .quiz-tools .search-field { height: 52px; padding: 0 18px; }
 .quiz-tools .search-field input { font-size: 1rem; }

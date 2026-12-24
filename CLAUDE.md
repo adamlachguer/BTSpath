@@ -82,7 +82,7 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
 - SEP S41 Chap7 (PDF) is a duplicate of Chap6: its index entry reuses `sep-s1-chap6.json`.
 - SEP thin parts (image slides): Chap3 "Suppression de périphériques"; Chap4 MBR/GPT comparison table,
   Diskpart task examples, Defrag.exe usage; Chap5 copy/move compression table (only the move cases from exercise 5 used).
-- Quiz page (`viewQuizzes`/`renderQuizList` in app.js): one row per chapter (Normal/Avancé/Terminal buttons), tabs per subject (#/quizzes = all, #/quizzes/LINUX), foldable semesters, filters, search in titles + question text (loads all quiz files at the first search of 3+ letters). New quizzes/labs appear automatically from the index files. Network S2 Ch10 (6 q) and Ch6 (8 q) are thin; NETWORK S1/S2 labs not made yet.
+- Quiz page (`viewQuizzes`/`renderQuizList` in app.js): one row per chapter (Normal/Avancé/Terminal buttons), tabs per subject (#/quizzes = all, #/quizzes/LINUX), foldable semesters, guided chooser on top (`pickerHTML`: matière → semestre → quiz), status filter, search in titles + question text (loads all quiz files at the first search of 3+ letters). New quizzes/labs appear automatically from the index files. Network S2 Ch10 (6 q) and Ch6 (8 q) are thin; NETWORK S1/S2 labs not made yet.
 - Done (terminal): LINUX CHP17 (noyau + usb_storage), CHP6 (sections only: chapter is screenshots), S3 Noyau, Démarrage, Systèmes de fichiers, Quotas, RAID, LVM.
 - LINUX S3 labs skip syntax-only commands (mkfs, mke2fs, badblocks, mkswap, smbclient placeholders); fstab/inittab edits are not steps. Fs lab keeps course typo prompt `/dev/disk/buy-uuid$`.
 - SEP = Microsoft Windows (S41 = Windows 7 client). NETWORK = Cisco CCNA-style.
