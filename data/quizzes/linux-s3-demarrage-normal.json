@@ -1,0 +1,116 @@
+{
+  "title": "Démarrage du système SysV",
+  "description": "Linux · Semestre 3 · Chapitre 2. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quel ordre correspond au démarrage étudié ?",
+      "choices": [
+        "GRUB → BIOS → init → noyau",
+        "BIOS → init → GRUB → noyau",
+        "init → BIOS → GRUB → noyau",
+        "BIOS → GRUB → noyau → init"
+      ],
+      "answer": 3,
+      "explanation": "Le BIOS lance le chargeur, qui lance le noyau puis init."
+    },
+    {
+      "question": "Dans le modèle MBR étudié, quelle taille a le secteur d'amorçage ?",
+      "choices": [
+        "4 Gio",
+        "512 octets",
+        "1024 Mo",
+        "512 Ko"
+      ],
+      "answer": 1,
+      "explanation": "Le support décrit les 512 premiers octets."
+    },
+    {
+      "question": "Quel programme propose le choix du système à démarrer ?",
+      "choices": [
+        "cron",
+        "fsck",
+        "GRUB",
+        "init"
+      ],
+      "answer": 2,
+      "explanation": "GRUB est le chargeur de démarrage."
+    },
+    {
+      "question": "Quel processus utilisateur est lancé en premier par le noyau dans ce modèle ?",
+      "choices": [
+        "cron",
+        "smbd",
+        "init",
+        "bash"
+      ],
+      "answer": 2,
+      "explanation": "init gère les niveaux d'exécution."
+    },
+    {
+      "question": "Que signifie id:3:initdefault: ?",
+      "choices": [
+        "Arrêter après 3 minutes",
+        "Créer trois partitions",
+        "Démarrer par défaut au niveau 3",
+        "Lancer trois noyaux"
+      ],
+      "answer": 2,
+      "explanation": "initdefault définit le niveau par défaut."
+    },
+    {
+      "question": "Quel fichier définit le niveau par défaut dans SysV ?",
+      "choices": [
+        "/etc/exports",
+        "/etc/fstab",
+        "/etc/inittab",
+        "/etc/sysctl.conf"
+      ],
+      "answer": 2,
+      "explanation": "init lit inittab."
+    },
+    {
+      "question": "Quel niveau correspond à l'arrêt ?",
+      "choices": [
+        "3",
+        "0",
+        "1",
+        "6"
+      ],
+      "answer": 1,
+      "explanation": "Le niveau 0 arrête le système."
+    },
+    {
+      "question": "Quelle commande demande le passage au niveau 5 ?",
+      "choices": [
+        "lsmod 5",
+        "telinit 5",
+        "mount 5",
+        "fsck 5"
+      ],
+      "answer": 1,
+      "explanation": "telinit demande un changement de niveau."
+    },
+    {
+      "question": "Que demande telinit q ?",
+      "choices": [
+        "Effacer GRUB",
+        "Arrêter le réseau",
+        "Relire /etc/inittab",
+        "Formater la racine"
+      ],
+      "answer": 2,
+      "explanation": "q demande une relecture de la configuration."
+    },
+    {
+      "question": "Pourquoi exécuter fsck sur un filesystem démonté ?",
+      "choices": [
+        "Éviter les modifications concurrentes",
+        "Activer Samba",
+        "Charger GRUB",
+        "Augmenter la capacité"
+      ],
+      "answer": 0,
+      "explanation": "La vérification doit éviter les écritures concurrentes."
+    }
+  ]
+}

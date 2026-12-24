@@ -1,0 +1,116 @@
+{
+  "title": "Maîtrise du temps — cron et at",
+  "description": "Linux · Semestre 3 · Planification des tâches. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quelle commande édite les tâches cron de l'utilisateur ?",
+      "choices": [
+        "atq",
+        "crontab -e",
+        "crontab -l",
+        "date"
+      ],
+      "answer": 1,
+      "explanation": "L'option -e édite la table."
+    },
+    {
+      "question": "Que signifie 30 8 * * * ?",
+      "choices": [
+        "Chaque 30 août",
+        "Tous les jours à 8 h 30",
+        "Toutes les 8 minutes",
+        "Chaque lundi à 8 h"
+      ],
+      "answer": 1,
+      "explanation": "Les deux premiers champs sont minute et heure."
+    },
+    {
+      "question": "Quelle expression lance une tâche chaque lundi à 9 h ?",
+      "choices": [
+        "0 9 * * 1",
+        "0 9 * 1 *",
+        "0 9 1 * *",
+        "9 0 * * 1"
+      ],
+      "answer": 0,
+      "explanation": "Le dernier champ désigne le jour de semaine."
+    },
+    {
+      "question": "Quelle expression lance une tâche toutes les 15 minutes ?",
+      "choices": [
+        "15 * * * *",
+        "* 15 * * *",
+        "*/15 * * * *",
+        "0 15 * * *"
+      ],
+      "answer": 2,
+      "explanation": "*/15 définit un pas de 15 minutes."
+    },
+    {
+      "question": "Quelle commande convient à une tâche unique demain à 14 h ?",
+      "choices": [
+        "at 14:00 tomorrow",
+        "crontab -l",
+        "cron -e",
+        "atq"
+      ],
+      "answer": 0,
+      "explanation": "at programme une exécution ponctuelle."
+    },
+    {
+      "question": "Comment lister les tâches cron personnelles ?",
+      "choices": [
+        "atrm",
+        "atq",
+        "crontab -r",
+        "crontab -l"
+      ],
+      "answer": 3,
+      "explanation": "L'option -l liste la table."
+    },
+    {
+      "question": "Que fait atq ?",
+      "choices": [
+        "Liste les tâches at en attente",
+        "Liste les modules",
+        "Supprime les tâches cron",
+        "Affiche les quotas"
+      ],
+      "answer": 0,
+      "explanation": "atq consulte la file at."
+    },
+    {
+      "question": "Comment supprimer la tâche at numéro 7 ?",
+      "choices": [
+        "crontab -r 7",
+        "kill 7",
+        "atq 7",
+        "atrm 7"
+      ],
+      "answer": 3,
+      "explanation": "atrm supprime une tâche planifiée at."
+    },
+    {
+      "question": "Que signifie 0 22 * * * /backup.sh ?",
+      "choices": [
+        "Exécution unique",
+        "Exécution quotidienne à 22 h",
+        "Exécution le 22 du mois",
+        "Exécution toutes les 22 minutes"
+      ],
+      "answer": 1,
+      "explanation": "Les champs jour, mois et semaine sont quelconques."
+    },
+    {
+      "question": "Quel champ cron désigne le mois ?",
+      "choices": [
+        "Le deuxième",
+        "Le cinquième",
+        "Le quatrième",
+        "Le premier"
+      ],
+      "answer": 2,
+      "explanation": "Ordre : minute, heure, jour du mois, mois, jour de semaine."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "title": "Le noyau Linux",
+  "description": "Linux · Semestre 3 · Chapitre 1. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Un module vfat dépend de fat. Quelle commande charge les deux ?",
+      "choices": [
+        "rmmod fat",
+        "modprobe vfat",
+        "lsmod",
+        "insmod vfat.ko"
+      ],
+      "answer": 1,
+      "explanation": "modprobe résout les dépendances."
+    },
+    {
+      "question": "Quel outil affiche les modules actuellement chargés ?",
+      "choices": [
+        "modprobe",
+        "uname -r",
+        "lsmod",
+        "insmod"
+      ],
+      "answer": 2,
+      "explanation": "lsmod lit les informations de /proc/modules."
+    },
+    {
+      "question": "Quel fichier virtuel contient la liste des modules chargés ?",
+      "choices": [
+        "/proc/mounts",
+        "/proc/modules",
+        "/etc/inittab",
+        "/etc/fstab"
+      ],
+      "answer": 1,
+      "explanation": "lsmod présente le contenu de /proc/modules."
+    },
+    {
+      "question": "Comment connaître la version du noyau actif ?",
+      "choices": [
+        "sysctl -w",
+        "uname -r",
+        "modprobe -r",
+        "lsmod"
+      ],
+      "answer": 1,
+      "explanation": "uname -r affiche la version du noyau."
+    },
+    {
+      "question": "Quel outil charge un fichier .ko sans résoudre ses dépendances ?",
+      "choices": [
+        "lsmod",
+        "insmod",
+        "rmmod",
+        "modprobe"
+      ],
+      "answer": 1,
+      "explanation": "insmod charge directement le fichier module."
+    },
+    {
+      "question": "Comment retirer vfat en utilisant modprobe ?",
+      "choices": [
+        "modprobe vfat",
+        "lsmod vfat",
+        "insmod vfat",
+        "modprobe -r vfat"
+      ],
+      "answer": 3,
+      "explanation": "L'option -r demande le retrait."
+    },
+    {
+      "question": "Pourquoi rmmod fat peut-il échouer si vfat est chargé ?",
+      "choices": [
+        "fat est un quota",
+        "fat est un runlevel",
+        "fat est utilisé par vfat",
+        "fat est un fichier texte"
+      ],
+      "answer": 2,
+      "explanation": "Un module utilisé ne peut normalement pas être retiré."
+    },
+    {
+      "question": "Quelle commande modifie immédiatement ip_forward ?",
+      "choices": [
+        "uname -r",
+        "mount -a",
+        "sysctl -w net.ipv4.ip_forward=1",
+        "lsmod"
+      ],
+      "answer": 2,
+      "explanation": "sysctl -w modifie un paramètre du noyau."
+    },
+    {
+      "question": "Quel fichier est présenté pour conserver des paramètres sysctl ?",
+      "choices": [
+        "/etc/exports",
+        "/etc/sysctl.conf",
+        "/etc/samba/smb.conf",
+        "/etc/inittab"
+      ],
+      "answer": 1,
+      "explanation": "Le support utilise sysctl.conf pour les paramètres persistants."
+    },
+    {
+      "question": "Quel est l'intérêt d'un module chargeable ?",
+      "choices": [
+        "Ajouter une fonctionnalité sans reconstruire tout le noyau",
+        "Compresser un fichier",
+        "Remplacer le BIOS",
+        "Créer un VG"
+      ],
+      "answer": 0,
+      "explanation": "Un module étend les fonctionnalités du noyau."
+    }
+  ]
+}

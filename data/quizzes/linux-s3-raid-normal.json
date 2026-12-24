@@ -1,0 +1,116 @@
+{
+  "title": "RAID",
+  "description": "Linux · Semestre 3 · Chapitre 7. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quatre disques de 200 Gio en RAID 5 : capacité utile ?",
+      "choices": [
+        "800 Gio",
+        "600 Gio",
+        "200 Gio",
+        "400 Gio"
+      ],
+      "answer": 1,
+      "explanation": "RAID 5 utilise l'équivalent d'un disque pour la parité."
+    },
+    {
+      "question": "Deux disques de 500 Gio en RAID 1 : capacité utile ?",
+      "choices": [
+        "750 Gio",
+        "500 Gio",
+        "250 Gio",
+        "1000 Gio"
+      ],
+      "answer": 1,
+      "explanation": "Le miroir conserve deux copies."
+    },
+    {
+      "question": "Trois disques de 100 Gio en RAID 0 : capacité utile ?",
+      "choices": [
+        "300 Gio",
+        "100 Gio",
+        "0 Gio",
+        "200 Gio"
+      ],
+      "answer": 0,
+      "explanation": "RAID 0 additionne les capacités sans redondance."
+    },
+    {
+      "question": "Quel RAID tolère une panne avec au moins trois disques et parité distribuée ?",
+      "choices": [
+        "LVM",
+        "RAID 1",
+        "RAID 0",
+        "RAID 5"
+      ],
+      "answer": 3,
+      "explanation": "RAID 5 répartit la parité."
+    },
+    {
+      "question": "Quelle commande crée un RAID 1 à deux disques ?",
+      "choices": [
+        "mkfs -t ext3 /dev/md0",
+        "mdadm -C /dev/md0 -l 1 -n 2 /dev/sdb /dev/sdc",
+        "mdadm --detail /dev/md0",
+        "mdadm --stop /dev/md0"
+      ],
+      "answer": 1,
+      "explanation": "C crée, l définit le niveau, n le nombre de disques."
+    },
+    {
+      "question": "Comment afficher les détails de md0 ?",
+      "choices": [
+        "pvdisplay /dev/md0",
+        "mdadm --stop /dev/md0",
+        "mdadm --detail /dev/md0",
+        "mkfs /dev/md0"
+      ],
+      "answer": 2,
+      "explanation": "--detail affiche l'état de la matrice."
+    },
+    {
+      "question": "Quelle option marque un membre défaillant ?",
+      "choices": [
+        "-r",
+        "-f",
+        "-C",
+        "-a"
+      ],
+      "answer": 1,
+      "explanation": "-f marque le membre faulty."
+    },
+    {
+      "question": "Quelle option retire un membre déjà défaillant ?",
+      "choices": [
+        "-l",
+        "-a",
+        "-n",
+        "-r"
+      ],
+      "answer": 3,
+      "explanation": "-r retire un membre."
+    },
+    {
+      "question": "Quelle option ajoute un disque à la matrice ?",
+      "choices": [
+        "-a",
+        "-r",
+        "-C",
+        "-f"
+      ],
+      "answer": 0,
+      "explanation": "-a ajoute un membre."
+    },
+    {
+      "question": "Quel est le rôle d'un spare disk ?",
+      "choices": [
+        "Compresser les fichiers",
+        "Augmenter systématiquement la capacité utile",
+        "Stocker le BIOS",
+        "Remplacer automatiquement un membre défaillant si possible"
+      ],
+      "answer": 3,
+      "explanation": "Le disque de secours permet la reconstruction."
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "title": "Quotas, Samba et NFS",
+  "description": "Linux · Semestre 3 · Chapitres 9 à 11. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quelle option fstab active la prise en charge des quotas utilisateurs ?",
+      "choices": [
+        "usrquota",
+        "noauto",
+        "grpquota",
+        "ro"
+      ],
+      "answer": 0,
+      "explanation": "usrquota concerne les utilisateurs."
+    },
+    {
+      "question": "Quelle option concerne les groupes ?",
+      "choices": [
+        "grpquota",
+        "defaults",
+        "usrquota",
+        "sync"
+      ],
+      "answer": 0,
+      "explanation": "grpquota concerne les groupes."
+    },
+    {
+      "question": "Comment remonter la racine après modification de fstab ?",
+      "choices": [
+        "fsck /",
+        "umount /",
+        "mount -o remount /",
+        "mkfs /"
+      ],
+      "answer": 2,
+      "explanation": "remount applique les options de montage."
+    },
+    {
+      "question": "Quelle commande modifie le quota de ali sur /dev/sda1 ?",
+      "choices": [
+        "chmod ali",
+        "repquota ali",
+        "edquota -u ali -f /dev/sda1",
+        "quotaoff ali"
+      ],
+      "answer": 2,
+      "explanation": "edquota édite les limites."
+    },
+    {
+      "question": "Soft = 450 Mio, hard = 500 Mio. Ali utilise 470 Mio, délai non expiré. Que se passe-t-il ?",
+      "choices": [
+        "Quota supprimé",
+        "Disque formaté",
+        "Écriture toujours interdite",
+        "Dépassement temporairement autorisé"
+      ],
+      "answer": 3,
+      "explanation": "La limite souple peut être dépassée pendant le délai de grâce."
+    },
+    {
+      "question": "Ali atteint sa limite stricte. Peut-il allouer de nouveaux blocs ?",
+      "choices": [
+        "Oui si Samba est actif",
+        "Oui si le fichier est caché",
+        "Oui pendant 7 jours",
+        "Non"
+      ],
+      "answer": 3,
+      "explanation": "La limite stricte bloque les allocations supplémentaires."
+    },
+    {
+      "question": "Quelle commande affiche un rapport des quotas de /dev/sda1 ?",
+      "choices": [
+        "quotaoff -a",
+        "edquota -u ali",
+        "mkfs /dev/sda1",
+        "repquota /dev/sda1"
+      ],
+      "answer": 3,
+      "explanation": "repquota produit le rapport."
+    },
+    {
+      "question": "Quelle commande active les quotas utilisateurs et groupes sur les filesystems concernés ?",
+      "choices": [
+        "quotaoff -aug",
+        "quotacheck -ugv",
+        "edquota -u",
+        "quotaon -aug"
+      ],
+      "answer": 3,
+      "explanation": "quotaon active les quotas."
+    },
+    {
+      "question": "Quel outil contrôle l'utilisation et initialise les données de quotas ?",
+      "choices": [
+        "lvdisplay",
+        "quotaoff",
+        "smbpasswd",
+        "quotacheck"
+      ],
+      "answer": 3,
+      "explanation": "quotacheck vérifie les informations d'utilisation."
+    },
+    {
+      "question": "Que limite un quota d'inodes ?",
+      "choices": [
+        "La taille du noyau",
+        "La vitesse réseau",
+        "Le nombre de fichiers et objets utilisant des inodes",
+        "Le nombre de disques RAID"
+      ],
+      "answer": 2,
+      "explanation": "Les inodes représentent les objets du filesystem."
+    },
+    {
+      "question": "Quel démon gère l'accès aux fichiers partagés ?",
+      "choices": [
+        "init",
+        "nmbd",
+        "cron",
+        "smbd"
+      ],
+      "answer": 3,
+      "explanation": "smbd gère les services SMB."
+    },
+    {
+      "question": "Quel démon est associé à la découverte NetBIOS ?",
+      "choices": [
+        "nmbd",
+        "atd",
+        "smbd",
+        "fsck"
+      ],
+      "answer": 0,
+      "explanation": "nmbd fournit les services de noms NetBIOS."
+    },
+    {
+      "question": "Quel fichier configure Samba ?",
+      "choices": [
+        "/etc/samba/smb.conf",
+        "/etc/exports",
+        "/etc/fstab",
+        "/etc/inittab"
+      ],
+      "answer": 0,
+      "explanation": "smb.conf contient les sections Samba."
+    },
+    {
+      "question": "Quelle option rend un partage accessible en lecture seule ?",
+      "choices": [
+        "printable = yes",
+        "browseable = no",
+        "writable = no",
+        "guest ok = yes"
+      ],
+      "answer": 2,
+      "explanation": "writable contrôle l'écriture côté Samba."
+    },
+    {
+      "question": "Que signifie browseable = no ?",
+      "choices": [
+        "Le dossier est supprimé",
+        "Le partage n'apparaît pas dans la liste",
+        "Tout accès est interdit",
+        "Le partage est en lecture seule"
+      ],
+      "answer": 1,
+      "explanation": "Un accès direct reste possible si autorisé."
+    },
+    {
+      "question": "Quelle option interdit les invités ?",
+      "choices": [
+        "browseable = no",
+        "guest ok = no",
+        "writable = no",
+        "public = yes"
+      ],
+      "answer": 1,
+      "explanation": "guest ok contrôle l'accès invité."
+    },
+    {
+      "question": "Comment ajouter ali, compte Linux existant, à Samba ?",
+      "choices": [
+        "adduser -g ali",
+        "smbpasswd -a ali",
+        "smbclient -L ali",
+        "testparm ali"
+      ],
+      "answer": 1,
+      "explanation": "smbpasswd -a ajoute le compte Samba."
+    },
+    {
+      "question": "Quel outil vérifie smb.conf ?",
+      "choices": [
+        "repquota",
+        "nmbd",
+        "smbclient",
+        "testparm"
+      ],
+      "answer": 3,
+      "explanation": "testparm vérifie la configuration."
+    },
+    {
+      "question": "Comment lister les partages de 192.168.1.20 ?",
+      "choices": [
+        "showmount -e 192.168.1.20",
+        "mount -a",
+        "smbclient -L 192.168.1.20",
+        "smbclient -U 192.168.1.20"
+      ],
+      "answer": 2,
+      "explanation": "L'option -L liste les ressources SMB."
+    },
+    {
+      "question": "Dans smbclient, quelle commande envoie un fichier local au serveur ?",
+      "choices": [
+        "get fichier.txt",
+        "put fichier.txt",
+        "lcd fichier.txt",
+        "quit"
+      ],
+      "answer": 1,
+      "explanation": "put transfère vers le serveur."
+    },
+    {
+      "question": "Quel protocole est présenté pour partager des répertoires entre systèmes Unix/Linux ?",
+      "choices": [
+        "NFS",
+        "DNS",
+        "DHCP",
+        "SMTP"
+      ],
+      "answer": 0,
+      "explanation": "NFS signifie Network File System."
+    },
+    {
+      "question": "Quel fichier configure les exports NFS ?",
+      "choices": [
+        "/etc/exports",
+        "/etc/fstab",
+        "/etc/samba/smb.conf",
+        "/etc/exportfs"
+      ],
+      "answer": 0,
+      "explanation": "Le fichier correct est /etc/exports ; exportfs est une commande."
+    },
+    {
+      "question": "Que signifie /home 192.168.5.0/24(rw) ?",
+      "choices": [
+        "Exporter /home en lecture-écriture vers ce réseau",
+        "Créer un quota",
+        "Monter /home localement",
+        "Interdire ce réseau"
+      ],
+      "answer": 0,
+      "explanation": "rw autorise lecture et écriture sous réserve des permissions."
+    },
+    {
+      "question": "Quelle option impose la lecture seule ?",
+      "choices": [
+        "insecure",
+        "async",
+        "ro",
+        "rw"
+      ],
+      "answer": 2,
+      "explanation": "ro signifie read-only."
+    },
+    {
+      "question": "Quelle option attend l'écriture stable avant de confirmer ?",
+      "choices": [
+        "rw",
+        "async",
+        "no_root_squash",
+        "sync"
+      ],
+      "answer": 3,
+      "explanation": "sync privilégie la confirmation après écriture stable."
+    },
+    {
+      "question": "Que fait root_squash ?",
+      "choices": [
+        "Donne tous les droits au root distant",
+        "Mappe le root distant vers un utilisateur anonyme",
+        "Compresse les fichiers",
+        "Supprime la racine"
+      ],
+      "answer": 1,
+      "explanation": "root_squash limite les privilèges du root client."
+    },
+    {
+      "question": "Quelle commande exporte les entrées de /etc/exports ?",
+      "choices": [
+        "quotaon -a",
+        "mount -a",
+        "testparm",
+        "exportfs -a"
+      ],
+      "answer": 3,
+      "explanation": "exportfs -a exporte les répertoires déclarés."
+    },
+    {
+      "question": "Comment lister les exports du serveur 192.168.0.10 ?",
+      "choices": [
+        "showmount -e 192.168.0.10",
+        "exportfs -r 192.168.0.10",
+        "smbclient -L 192.168.0.10",
+        "lsmod"
+      ],
+      "answer": 0,
+      "explanation": "showmount -e interroge les exports."
+    },
+    {
+      "question": "Comment monter /home/datas du serveur sur /mnt/nfs ?",
+      "choices": [
+        "mount -t nfs 192.168.0.10:/home/datas /mnt/nfs",
+        "exportfs /mnt/nfs",
+        "mount -t ext3 /home/datas /mnt/nfs",
+        "smbclient //192.168.0.10/datas"
+      ],
+      "answer": 0,
+      "explanation": "mount -t nfs utilise serveur:chemin."
+    },
+    {
+      "question": "Comment démonter le partage monté sur /mnt/nfs ?",
+      "choices": [
+        "umount /mnt/nfs",
+        "mkfs /mnt/nfs",
+        "mount -a",
+        "exportfs -a"
+      ],
+      "answer": 0,
+      "explanation": "umount démonte le point de montage local."
+    }
+  ]
+}

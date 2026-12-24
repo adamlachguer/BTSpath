@@ -1,0 +1,116 @@
+{
+  "title": "Systèmes de fichiers Linux",
+  "description": "Linux · Semestre 3 · Chapitre 4. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quel avantage ext3 apporte-t-il par rapport à ext2 ?",
+      "choices": [
+        "Un RAID intégré",
+        "Un journal de transactions",
+        "Un serveur SMB",
+        "Un quota obligatoire"
+      ],
+      "answer": 1,
+      "explanation": "Le journal facilite la récupération après incident."
+    },
+    {
+      "question": "Quelle commande crée un ext3 sur /dev/sdb1 ?",
+      "choices": [
+        "fsck -t ext3 /dev/sdb1",
+        "umount /dev/sdb1",
+        "mkfs -t ext3 /dev/sdb1",
+        "mount -t ext3 /dev/sdb1"
+      ],
+      "answer": 2,
+      "explanation": "mkfs crée le filesystem."
+    },
+    {
+      "question": "Comment monter /dev/sdb1 sur /mnt/data existant ?",
+      "choices": [
+        "umount /mnt/data",
+        "mount /dev/sdb1 /mnt/data",
+        "fsck /mnt/data",
+        "mkfs /mnt/data"
+      ],
+      "answer": 1,
+      "explanation": "mount associe le périphérique au point de montage."
+    },
+    {
+      "question": "Quelle commande démonte /mnt/data ?",
+      "choices": [
+        "mkfs /mnt/data",
+        "fsck -a",
+        "mount -a",
+        "umount /mnt/data"
+      ],
+      "answer": 3,
+      "explanation": "umount retire le montage."
+    },
+    {
+      "question": "Quel fichier configure les montages automatiques ?",
+      "choices": [
+        "/etc/mdadm.conf",
+        "/etc/fstab",
+        "/etc/exports",
+        "/etc/inittab"
+      ],
+      "answer": 1,
+      "explanation": "fstab décrit les filesystems et leurs options."
+    },
+    {
+      "question": "Que fait mount -a ?",
+      "choices": [
+        "Formate tous les disques",
+        "Répare tous les fichiers",
+        "Monte les entrées fstab éligibles",
+        "Démonte tous les disques"
+      ],
+      "answer": 2,
+      "explanation": "Les entrées noauto sont notamment exclues."
+    },
+    {
+      "question": "Quel outil vérifie un filesystem ext démonté ?",
+      "choices": [
+        "pvcreate",
+        "mkfs",
+        "e2fsck",
+        "lsmod"
+      ],
+      "answer": 2,
+      "explanation": "e2fsck vérifie les filesystems ext."
+    },
+    {
+      "question": "Que signifie ro comme option de montage ?",
+      "choices": [
+        "Lecture seule",
+        "Compression",
+        "Montage automatique",
+        "Lecture et écriture"
+      ],
+      "answer": 0,
+      "explanation": "ro signifie read-only."
+    },
+    {
+      "question": "Quel fichier virtuel indique les montages actifs ?",
+      "choices": [
+        "/etc/inittab",
+        "/etc/exports",
+        "/proc/mounts",
+        "/proc/modules"
+      ],
+      "answer": 2,
+      "explanation": "/proc/mounts expose les montages actuels."
+    },
+    {
+      "question": "Dans fstab, à quoi sert le dernier champ ?",
+      "choices": [
+        "Version du noyau",
+        "Nombre d'utilisateurs",
+        "Ordre de vérification fsck",
+        "Taille du disque"
+      ],
+      "answer": 2,
+      "explanation": "Le champ pass indique l'ordre de vérification."
+    }
+  ]
+}

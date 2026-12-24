@@ -1,0 +1,116 @@
+{
+  "title": "Sauvegarde, archivage et compression",
+  "description": "Linux · Semestre 3 · Sauvegarde. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quelle commande crée une archive tar de cours ?",
+      "choices": [
+        "tar -cvf cours.tar cours",
+        "gzip cours.tar",
+        "tar -xvf cours.tar cours",
+        "tar -tvf cours.tar"
+      ],
+      "answer": 0,
+      "explanation": "c crée une archive."
+    },
+    {
+      "question": "Comment lister le contenu sans extraction ?",
+      "choices": [
+        "gunzip cours.tar",
+        "tar -cvf cours.tar",
+        "tar -tvf cours.tar",
+        "tar -xvf cours.tar"
+      ],
+      "answer": 2,
+      "explanation": "t liste les membres."
+    },
+    {
+      "question": "Comment extraire une archive tar ?",
+      "choices": [
+        "tar -cvf cours.tar",
+        "tar -xvf cours.tar",
+        "gzip cours.tar",
+        "tar -tvf cours.tar"
+      ],
+      "answer": 1,
+      "explanation": "x extrait les membres."
+    },
+    {
+      "question": "Comment créer une archive compressée gzip ?",
+      "choices": [
+        "tar -xzvf cours.tar.gz cours",
+        "tar -czvf cours.tar.gz cours",
+        "tar -tzvf cours.tar.gz",
+        "tar -cvf cours.tar.gz cours"
+      ],
+      "answer": 1,
+      "explanation": "z active gzip avec tar."
+    },
+    {
+      "question": "Comment extraire cours.tar.gz ?",
+      "choices": [
+        "tar -xzvf cours.tar.gz",
+        "tar -tzvf cours.tar.gz",
+        "gzip cours.tar.gz",
+        "tar -czvf cours.tar.gz"
+      ],
+      "answer": 0,
+      "explanation": "x extrait et z décompresse."
+    },
+    {
+      "question": "Quelle commande décompresse fichier.gz ?",
+      "choices": [
+        "gunzip fichier.gz",
+        "tar -cvf fichier.gz",
+        "chmod fichier.gz",
+        "gzip fichier.gz"
+      ],
+      "answer": 0,
+      "explanation": "gunzip inverse gzip."
+    },
+    {
+      "question": "Que fait l'archivage sans compression ?",
+      "choices": [
+        "Crée un RAID",
+        "Regroupe des fichiers",
+        "Supprime les originaux",
+        "Réduit toujours leur taille"
+      ],
+      "answer": 1,
+      "explanation": "Une archive regroupe les fichiers sans nécessairement les compresser."
+    },
+    {
+      "question": "Quel rôle joue f dans tar -cvf ?",
+      "choices": [
+        "Force la compression",
+        "Formate le disque",
+        "Filtre les utilisateurs",
+        "Indique le nom du fichier archive"
+      ],
+      "answer": 3,
+      "explanation": "f désigne le fichier archive."
+    },
+    {
+      "question": "Quelle commande liste une archive gzip sans extraction ?",
+      "choices": [
+        "tar -xzf cours.tar.gz",
+        "gunzip cours.tar.gz",
+        "tar -tzf cours.tar.gz",
+        "tar -czf cours.tar.gz"
+      ],
+      "answer": 2,
+      "explanation": "t liste et z utilise gzip."
+    },
+    {
+      "question": "Quel est l'objectif principal d'une sauvegarde ?",
+      "choices": [
+        "Remplacer les permissions",
+        "Supprimer les quotas",
+        "Permettre la restauration après perte",
+        "Accélérer le processeur"
+      ],
+      "answer": 2,
+      "explanation": "Une sauvegarde permet de récupérer les données."
+    }
+  ]
+}

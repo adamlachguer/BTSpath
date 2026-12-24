@@ -66,6 +66,8 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
 - LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions, not
   committed): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
   synthese (10 each; synthese uses chapterId chap-9-quotas; archivage2 chapter reuses `linux-s3-sauvegarde.json`). Old course-based S3 quizzes were replaced.
+- LINUX S3 has two levels: index entries carry `"level": "normal"` or `"avance"` (page splits them, chapters show two buttons).
+  Normal = 100 questions from the owner's Drive file (`linux-s3-*-normal.json`); avancé = the 110 above (ids unchanged). Synthèse is avancé only.
 - SEP S4: skipped Chap1 exercise "nom complet Alain Post" (DN order reversed vs the course slide), Chap2 last
   exercise and Chap6 "mettre à jour une application publiée" (no answer in the course).
 - SEP S3: Chap1 is short (tool said "probably scanned" but text was enough for 11 questions); Chap10 short (10 q).

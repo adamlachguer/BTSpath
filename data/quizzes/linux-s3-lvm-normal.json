@@ -1,0 +1,116 @@
+{
+  "title": "LVM — Logical Volume Manager",
+  "description": "Linux · Semestre 3 · Chapitre 8. Questions de révision (niveau normal).",
+  "questions": [
+    {
+      "question": "Quel est l'ordre des couches LVM ?",
+      "choices": [
+        "VG → LV → PV",
+        "LV → PV → VG",
+        "PV → VG → LV",
+        "LV → VG → PV"
+      ],
+      "answer": 2,
+      "explanation": "Les PV alimentent le VG, qui fournit les LV."
+    },
+    {
+      "question": "Quelle commande initialise /dev/sdb1 comme PV ?",
+      "choices": [
+        "lvcreate /dev/sdb1",
+        "mkfs /dev/sdb1",
+        "pvcreate /dev/sdb1",
+        "vgcreate /dev/sdb1"
+      ],
+      "answer": 2,
+      "explanation": "pvcreate initialise le volume physique."
+    },
+    {
+      "question": "Comment créer vg1 avec deux PV ?",
+      "choices": [
+        "vgcreate vg1 /dev/sdb1 /dev/sdc1",
+        "vgextend /dev/sdb1 vg1",
+        "pvcreate vg1 /dev/sdb1",
+        "lvcreate vg1 /dev/sdc1"
+      ],
+      "answer": 0,
+      "explanation": "vgcreate crée le groupe de volumes."
+    },
+    {
+      "question": "Comment créer un LV data de 20 Gio dans vg1 ?",
+      "choices": [
+        "lvcreate -L 20G -n data vg1",
+        "lvextend -L 20G vg1",
+        "pvcreate -L 20G data",
+        "vgcreate -L 20G data vg1"
+      ],
+      "answer": 0,
+      "explanation": "lvcreate utilise -L pour la taille et -n pour le nom."
+    },
+    {
+      "question": "Un VG de 100 Gio contient deux LV de 30 et 40 Gio. Espace libre théorique ?",
+      "choices": [
+        "30 Gio",
+        "100 Gio",
+        "70 Gio",
+        "60 Gio"
+      ],
+      "answer": 0,
+      "explanation": "100 - 30 - 40 = 30 Gio."
+    },
+    {
+      "question": "Quelle commande affiche les informations du VG ?",
+      "choices": [
+        "lvdisplay",
+        "pvdisplay",
+        "lsmod",
+        "vgdisplay"
+      ],
+      "answer": 3,
+      "explanation": "vgdisplay décrit les groupes."
+    },
+    {
+      "question": "Comment ajouter un PV déjà initialisé à vg1 ?",
+      "choices": [
+        "vgextend vg1 /dev/sdd1",
+        "lvextend vg1 /dev/sdd1",
+        "pvcreate vg1",
+        "vgcreate /dev/sdd1"
+      ],
+      "answer": 0,
+      "explanation": "vgextend agrandit le groupe."
+    },
+    {
+      "question": "Comment augmenter un LV de 10 Gio ?",
+      "choices": [
+        "lvextend -L +10G /dev/vg1/data",
+        "pvcreate /dev/vg1/data",
+        "lvextend -L 10G /dev/vg1/data",
+        "vgextend -L +10G vg1"
+      ],
+      "answer": 0,
+      "explanation": "Le signe + indique une augmentation relative."
+    },
+    {
+      "question": "Quel chemin identifie le LV data de vg1 ?",
+      "choices": [
+        "/dev/vg1/data",
+        "/mnt/vg1/data",
+        "/proc/data",
+        "/etc/vg1/data"
+      ],
+      "answer": 0,
+      "explanation": "Le LV est accessible comme périphérique bloc."
+    },
+    {
+      "question": "Quelle option de lvcreate crée un snapshot ?",
+      "choices": [
+        "-r",
+        "-t",
+        "-f",
+        "-s"
+      ],
+      "answer": 3,
+      "explanation": "-s crée un instantané."
+    }
+  ]
+}

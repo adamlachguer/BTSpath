@@ -9,12 +9,31 @@
       "demo": false
     },
     {
+      "id": "linux-s3-noyau-normal",
+      "file": "linux-s3-noyau-normal.json",
+      "title": "Le noyau Linux",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap1-noyau-1",
+      "demo": false,
+      "level": "normal"
+    },
+    {
       "id": "linux-s3-noyau",
       "file": "linux-s3-noyau.json",
       "title": "Le noyau Linux",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap1-noyau-1",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-demarrage-normal",
+      "file": "linux-s3-demarrage-normal.json",
+      "title": "Démarrage du système SysV",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-2-demarrage-du-systeme-controle",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-demarrage",
@@ -22,7 +41,17 @@
       "title": "Démarrage du système SysV",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-2-demarrage-du-systeme-controle",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-fs-normal",
+      "file": "linux-s3-fs-normal.json",
+      "title": "Systèmes de fichiers Linux",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-4-systemes-de-fichier-linux-controle-1",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-fs",
@@ -30,7 +59,17 @@
       "title": "Systèmes de fichiers Linux",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-4-systemes-de-fichier-linux-controle-1",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-quotas-normal",
+      "file": "linux-s3-quotas-normal.json",
+      "title": "Quotas, Samba et NFS",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-9-quotas",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-quotas",
@@ -38,7 +77,17 @@
       "title": "Quotas, Samba et NFS",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-9-quotas",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-raid-normal",
+      "file": "linux-s3-raid-normal.json",
+      "title": "RAID",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-7-raid",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-raid",
@@ -46,7 +95,17 @@
       "title": "RAID",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-7-raid",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-lvm-normal",
+      "file": "linux-s3-lvm-normal.json",
+      "title": "LVM — Logical Volume Manager",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chap-8-lvm",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-lvm",
@@ -54,7 +113,8 @@
       "title": "LVM — Logical Volume Manager",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-8-lvm",
-      "demo": false
+      "demo": false,
+      "level": "avance"
     },
     {
       "id": "network-s3-vlan",
@@ -689,12 +749,31 @@
       "demo": false
     },
     {
+      "id": "linux-s3-cron-normal",
+      "file": "linux-s3-cron-normal.json",
+      "title": "Maîtrise du temps — cron et at",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-planification-des-taches-avec-cron",
+      "demo": false,
+      "level": "normal"
+    },
+    {
       "id": "linux-s3-cron",
       "file": "linux-s3-cron.json",
       "title": "Maîtrise du temps — cron et at",
       "subject": "LINUX",
       "chapterId": "linux-s3-planification-des-taches-avec-cron",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-sauvegarde-normal",
+      "file": "linux-s3-sauvegarde-normal.json",
+      "title": "Sauvegarde, archivage et compression",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-chapitre-sauvegardevd",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-sauvegarde",
@@ -702,7 +781,17 @@
       "title": "Sauvegarde, archivage et compression",
       "subject": "LINUX",
       "chapterId": "linux-s3-chapitre-sauvegardevd",
-      "demo": false
+      "demo": false,
+      "level": "avance"
+    },
+    {
+      "id": "linux-s3-archivage-normal",
+      "file": "linux-s3-sauvegarde-normal.json",
+      "title": "Archivage et compression",
+      "subject": "LINUX",
+      "chapterId": "linux-s3-archivage2",
+      "demo": false,
+      "level": "normal"
     },
     {
       "id": "linux-s3-archivage",
@@ -710,7 +799,8 @@
       "title": "Archivage et compression",
       "subject": "LINUX",
       "chapterId": "linux-s3-archivage2",
-      "demo": false
+      "demo": false,
+      "level": "avance"
     },
     {
       "id": "linux-s3-synthese",
@@ -718,7 +808,8 @@
       "title": "Synthèse — administration d'un serveur",
       "subject": "LINUX",
       "chapterId": "linux-s3-chap-9-quotas",
-      "demo": false
+      "demo": false,
+      "level": "avance"
     }
   ]
 }

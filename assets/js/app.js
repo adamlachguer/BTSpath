@@ -35,7 +35,13 @@ function semesterLabel(sem) {
 
 const subjectById = (id) => manifest.subjects.find((s) => s.id === id);
 const resourcesOf = (id) => manifest.resources.filter((r) => r.subject === id);
-const quizForChapter = (resId) => quizIndex.quizzes.find((q) => q.chapterId === resId);
+// Some chapters have two quizzes: index entries then carry "level": "normal" or "avance".
+const LEVELS = { normal: "Niveau normal", avance: "Niveau avancé" };
+// First quiz of each level for a chapter.
+const quizzesForChapter = (resId) => {
+  const list = quizIndex.quizzes.filter((q) => q.chapterId === resId);
+  return list.filter((q, i) => list.findIndex((x) => x.level === q.level) === i);
+};
 const labForChapter = (resId) => labIndex.labs.find((l) => l.chapterId === resId);
 
 function stats(list) {
@@ -70,14 +76,14 @@ function emptyState(iconName, title, text, action = "") {
 
 function resourceActions(r) {
   const canPreview = r.type === "pdf";
-  const quiz = quizForChapter(r.id);
+  const quizzes = quizzesForChapter(r.id);
   const lab = labForChapter(r.id);
   return `
     ${canPreview
       ? `<a class="btn btn-primary btn-sm" href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Ouvrir</a>`
       : ""}
     <a class="btn ${canPreview ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Télécharger ${esc(r.filename)}">${icon("download", 16)}${canPreview ? "" : " Télécharger"}</a>
-    ${quiz ? `<a class="btn btn-accent btn-sm" href="#/quiz/${quiz.id}">${icon("quiz", 16)} Quiz</a>` : ""}
+    ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} Quiz${q.level ? ` ${q.level === "avance" ? "avancé" : "normal"}` : ""}</a>`).join("")}
     ${lab ? `<a class="btn btn-term btn-sm" href="#/lab/${lab.id}">${icon("terminal", 16)} Terminal</a>` : ""}`;
 }
 
@@ -351,6 +357,16 @@ function labCard(l) {
       </a>`;
 }
 
+// Splits a semester's quizzes into "normal" and "avancé" when they have a level.
+function byLevel(list, cardFn) {
+  const block = (l) => `<div class="quiz-list">${l.map(cardFn).join("")}</div>`;
+  const other = list.filter((e) => !LEVELS[e.level]);
+  return Object.entries(LEVELS).map(([level, label]) => {
+    const l = list.filter((e) => e.level === level);
+    return l.length ? `<h3 class="level-title">${label} <span class="count">${l.length}</span></h3>${block(l)}` : "";
+  }).join("") + (other.length ? block(other) : "");
+}
+
 // Group quiz/lab entries by the semester of their chapter, in manifest order.
 function bySemester(entries, cardFn, examSubject = null) {
   const order = (e) => manifest.resources.findIndex((r) => r.id === e.chapterId);
@@ -363,7 +379,7 @@ function bySemester(entries, cardFn, examSubject = null) {
     <div class="sem-group">
       <h2 class="sem-title">${sem ? semesterLabel(sem) : "Autres"} <span class="count">${list.length}</span>
         ${examSubject && sem ? `<a class="btn btn-ghost btn-sm sem-exam" href="#/exam/${examSubject}/${esc(sem)}">${icon("clock", 16)} Examen blanc</a>` : ""}</h2>
-      <div class="quiz-list">${list.map(cardFn).join("")}</div>
+      ${byLevel(list, cardFn)}
     </div>`).join("");
 }
 
@@ -468,6 +484,7 @@ async function viewQuiz(id) {
     <a class="crumb" href="#/quizzes">${icon("back", 16)} Tous les quiz</a>
     <div class="quiz-head">
       ${quiz.demo ? `<span class="badge-demo">Démonstration — pas un sujet officiel</span>` : ""}
+      ${LEVELS[entry.level] ? `<span class="badge-demo">${LEVELS[entry.level]}</span>` : ""}
       <h1>${esc(quiz.title)}</h1>
       ${quiz.description ? `<p class="muted">${esc(quiz.description)}</p>` : ""}
     </div>
