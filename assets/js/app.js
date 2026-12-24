@@ -332,57 +332,6 @@ function resourceRow(r) {
   </li>`;
 }
 
-function quizCard(q) {
-  const chapter = q.chapterId && manifest.resources.find((r) => r.id === q.chapterId);
-  const best = store.getQuizBest(q.id);
-  return `<a class="quiz-card" href="#/quiz/${q.id}">
-      <span class="tile-icon">${icon("quiz", 22)}</span>
-      <div>
-        ${q.demo ? `<span class="badge-demo">Démonstration</span>` : ""}
-        <h3>${esc(q.title)}</h3>
-        <p class="muted">${chapter ? esc(chapter.label) : "Fonctionnement de la plateforme"}</p>
-      </div>
-      <span class="quiz-best">${best !== null ? `Meilleur : ${best}%` : "Pas encore fait"}</span>
-    </a>`;
-}
-
-function labCard(l) {
-  const chapter = manifest.resources.find((r) => r.id === l.chapterId);
-  const p = store.getLab(l.id);
-  return `<a class="quiz-card" href="#/lab/${l.id}">
-        <span class="tile-icon term-icon">${icon("terminal", 22)}</span>
-        <div><h3>${esc(l.title)}</h3>
-        <p class="muted">${chapter ? esc(chapter.label) : ""}</p></div>
-        <span class="quiz-best">${p?.done ? `Terminé · ${p.helped.length ? `${p.helped.length} avec aide` : "sans aide"}` : p?.index ? `En cours · étape ${p.index + 1}` : "Pas encore fait"}</span>
-      </a>`;
-}
-
-// Splits a semester's quizzes into "normal" and "avancé" when they have a level.
-function byLevel(list, cardFn) {
-  const block = (l) => `<div class="quiz-list">${l.map(cardFn).join("")}</div>`;
-  const other = list.filter((e) => !LEVELS[e.level]);
-  return Object.entries(LEVELS).map(([level, label]) => {
-    const l = list.filter((e) => e.level === level);
-    return l.length ? `<h3 class="level-title">${label} <span class="count">${l.length}</span></h3>${block(l)}` : "";
-  }).join("") + (other.length ? block(other) : "");
-}
-
-// Group quiz/lab entries by the semester of their chapter, in manifest order.
-function bySemester(entries, cardFn, examSubject = null) {
-  const order = (e) => manifest.resources.findIndex((r) => r.id === e.chapterId);
-  const groups = {};
-  [...entries].sort((a, b) => order(a) - order(b)).forEach((e) => {
-    const sem = manifest.resources.find((r) => r.id === e.chapterId)?.semester || "";
-    (groups[sem] ||= []).push(e);
-  });
-  return Object.entries(groups).map(([sem, list]) => `
-    <div class="sem-group">
-      <h2 class="sem-title">${sem ? semesterLabel(sem) : "Autres"} <span class="count">${list.length}</span>
-        ${examSubject && sem ? `<a class="btn btn-ghost btn-sm sem-exam" href="#/exam/${examSubject}/${esc(sem)}">${icon("clock", 16)} Examen blanc</a>` : ""}</h2>
-      ${byLevel(list, cardFn)}
-    </div>`).join("");
-}
-
 const subjectOf = (e) => manifest.resources.find((r) => r.id === e.chapterId)?.subject;
 const subjectQuizzes = (subjectId) => quizIndex.quizzes.filter((q) => !q.demo && subjectOf(q) === subjectId);
 
@@ -396,6 +345,191 @@ async function loadQuestions(entries) {
   const unique = entries.filter((e) => !seen.has(e.file) && seen.add(e.file));
   const files = await Promise.all(unique.map((e) => getJSON(`data/quizzes/${e.file}`)));
   return files.flatMap((f, i) => f.questions.map((q) => ({ ...q, src: mistakeId(unique[i].file), srcTitle: unique[i].title })));
+}
+
+// ---------- quiz page: one row per chapter, search + filters ----------
+
+// The page keeps its filters while you move between subjects and quizzes.
+const quizFilters = { subject: "", q: "", sem: "all", show: "all" };
+const GOOD_SCORE = 80;
+const QUIZ_SHOW = {
+  all: "Tout afficher",
+  todo: "Pas encore faits",
+  improve: `À améliorer (moins de ${GOOD_SCORE} %)`,
+  good: `Réussis (${GOOD_SCORE} % et plus)`,
+  lab: "Avec terminal guidé",
+};
+
+// Rows: the levels of a chapter's quiz and its guided terminal are grouped together.
+let quizRowsCache = null;
+function quizRows() {
+  if (quizRowsCache) return quizRowsCache;
+  const rows = new Map();
+  const add = (e, kind) => {
+    const pos = manifest.resources.findIndex((r) => r.id === e.chapterId);
+    if (pos < 0 || e.demo) return;
+    const same = [...rows.values()].filter((x) => x.r.id === e.chapterId);
+    let row = kind === "labs" ? same[0] : same.find((x) => x.title === e.title);
+    if (!row) {
+      const r = manifest.resources[pos];
+      // a second quiz on the same file (e.g. "Synthèse") is not the chapter itself: no number
+      const num = same.length ? null : r.chapterNumber ?? (Number(r.id.match(/-ch(?:ap|p)?-?(\d+)/)?.[1]) || null);
+      row = { title: e.title, r, pos, num, extra: same.length > 0, quizzes: [], labs: [] };
+      rows.set(`${e.chapterId}|${e.title}`, row);
+    }
+    row[kind].push(e);
+  };
+  quizIndex.quizzes.forEach((q) => add(q, "quizzes"));
+  labIndex.labs.forEach((l) => add(l, "labs"));
+  quizRowsCache = [...rows.values()].sort((a, b) =>
+    manifest.subjects.findIndex((s) => s.id === a.r.subject) - manifest.subjects.findIndex((s) => s.id === b.r.subject) ||
+    a.r.semester.localeCompare(b.r.semester) || (a.num ?? 99) - (b.num ?? 99) || a.pos - b.pos);
+  quizRowsCache.forEach((row) => {
+    row.hay = norm([row.title, row.r.label, row.r.subject, subjectById(row.r.subject).name, row.r.semester, semesterLabel(row.r.semester),
+      row.num ? `chapitre ${row.num} ch${row.num} chap${row.num}` : "",
+      ...row.quizzes.map((q) => (q.level ? LEVELS[q.level] : "")), ...row.labs.map((l) => `terminal ${l.title}`)].join(" "));
+  });
+  return quizRowsCache;
+}
+
+// Text of every question (file -> list), loaded once, at the first search.
+let questionTexts = null, questionTextsLoading = null;
+function loadQuestionTexts() {
+  return questionTextsLoading ||= (async () => {
+    const files = [...new Set(quizIndex.quizzes.filter((q) => !q.demo).map((q) => q.file))];
+    const texts = {};
+    await Promise.all(files.map(async (f) => {
+      try {
+        const quiz = await getJSON(`data/quizzes/${f}`);
+        // wrong choices are left out: they would match unrelated chapters
+        texts[f] = quiz.questions.map((q) => norm(`${q.question} ${q.choices[q.answer]} ${q.explanation || ""}`));
+      } catch { /* offline and never opened: search by title still works */ }
+    }));
+    questionTexts = texts;
+  })();
+}
+
+// Every word must be there. Numbers must match exactly ("chapitre 1" is not "chapitre 10").
+const hasWords = (text, words) => words.every((w) =>
+  /^\d+$/.test(w) ? new RegExp(`(^|[^0-9])${w}([^0-9]|$)`).test(text) : text.includes(w));
+
+const inSemester = (row, sem) => sem === "all" || row.r.semester.split("-").includes(sem);
+const rowScores = (row) => row.quizzes.map((q) => store.getQuizBest(q.id));
+const isRowDone = (row) => row.quizzes.length > 0 && rowScores(row).every((b) => b !== null);
+
+function passesShow(row) {
+  const scores = rowScores(row);
+  if (quizFilters.show === "todo") return scores.some((b) => b === null);
+  if (quizFilters.show === "improve") return scores.some((b) => b !== null && b < GOOD_SCORE);
+  if (quizFilters.show === "good") return scores.some((b) => b !== null && b >= GOOD_SCORE);
+  if (quizFilters.show === "lab") return row.labs.length > 0;
+  return true;
+}
+
+// Rows that pass the filters, whatever the subject. hits = questions that contain the searched words.
+function searchQuizRows() {
+  const q = norm(quizFilters.q.trim());
+  const words = q.split(/\s+/).filter(Boolean);
+  return quizRows().filter((row) => inSemester(row, quizFilters.sem) && passesShow(row)).map((row) => {
+    const files = [...new Set(row.quizzes.map((x) => x.file))];
+    const hits = q.length >= 3 && questionTexts
+      ? files.reduce((n, f) => n + (questionTexts[f] || []).filter((t) => hasWords(t, words)).length, 0) : 0;
+    return { row, hits, byTitle: hasWords(row.hay, words) };
+  }).filter((m) => m.byTitle || m.hits);
+}
+
+function quizButton(q) {
+  const best = store.getQuizBest(q.id);
+  const label = q.level === "avance" ? "Avancé" : q.level === "normal" ? "Normal" : "Quiz";
+  const state = best === null ? "" : best >= GOOD_SCORE ? " is-good" : " is-low";
+  return `<a class="qbtn${state}" href="#/quiz/${q.id}" aria-label="${esc(q.title)} — ${label === "Quiz" ? "quiz" : `quiz ${label.toLowerCase()}`}${best !== null ? `, meilleur score ${best} %` : ", pas encore fait"}">
+    ${icon("quiz", 16)} ${label}${best !== null ? ` <strong>${best}%</strong>` : ""}</a>`;
+}
+
+function labButton(l) {
+  const p = store.getLab(l.id);
+  return `<a class="qbtn qbtn-term" href="#/lab/${l.id}" aria-label="Terminal guidé : ${esc(l.title)}">
+    ${icon("terminal", 16)} Terminal${p?.done ? ` ${icon("check", 14)}` : p?.index ? ` <strong>étape ${p.index + 1}</strong>` : ""}</a>`;
+}
+
+function quizRow({ row, hits }, showPlace) {
+  const label = row.r.label.replace(/^Chapitre \d+(\s·\s)?/, "");
+  const sub = [
+    showPlace ? `${subjectById(row.r.subject).name} · ${semesterLabel(row.r.semester)}` : "",
+    !row.extra && label && norm(label) !== norm(row.title) ? label : "",
+  ].filter(Boolean).join(" · ");
+  return `<li class="qrow${isRowDone(row) ? " is-done" : ""}" data-subject="${row.r.subject}">
+    <span class="res-num"${row.num ? ` title="Chapitre ${row.num}"` : ""}>${row.num ?? icon("book", 18)}</span>
+    <div class="qrow-main">
+      <h3>${esc(row.title)}</h3>
+      ${sub ? `<p class="muted">${esc(sub)}</p>` : ""}
+      ${hits ? `<p class="qrow-hits">${hits} question${hits > 1 ? "s" : ""} sur « ${esc(quizFilters.q.trim())} »</p>` : ""}
+    </div>
+    <div class="qrow-actions">${row.quizzes.map(quizButton).join("")}${row.labs.map(labButton).join("")}</div>
+  </li>`;
+}
+
+const rowList = (list, showPlace) => `<ul class="qrows">${list.map((m) => quizRow(m, showPlace)).join("")}</ul>`;
+
+function renderQuizList() {
+  const box = document.getElementById("quiz-results");
+  if (!box) return;
+  const f = quizFilters;
+  const searching = f.q.trim() !== "";
+  const all = searchQuizRows();
+  const list = all.filter((m) => !f.subject || m.row.r.subject === f.subject);
+
+  // tab counts follow the search, so you see which subject has results
+  document.querySelectorAll("[data-qcount]").forEach((el) => {
+    el.textContent = all.filter((m) => !el.dataset.qcount || m.row.r.subject === el.dataset.qcount).length;
+  });
+  const active = searching || f.sem !== "all" || f.show !== "all";
+  const loading = f.q.trim().length >= 3 && !questionTexts;
+  document.getElementById("quiz-status").innerHTML = active
+    ? `${list.length} chapitre${list.length > 1 ? "s" : ""} trouvé${list.length > 1 ? "s" : ""}${loading ? " · recherche dans les questions…" : ""}
+       <button type="button" class="link-btn" data-qreset>Tout effacer</button>` : "";
+
+  if (!list.length) {
+    box.innerHTML = loading ? "" : emptyState("search", "Aucun résultat",
+      all.length ? "Rien dans cette matière, mais il y a des résultats ailleurs." : "Essaie un autre mot ou enlève les filtres.",
+      all.length ? `<a class="btn btn-primary" href="#/quizzes">Voir toutes les matières (${all.length})</a>`
+        : `<button type="button" class="btn btn-ghost" data-qreset>Tout effacer</button>`);
+    return;
+  }
+
+  if (searching) {
+    const titles = list.filter((m) => m.byTitle), inside = list.filter((m) => !m.byTitle).sort((a, b) => b.hits - a.hits);
+    box.innerHTML = [["Chapitres", titles], ["Trouvé dans les questions", inside]].filter(([, l]) => l.length).map(([name, l]) =>
+      `<div class="sem-group"><h2 class="sem-title">${name} <span class="count">${l.length}</span></h2>${rowList(l, true)}</div>`).join("");
+    return;
+  }
+
+  const groups = new Map();
+  list.forEach((m) => {
+    const key = `${m.row.r.subject}/${m.row.r.semester}`;
+    groups.set(key, [...(groups.get(key) || []), m]);
+  });
+  box.innerHTML = [...groups].map(([key, l]) => {
+    const [subject, sem] = key.split("/");
+    const done = l.filter((m) => isRowDone(m.row)).length;
+    // all subjects at once: semesters start closed, so the page stays short
+    return `<details class="qgroup" data-subject="${subject}"${f.subject || active ? " open" : ""}>
+      <summary><span class="subject-icon sm">${icon(SUBJECT_ICON[subject], 16)}</span>
+        <h2>${f.subject ? "" : `${esc(subjectById(subject).name)} · `}${semesterLabel(sem)}</h2>
+        <span class="qgroup-done">${done}/${l.length} fait${done > 1 ? "s" : ""}</span></summary>
+      ${rowList(l, false)}
+      <a class="btn btn-ghost btn-sm" href="#/exam/${subject}/${esc(sem)}">${icon("clock", 16)} Examen blanc — ${semesterLabel(sem)}</a>
+    </details>`;
+  }).join("");
+}
+
+function updateQuizSearch() {
+  renderQuizList();
+  if (quizFilters.q.trim().length >= 3 && !questionTexts) loadQuestionTexts().then(renderQuizList);
+}
+
+function quizSemesters(subject) {
+  return [...new Set(quizRows().filter((x) => !subject || x.r.subject === subject).flatMap((x) => x.r.semester.split("-")))].sort();
 }
 
 const shuffled = (list) => {
@@ -412,50 +546,48 @@ function mistakeCount(subjectId) {
   return keys.size;
 }
 
-function practiceLinks(s) {
-  const n = mistakeCount(s.id);
-  return `<div class="quiz-list practice">
-      <a class="quiz-card" href="#/exam/${s.id}">
-        <span class="tile-icon">${icon("clock", 22)}</span>
-        <div><h3>Examen blanc par semestre — ${esc(s.name)}</h3>
-        <p class="muted">Questions mélangées des chapitres d'un semestre, avec chronomètre.</p></div>
-        <span class="quiz-best">Commencer</span>
-      </a>
-      <a class="quiz-card" href="#/review/${s.id}">
-        <span class="tile-icon">${icon("retry", 22)}</span>
-        <div><h3>Revoir mes erreurs</h3>
-        <p class="muted">Refais seulement les questions ratées. Une bonne réponse la retire de la liste.</p></div>
-        <span class="quiz-best">${n ? `${n} question${n > 1 ? "s" : ""}` : "Aucune erreur"}</span>
-      </a>
+function practiceLinks(subjects) {
+  const one = subjects.length === 1;
+  const errors = subjects.map((s) => ({ s, n: mistakeCount(s.id) })).filter((x) => one || x.n);
+  return `<div class="practice">
+      ${one ? `<a class="practice-link" href="#/exam/${subjects[0].id}">${icon("clock", 20)}<span><strong>Examen blanc</strong><small>Questions mélangées d'un semestre</small></span></a>` : ""}
+      ${errors.map(({ s, n }) => `<a class="practice-link" href="#/review/${s.id}">${icon("retry", 20)}<span><strong>Revoir mes erreurs${one ? "" : ` — ${esc(s.name)}`}</strong><small>${n ? `${n} question${n > 1 ? "s" : ""} à refaire` : "Aucune erreur pour l'instant"}</small></span></a>`).join("")}
     </div>`;
 }
 
 function viewQuizzes(subjectId) {
-  const s = subjectById(subjectId) || manifest.subjects.find((x) => quizIndex.quizzes.some((q) => subjectOf(q) === x.id)) || manifest.subjects[0];
-  const quizzes = quizIndex.quizzes.filter((q) => subjectOf(q) === s.id);
-  const labs = labIndex.labs.filter((l) => subjectOf(l) === s.id);
-  const demo = quizIndex.quizzes.filter((q) => q.demo || !subjectOf(q));
+  const s = subjectById(subjectId);
+  const f = quizFilters;
+  f.subject = s ? s.id : "";
+  const sems = quizSemesters(f.subject);
+  if (!sems.includes(f.sem)) f.sem = "all";
+  const demo = quizIndex.quizzes.filter((q) => q.demo);
+  const tab = (id, name) => `<a class="tab" ${f.subject === id ? `aria-current="page"` : ""} href="#/quizzes${id ? `/${id}` : ""}">${esc(name)} <span class="count" data-qcount="${id}"></span></a>`;
 
-  return `<section class="container section page">
+  return `<section class="container section page quiz-page">
     <div class="section-head">
       <h1>Quiz</h1>
-      <p class="muted">Choisis une matière, puis un chapitre. Ce ne sont pas des sujets officiels d'examen BTS.</p>
+      <p class="muted">Cherche un chapitre, une commande ou une notion. Ce ne sont pas des sujets officiels d'examen BTS.</p>
     </div>
-    <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="Matière">
-        ${manifest.subjects.map((x) => `<a role="tab" class="tab" aria-selected="${x.id === s.id}" href="#/quizzes/${x.id}">${esc(x.name)}
-          <span class="count">${quizIndex.quizzes.filter((q) => subjectOf(q) === x.id).length}</span></a>`).join("")}
+    <div class="quiz-tools" role="search">
+      <label class="field search-field">${icon("search", 20)}
+        <input type="search" id="quiz-q" placeholder="Ex. : RAID, chapitre 4, mdadm, VLAN…" value="${esc(f.q)}" aria-label="Rechercher un quiz" autocomplete="off">
+      </label>
+      <nav class="tabs" aria-label="Matière">${tab("", "Tout")}${manifest.subjects.map((x) => tab(x.id, x.name)).join("")}</nav>
+      <div class="filters">
+        <select id="quiz-sem" aria-label="Semestre">
+          <option value="all">Tous les semestres</option>
+          ${sems.map((x) => `<option value="${x}" ${f.sem === x ? "selected" : ""}>${semesterLabel(x)}</option>`).join("")}
+        </select>
+        <select id="quiz-show" aria-label="Afficher">
+          ${Object.entries(QUIZ_SHOW).map(([id, label]) => `<option value="${id}" ${f.show === id ? "selected" : ""}>${label}</option>`).join("")}
+        </select>
       </div>
     </div>
-    ${quizzes.length ? practiceLinks(s) : ""}
-    ${quizzes.length ? bySemester(quizzes, quizCard, s.id) : `<div class="note">${icon("info", 18)}<p>Aucun quiz publié pour ${esc(s.name)} pour l'instant.</p></div>`}
-    ${labs.length ? `
-    <div class="section-head" style="margin-top:40px">
-      <h2>Terminal guidé — ${esc(s.name)}</h2>
-      <p class="muted">Tape les vraies commandes du chapitre, étape par étape, dans un terminal simulé.</p>
-    </div>
-    ${bySemester(labs, labCard)}` : ""}
-    ${demo.length ? `<div class="sem-group" style="margin-top:40px"><h2 class="sem-title">Démonstration</h2><div class="quiz-list">${demo.map(quizCard).join("")}</div></div>` : ""}
+    ${practiceLinks(s ? [s] : manifest.subjects)}
+    <p class="quiz-status" id="quiz-status" role="status"></p>
+    <div id="quiz-results"></div>
+    ${demo.length ? `<p class="muted quiz-demo">Nouveau ici ? ${demo.map((q) => `<a href="#/quiz/${q.id}">${esc(q.title)}</a>`).join(" · ")}</p>` : ""}
   </section>`;
 }
 
@@ -481,7 +613,7 @@ async function viewQuiz(id) {
   if (!entry) return viewNotFound();
   const quiz = await getJSON(`data/quizzes/${entry.file}`);
   app.innerHTML = `<section class="container section page narrow">
-    <a class="crumb" href="#/quizzes">${icon("back", 16)} Tous les quiz</a>
+    <a class="crumb" href="#/quizzes${subjectOf(entry) ? `/${subjectOf(entry)}` : ""}">${icon("back", 16)} Tous les quiz</a>
     <div class="quiz-head">
       ${quiz.demo ? `<span class="badge-demo">Démonstration — pas un sujet officiel</span>` : ""}
       ${LEVELS[entry.level] ? `<span class="badge-demo">${LEVELS[entry.level]}</span>` : ""}
@@ -801,7 +933,7 @@ async function route() {
   try {
     if (page === "") app.innerHTML = viewHome();
     else if (page === "subject") { app.innerHTML = viewSubject(arg); renderLibrary(); }
-    else if (page === "quizzes") app.innerHTML = viewQuizzes(arg);
+    else if (page === "quizzes") { app.innerHTML = viewQuizzes(arg); updateQuizSearch(); }
     else if (page === "quiz") await viewQuiz(arg);
     else if (page === "lab") await viewLab(arg);
     else if (page === "exam") app.innerHTML = viewExam(arg, arg2);
@@ -880,6 +1012,14 @@ app.addEventListener("click", async (e) => {
     renderLibrary();
   }
 
+  if (t.closest("[data-qreset]")) {
+    Object.assign(quizFilters, { q: "", sem: "all", show: "all" });
+    app.innerHTML = viewQuizzes(quizFilters.subject);
+    renderQuizList();
+    document.getElementById("quiz-q").focus();
+    return;
+  }
+
   if (t.closest("[data-reset]")) {
     Object.assign(filters, { sem: "all", q: "", type: "all", status: "all" });
     app.innerHTML = viewSubject(filters.subject);
@@ -908,6 +1048,7 @@ app.addEventListener("click", async (e) => {
 
 app.addEventListener("input", (e) => {
   if (handleSubnetEvent(e)) return;
+  if (e.target.id === "quiz-q") { quizFilters.q = e.target.value; updateQuizSearch(); }
   if (e.target.id === "lib-q") { filters.q = e.target.value; renderLibrary(); }
 });
 
@@ -926,6 +1067,8 @@ app.addEventListener("change", async (e) => {
     }
     return;
   }
+  if (e.target.id === "quiz-sem") { quizFilters.sem = e.target.value; renderQuizList(); }
+  if (e.target.id === "quiz-show") { quizFilters.show = e.target.value; renderQuizList(); }
   if (e.target.id === "lib-type") { filters.type = e.target.value; renderLibrary(); }
   if (e.target.id === "lib-status") { filters.status = e.target.value; renderLibrary(); }
   if (e.target.form?.id === "request-form" && (e.target.name === "subject" || e.target.name === "semester")) fillChapterSelect();
