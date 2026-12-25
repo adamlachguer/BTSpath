@@ -29,6 +29,10 @@ Read README.md only if you need details not covered here. **Do not re-explore th
   Shown names: Networking, Linux, Windows (SEP); the ids stay `NETWORK`, `LINUX`, `SEP`. Request page: links hidden until `config.js` has a form/email.
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.
 - `assets/js/offline.js` "Keep offline" buttons + page `#/offline`. Cache `btspath-files` has a FIXED name (students keep their files).
+- Design (`style.css`): "the exam sheet". Blue = action/done, red (`--red`) = solutions and mistakes ONLY, yellow (`--mark`) = where you
+  are now. Ruled paper (`.sheet`) only on the home header and exam header. Lists = lines, no shadows, no emoji icons.
+  Dark colours are written twice (system setting + button): keep both the same. Fonts are local (`assets/fonts`).
+  `#/subject/LINUX/<resource id>` opens the page on that chapter (used by "Continue").
 - `sw.js` offline cache: **bump `VERSION` (btspath-vN) whenever assets/ or data/ files change.** A new version waits until the
   student clicks "Reload" (message hidden during quizzes/terminals). New JS file = add it to `SHELL`.
 - `manifest.webmanifest`: never change `id` (`/BTSpath/`), or installed apps are seen as another app.
@@ -72,6 +76,7 @@ Accept common IOS abbreviations only if the course uses them (e.g. `conf t` for 
 Many NETWORK config commands are on image slides: if the extracted text has no commands, say so (needs OCR).
 
 ## Status (update this section when you finish work)
+- V2 phases 1–5 and tests (phase 6, steps 1–3) are done on branch `v2`, local only. Next: owner's review on localhost, then phase 6 step 4+.
 - Done (quiz): every chapter that has text (86). LINUX CHP1–5, CHP16, CHP17 · NETWORK all (S1 ch1–7, IPv4, transport, application, VLSM, EIGRP; S2 ch1–7, 10, 11; S3 ch1–7). Older: LINUX CHP6, S3 Noyau, Démarrage, Systèmes de fichiers, Quotas (+Samba/NFS in same PDF), RAID, LVM · NETWORK S3 Ch3 VLAN · SEP S1 complete (S41 Chap1, Chap3–12; no Chap2 file exists) · SEP S2 complete (S42 Chap1–13) · SEP S3 complete (S43 Chap1–10) · SEP S4 complete (S44 Chap1–2, Chap4–10; no Chap3 file exists).
 - LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions; file
   deleted in V2, still in git at tag `v1.0`): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
@@ -107,4 +112,4 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
 
 ## Testing
 Run `python -m http.server 8000` and open http://localhost:8000. Headless check: Microsoft Edge works
-(`msedge --headless=new --dump-dom`); headless Chrome cannot use Cache Storage on this machine.
+(`msedge --headless=new --dump-dom`; `python -m http.server` refuses connections if several browsers load at once: not a site bug); headless Chrome cannot use Cache Storage on this machine.
