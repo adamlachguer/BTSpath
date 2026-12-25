@@ -32,11 +32,13 @@ Read README.md only if you need details not covered here. **Do not re-explore th
   `Linux_2026_Enonce.pdf` is scanned (no text) and outside the range.
 - `data/quizzes/index.json` + `data/quizzes/<id>.json` — quizzes (engine: `assets/js/quiz.js`).
 - `data/labs/index.json` + `data/labs/<id>.json` — guided terminals (engine: `assets/js/terminal.js`).
-- Databases = page `#/databases` "Database workshop" (branch `v2.2`), 5 steps, one case (TD_BTS_Inscriptions). Not in the manifest (no files).
+- Databases = page `#/databases` "Database workshop" (branch `v2.2`), 5 steps, one case (TD_BTS_Inscriptions). The courses are in
+  `resources/DATABASES/Cours/` (subject `DATABASES`, page `#/subject/DATABASES`, 8 PDFs chosen by the owner; no quizzes: use `quizSubjects()`).
   Code: `assets/js/workshop.js`. Questions: `data/db/workshop.json` (`check` = answer written by Claude, shown "To check"), `data/db/access.json`.
   `python tools/build_db.py` makes `base_bts.sql` + `td_exemple.sql` (SQLite) from the private `extracted/db/` and checks every answer: run it
   after a change. SQL answers are compared by RESULT on both databases (the 90 invented students are all "validée"). New question = change `total`
-  in `STEPS`. Progress = `db` in store. sql.js 1.17.0 is in `assets/js/lib`. **Never publish the PDFs of `extracted/db`** (owner's decision for now).
+  in `STEPS`. Progress = `db` in store. sql.js 1.17.0 is in `assets/js/lib`. **Never publish another PDF of `extracted/db`** without the owner's OK.
+  `Access_2016_cours.pdf` is © PerfecTIC, no licence: ask the owner before a push. SQL.pdf is CC BY-NC-SA: keep the link to sql.sh.
 - Menu (desktop and phone bar) = `NAV` in app.js: Home, Courses (`#/cours`), Quizzes, Exams, Planner. Tools/About/My progress: footer.
   Shown names: Networking, Linux, Windows (SEP); the ids stay `NETWORK`, `LINUX`, `SEP`. Request page: links hidden until `config.js` has a form/email.
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.

@@ -28,6 +28,7 @@ SUBJECTS = {
     "NETWORK": {"name": "Networking", "full": "Computer networks, Cisco"},
     "LINUX": {"name": "Linux", "full": "Linux administration"},
     "SEP": {"name": "Windows (SEP)", "full": "Proprietary operating systems"},
+    "DATABASES": {"name": "Databases", "full": "MCD, MLD, SQL and Access"},
 }
 
 ALLOWED_EXT = {".pdf", ".pptx", ".ppt", ".docx", ".doc", ".xlsx", ".zip", ".txt"}
@@ -49,6 +50,15 @@ LABEL_OVERRIDES = {
     # typo "contôles" in the file names (never rename the files), and (1)/(2) are two different chapters
     "NETWORK/S4/S35_Ch4_Listes de contôles d'accès (1).pptx": "Chapitre 4 · Listes de contrôle d'accès (1)",
     "NETWORK/S4/S35_Ch5_Listes de contôles d'accès (2).pptx": "Chapitre 5 · Listes de contrôle d'accès (2)",
+    # Databases: the files have no chapter number. They are shown in the order of these lines.
+    "DATABASES/Cours/INTRODUCTION AUX SYSTEMES D’INFORMATION.pdf": "Introduction aux systèmes d'information",
+    "DATABASES/Cours/Dictionnaire-des-donnees.pdf": "Dictionnaire des données",
+    "DATABASES/Cours/Analyse informatique_Merise_bts_sri.pdf": "Merise : MCD et schéma relationnel",
+    "DATABASES/Cours/Cours_Algebre_relationnelle_BTS_SRI.pdf": "Algèbre relationnelle",
+    "DATABASES/Cours/Aide memoire algebre relationnelle BTS SRI.pdf": "Algèbre relationnelle : aide-mémoire",
+    "DATABASES/Cours/SQL.pdf": "SQL",
+    "DATABASES/Cours/Cours complet SGBDR SRI.pdf": "Cours complet SGBDR",
+    "DATABASES/Cours/Access_2016_cours.pdf": "Access 2016",
 }
 
 # Words that appear in some file names but are not part of the chapter title.
@@ -166,10 +176,13 @@ def build():
             for f in files:
                 unclassified.append(os.path.relpath(os.path.join(dirpath, f), RESOURCES).replace("\\", "/"))
 
+    databases = [label for path, label in LABEL_OVERRIDES.items() if path.startswith("DATABASES/")]
+
     def sort_key(r):
         # numbered chapters first (in order), then name-only chapters A→Z
         n = r["chapterNumber"]
-        return (r["subject"], r["semester"], n is None, n or 0, r["label"].lower())
+        place = databases.index(r["label"]) if r["label"] in databases else 0
+        return (r["subject"], r["semester"], n is None, n or 0, place, r["label"].lower())
 
     resources.sort(key=sort_key)
 

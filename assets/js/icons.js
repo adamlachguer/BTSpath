@@ -39,7 +39,7 @@ export function icon(name, size = 20) {
   return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
 
-export const SUBJECT_ICON = { NETWORK: "network", LINUX: "terminal", SEP: "monitor", MATH: "calc" };
+export const SUBJECT_ICON = { NETWORK: "network", LINUX: "terminal", SEP: "monitor", MATH: "calc", DATABASES: "database" };
 
 // Steps drawn with one pen stroke, up to the yellow point. Same drawing as assets/img/logo.svg.
 export const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#2340C8"/><path d="M5.6 25.6c2.2.3 4.3.2 6.3-.1.3-2.1.2-4 .1-6 2.1.2 4 .2 6-.1.3-2 .2-4 .1-5.9 1.9.1 3.3-.3 4.4-1.6" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.4" cy="8.2" r="3.3" fill="#FFE75A"/></svg>`;

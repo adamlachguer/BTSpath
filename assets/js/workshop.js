@@ -186,10 +186,10 @@ const stepNav = (id) => `<nav class="tabs ws-tabs" aria-label="Workshop steps">$
 }).join("")}</nav>`;
 
 const viewWorkshop = () => `<section class="container section page narrow">
-  <a class="crumb" href="#/cours">${icon("back", 16)} Courses</a>
+  <a class="crumb" href="#/subject/DATABASES">${icon("back", 16)} Databases</a>
   <div class="section-head">
     <h1>Database workshop</h1>
-    <p class="muted">Databases · One case from start to end: the registrations of a BTS centre. Questions are in French, like the exam.</p>
+    <p class="muted">One case from start to end: the registrations of a BTS centre. Questions are in French, like the exam.</p>
   </div>
   <ol class="ws-steps">${STEPS.map((s, i) => {
     const n = doneCount(s), best = getQuizBest(ACCESS_QUIZ);

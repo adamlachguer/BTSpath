@@ -31,9 +31,94 @@
         "S3",
         "S4"
       ]
+    },
+    {
+      "id": "DATABASES",
+      "name": "Databases",
+      "full": "MCD, MLD, SQL and Access",
+      "semesters": [
+        "Cours"
+      ]
     }
   ],
   "resources": [
+    {
+      "id": "databases-cours-introduction-aux-systemes-dinformation",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Introduction aux systèmes d'information",
+      "filename": "INTRODUCTION AUX SYSTEMES D’INFORMATION.pdf",
+      "type": "pdf",
+      "sizeBytes": 475049,
+      "path": "resources/DATABASES/Cours/INTRODUCTION%20AUX%20SYSTEMES%20D%E2%80%99INFORMATION.pdf"
+    },
+    {
+      "id": "databases-cours-dictionnaire-des-donnees",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Dictionnaire des données",
+      "filename": "Dictionnaire-des-donnees.pdf",
+      "type": "pdf",
+      "sizeBytes": 189505,
+      "path": "resources/DATABASES/Cours/Dictionnaire-des-donnees.pdf"
+    },
+    {
+      "id": "databases-cours-analyse-informatique-merise-bts-sri",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Merise : MCD et schéma relationnel",
+      "filename": "Analyse informatique_Merise_bts_sri.pdf",
+      "type": "pdf",
+      "sizeBytes": 840603,
+      "path": "resources/DATABASES/Cours/Analyse%20informatique_Merise_bts_sri.pdf"
+    },
+    {
+      "id": "databases-cours-cours-algebre-relationnelle-bts-sri",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Algèbre relationnelle",
+      "filename": "Cours_Algebre_relationnelle_BTS_SRI.pdf",
+      "type": "pdf",
+      "sizeBytes": 413343,
+      "path": "resources/DATABASES/Cours/Cours_Algebre_relationnelle_BTS_SRI.pdf"
+    },
+    {
+      "id": "databases-cours-aide-memoire-algebre-relationnelle-bts-sri",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Algèbre relationnelle : aide-mémoire",
+      "filename": "Aide memoire algebre relationnelle BTS SRI.pdf",
+      "type": "pdf",
+      "sizeBytes": 52416,
+      "path": "resources/DATABASES/Cours/Aide%20memoire%20algebre%20relationnelle%20BTS%20SRI.pdf"
+    },
+    {
+      "id": "databases-cours-sql",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "SQL",
+      "filename": "SQL.pdf",
+      "type": "pdf",
+      "sizeBytes": 853977,
+      "path": "resources/DATABASES/Cours/SQL.pdf"
+    },
+    {
+      "id": "databases-cours-cours-complet-sgbdr-sri",
+      "subject": "DATABASES",
+      "semester": "Cours",
+      "chapterNumber": null,
+      "label": "Cours complet SGBDR",
+      "filename": "Cours complet SGBDR SRI.pdf",
+      "type": "pdf",
+      "sizeBytes": 7011092,
+      "path": "resources/DATABASES/Cours/Cours%20complet%20SGBDR%20SRI.pdf"
+    },
     {
       "id": "linux-s1-s2-chp1-histoire-linux",
       "subject": "LINUX",

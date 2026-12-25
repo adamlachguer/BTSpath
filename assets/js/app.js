@@ -30,6 +30,7 @@ function formatSize(bytes) {
 }
 
 function semesterLabel(sem) {
+  if (sem === "Cours") return "Course files"; // Databases: not sorted by semester
   const m = sem.match(/^S(\d)(?:-S(\d))?$/);
   if (!m) return sem;
   return m[2] ? `Semesters ${m[1]} – ${m[2]}` : `Semester ${m[1]}`;
@@ -41,7 +42,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const subjectById = (id) => manifest.subjects.find((s) => s.id === id);
 // Math has exams but no course files, so it is not in the manifest.
 const MATH = { id: "MATH", name: "Math", full: "Mathematics" };
-const examSubjects = () => [...manifest.subjects, MATH];
+const examSubjects = () => [...manifest.subjects.filter((s) => s.id !== "DATABASES"), MATH]; // no database exams for now
 const examSubject = (id) => examSubjects().find((s) => s.id === id);
 const resourcesOf = (id) => manifest.resources.filter((r) => r.subject === id);
 // Some chapters have two quizzes: index entries then carry "level": "normal" or "avance".
@@ -166,7 +167,7 @@ function viewOffline() {
     </div>
     ${offline.supported ? `
     <h2 class="block-title">Keep quizzes offline</h2>
-    <ul class="line-list">${manifest.subjects.map((s) => `<li><span>${esc(s.name)} quizzes and terminals</span>${offlineButton(`quiz:${s.id}`, `${s.name} quizzes`)}</li>`).join("")}</ul>
+    <ul class="line-list">${quizSubjects().map((s) => `<li><span>${esc(s.name)} quizzes and terminals</span>${offlineButton(`quiz:${s.id}`, `${s.name} quizzes`)}</li>`).join("")}</ul>
     <h2 class="block-title">On this device</h2>
     <div id="offline-list" aria-live="polite"></div>` : `<p>This browser cannot save files for offline use on this address.</p>`}
   </section>`;
@@ -246,18 +247,14 @@ function subjectList() {
       ${st.revised + st.learning ? `<div class="subject-progress">${progressBar(st, s.name)}<span class="muted">${st.revised} revised · ${st.learning} in progress</span></div>` : ""}
       ${icon("arrow", 20)}
     </a></li>`;
-  }).join("")}${databasesRow()}</ul>`;
+  }).join("")}</ul>`;
 }
 
-// Databases has no course files: its row opens the workshop.
-function databasesRow() {
+// On the Databases page: the link to the exercises, and the source that the licence of the SQL course asks for.
+function workshopCallout() {
   const st = workshopStats();
-  return `<li><a class="subject-row" href="#/databases">
-      ${icon("database", 28)}
-      <div><h3>Databases</h3><p class="muted">Database workshop: MCD, MLD, algebra, SQL, Access</p></div>
-      ${st.revised ? `<div class="subject-progress">${progressBar(st, "Databases")}<span class="muted">${st.revised} of ${st.total} done</span></div>` : ""}
-      ${icon("arrow", 20)}
-    </a></li>`;
+  return `<a class="callout" href="#/databases">${icon("database", 20)}<span><strong>Database workshop</strong> — MCD, MLD, algebra, SQL terminal and Access quiz.${st.revised ? ` ${st.revised} of ${st.total} done.` : ""}</span>${icon("arrow", 18)}</a>
+    <p class="muted exam-source">SQL course: <a href="https://sql.sh" target="_blank" rel="noopener">sql.sh</a>, licence CC BY-NC-SA 4.0.</p>`;
 }
 
 function viewCourses() {
@@ -348,11 +345,12 @@ function viewSubject(id, here) {
 
   <section class="container section-tight">
     ${id === "NETWORK" ? `<a class="callout" href="#/tools">${icon("calc", 20)}<span><strong>IPv4 and VLSM calculator</strong> — check your addressing exercises.</span>${icon("arrow", 18)}</a>` : ""}
+    ${id === "DATABASES" ? workshopCallout() : ""}
     ${list.length ? `
     <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="Semester">
+      ${s.semesters.length > 1 ? `<div class="tabs" role="tablist" aria-label="Semester">
         ${["all", ...s.semesters].map((sem) => `<button role="tab" aria-selected="${filters.sem === sem}" data-sem="${sem}">${sem === "all" ? "All" : esc(sem)}</button>`).join("")}
-      </div>
+      </div>` : ""}
       <div class="filters">
         <label class="field search-field">${icon("search", 18)}
           <input type="search" id="lib-q" placeholder="Search in ${esc(s.name)}…" value="${esc(filters.q)}" aria-label="Search">
@@ -422,6 +420,7 @@ function resourceRow(r) {
 
 const subjectOf = (e) => manifest.resources.find((r) => r.id === e.chapterId)?.subject;
 const subjectQuizzes = (subjectId) => quizIndex.quizzes.filter((q) => !q.demo && subjectOf(q) === subjectId);
+const quizSubjects = () => manifest.subjects.filter((s) => subjectQuizzes(s.id).length);
 
 // Mistakes are saved under the first quiz id that uses a file (some files have two index entries).
 const mistakeId = (file) => quizIndex.quizzes.find((q) => q.file === file).id;
@@ -636,7 +635,7 @@ function pickerHTML() {
     </label>`;
   return `<h2>Find my quiz</h2>
     <div class="pick-steps">
-      ${step(1, "subject", "Subject", "Choose the subject", manifest.subjects.map((s) => [s.id, s.name]), true)}
+      ${step(1, "subject", "Subject", "Choose the subject", quizSubjects().map((s) => [s.id, s.name]), true)}
       ${step(2, "sem", "Semester", "Choose the semester", sems.map((x) => [x, semesterLabel(x)]), p.subject)}
       ${step(3, "row", "Quiz", "Choose the quiz", chapters.map((x) => [rows.indexOf(x), `${x.num ? `${x.num}. ` : ""}${x.title}`]), p.sem)}
     </div>
@@ -696,14 +695,14 @@ function viewQuizzes(subjectId) {
       <label class="field search-field">${icon("search", 20)}
         <input type="search" id="quiz-q" placeholder="E.g. RAID, chapter 4, mdadm, VLAN…" value="${esc(f.q)}" aria-label="Search for a quiz" autocomplete="off">
       </label>
-      <nav class="tabs" aria-label="Subject">${tab("", "All")}${manifest.subjects.map((x) => tab(x.id, x.name)).join("")}</nav>
+      <nav class="tabs" aria-label="Subject">${tab("", "All")}${quizSubjects().map((x) => tab(x.id, x.name)).join("")}</nav>
       <div class="filters">
         <select id="quiz-show" aria-label="Show">
           ${Object.entries(QUIZ_SHOW).map(([id, label]) => `<option value="${id}" ${f.show === id ? "selected" : ""}>${label}</option>`).join("")}
         </select>
       </div>
     </div>
-    ${practiceLinks(s ? [s] : manifest.subjects)}
+    ${practiceLinks(s ? [s] : quizSubjects())}
     <p class="quiz-status" id="quiz-status" role="status"></p>
     <div id="quiz-results"></div>
     ${demo.length ? `<p class="muted quiz-demo">New here? ${demo.map((q) => `<a lang="fr" href="#/quiz/${q.id}">${esc(q.title)}</a>`).join(" · ")}</p>` : ""}
@@ -1006,11 +1005,11 @@ function databasesProgress() {
   const st = workshopStats();
   return `<div class="progress-card">
       <div class="progress-head">
-        <div><h3>Databases</h3><p class="muted">${st.revised} of ${st.total} questions of the workshop done</p></div>
+        <div><h3>Database workshop</h3><p class="muted">${st.revised} of ${st.total} questions done</p></div>
         <strong class="progress-pct">${st.pct}%</strong>
       </div>
-      ${progressBar(st, "Databases")}
-      <p><a href="#/databases">Database workshop</a></p>
+      ${progressBar(st, "Database workshop")}
+      <p><a href="#/databases">Open the workshop</a></p>
     </div>`;
 }
 
