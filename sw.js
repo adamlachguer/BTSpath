@@ -8,17 +8,17 @@
 //
 // Change VERSION every time you change files in assets/ or data/.
 
-const VERSION = "btspath-v24";
+const VERSION = "btspath-v25";
 const APP = `${VERSION}-app`;
 const FILES = "btspath-files"; // same name in assets/js/offline.js
-const FONTS = "btspath-fonts";
-const KEEP = [APP, FILES, FONTS];
+const KEEP = [APP, FILES];
 
 const SHELL = [
   "./", "index.html", "manifest.webmanifest",
   "assets/css/style.css",
   "assets/js/app.js", "assets/js/store.js", "assets/js/quiz.js", "assets/js/icons.js",
   "assets/js/config.js", "assets/js/subnet.js", "assets/js/terminal.js", "assets/js/offline.js",
+  "assets/fonts/atkinson-400.woff2", "assets/fonts/atkinson-700.woff2", "assets/fonts/bricolage-700.woff2", "assets/fonts/jetbrains.woff2",
   "assets/img/logo.svg", "assets/img/icon-192.png",
   "data/manifest.json", "data/exams.json", "data/quizzes/index.json", "data/labs/index.json",
 ];
@@ -71,10 +71,6 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    e.respondWith(cacheFirst(req, FONTS));
-    return;
-  }
   if (url.origin !== location.origin) return;
 
   if (url.pathname.includes("/resources/")) {

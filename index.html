@@ -11,13 +11,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BTSPath</title>
   <meta name="description" content="BTSPath — courses, quizzes and national exams with solutions for BTS SRI students in Morocco.">
-  <meta name="theme-color" content="#0B1F3A">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1626" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>
     // apply saved theme before first paint (avoids a white flash in dark mode)
@@ -30,7 +28,7 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#/" aria-label="BTSPath — home">
-        <span id="brand-logo"></span><span class="brand-name">BTS<span>Path</span></span>
+        <span id="brand-logo"></span><span class="brand-name">BTSPath</span>
       </a>
       <nav class="nav" aria-label="Main menu" id="nav"></nav>
       <div class="topbar-tools">
@@ -81,6 +79,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="assets/js/app.js"></script>
+  <!-- onerror: a file did not download (bad connection). Without this, the page would say "Loading…" forever. -->
+  <script type="module" src="assets/js/app.js" onerror="document.querySelector('.loading').innerHTML = 'The page could not load. Check your connection. <a href=&quot;&quot;>Try again</a>'"></script>
 </body>
 </html>

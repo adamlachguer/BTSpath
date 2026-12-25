@@ -87,7 +87,7 @@ function resourceActions(r) {
       ? `<a class="btn btn-primary btn-sm" href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Open</a>`
       : ""}
     <a class="btn ${canPreview ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Download ${esc(r.filename)}">${icon("download", 16)}${canPreview ? "" : " Download"}</a>
-    ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} Quiz${q.level ? ` ${q.level === "avance" ? "advanced" : "normal"}` : ""}</a>`).join("")}
+    ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} ${q.level === "avance" ? "Advanced quiz" : q.level === "normal" ? "Normal quiz" : "Quiz"}</a>`).join("")}
     ${lab ? `<a class="btn btn-term btn-sm" href="#/lab/${lab.id}">${icon("terminal", 16)} Terminal</a>` : ""}`;
 }
 
@@ -210,6 +210,8 @@ function applyTheme() {
   if (saved) document.documentElement.dataset.theme = saved;
   else delete document.documentElement.dataset.theme;
   const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // colour of the phone's status bar: same as the page
+  document.querySelectorAll("meta[name=theme-color]").forEach((m) => { m.content = (saved ? dark : m.media.includes("dark")) ? "#0F1626" : "#FFFFFF"; });
   const btn = document.getElementById("theme-toggle");
   btn.innerHTML = icon(dark ? "sun" : "moon", 20);
   btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
@@ -218,22 +220,17 @@ function applyTheme() {
 
 // ---------- views ----------
 
-function subjectCards() {
-  return `<div class="subject-grid">${manifest.subjects.map((s) => {
+function subjectList() {
+  return `<ul class="subject-list">${manifest.subjects.map((s) => {
     const list = resourcesOf(s.id);
     const st = stats(list);
-    return `<a class="subject-card" href="#/subject/${s.id}" data-subject="${s.id}">
-      <div class="subject-top">
-        <span class="subject-icon">${icon(SUBJECT_ICON[s.id], 24)}</span>
-        <span class="subject-go">${icon("arrow", 20)}</span>
-      </div>
-      <h3>${esc(s.name)}</h3>
-      <p class="muted">${esc(s.full)}</p>
-      <p class="subject-meta"><strong>${list.length}</strong> files · ${s.semesters.map((x) => esc(x)).join(", ")}</p>
-      ${progressBar(st, s.name)}
-      <p class="subject-progress"><span>${st.revised} revised</span><span>${st.learning} in progress</span></p>
-    </a>`;
-  }).join("")}</div>`;
+    return `<li><a class="subject-row" href="#/subject/${s.id}">
+      ${icon(SUBJECT_ICON[s.id], 28)}
+      <div><h3>${esc(s.name)}</h3><p class="muted">${esc(s.full)} · ${plural(list.length, "file")}</p></div>
+      ${st.revised + st.learning ? `<div class="subject-progress">${progressBar(st, s.name)}<span class="muted">${st.revised} revised · ${st.learning} in progress</span></div>` : ""}
+      ${icon("arrow", 20)}
+    </a></li>`;
+  }).join("")}</ul>`;
 }
 
 function viewCourses() {
@@ -242,7 +239,7 @@ function viewCourses() {
       <h1>Courses</h1>
       <p class="muted">Course files sorted by semester and chapter. The files are in French.</p>
     </div>
-    ${subjectCards()}
+    ${subjectList()}
     <p class="page-links"><a href="#/progress">My progress and backup</a> <a href="#/offline">Offline files</a> <a href="#/tools">IPv4 and VLSM calculator</a></p>
   </section>`;
 }
@@ -251,106 +248,71 @@ function viewHome() {
   const all = stats(manifest.resources);
   const last = store.getLast();
   const lastRes = last && manifest.resources.find((r) => r.id === last.id);
-  const realQuizzes = quizIndex.quizzes.filter((q) => !q.demo).length;
+
+  // the newest exam that has both the exam and the solution, for each subject
+  const latest = manifest.subjects.map((s) => examsOf(s.id).find((x) => x.enonce && x.corrige)).filter(Boolean);
 
   return `
-  <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow">Independent platform · BTS students in Morocco</p>
-        <h1>Your path to <span class="nowrap">BTS success<span class="dot">.</span></span></h1>
-        <p class="hero-sub">Find your courses, follow your revision chapter by chapter and practise with quizzes and national exams.</p>
-        <div class="hero-actions">
-          ${lastRes
-            ? `<a class="btn btn-accent btn-lg" href="#/subject/${lastRes.subject}">${icon("book", 20)} Continue: ${esc(subjectById(lastRes.subject).name)}</a>`
-            : `<a class="btn btn-accent btn-lg" href="#subjects" data-scroll="subjects">${icon("book", 20)} Choose a subject</a>`}
-          <button class="btn btn-on-dark btn-lg" data-search>${icon("search", 20)} Search</button>
-        </div>
-        <dl class="hero-stats">
-          <div><dt>Files</dt><dd>${manifest.resources.length}</dd></div>
-          <div><dt>Subjects</dt><dd>${manifest.subjects.length}</dd></div>
-          <div><dt>Chapter quizzes</dt><dd>${realQuizzes}</dd></div>
-        </dl>
+  <section class="sheet home-sheet">
+    <div class="container sheet-inner"><div class="sheet-text">
+      <h1>Revise for your BTS&nbsp;SRI national exam</h1>
+      <p>Courses, chapter quizzes and past national exams with their solutions, for BTS SRI students in Morocco.</p>
+      <div class="sheet-actions">
+        ${lastRes
+          ? `<a class="btn btn-primary btn-lg" href="#/subject/${lastRes.subject}/${lastRes.id}"><span>Continue: <span lang="fr">${esc(lastRes.label)}</span></span></a>`
+          : `<a class="btn btn-primary btn-lg" href="#subjects" data-scroll="subjects">Choose a subject</a>`}
+        <button class="btn btn-ghost btn-lg" data-search>${icon("search", 20)} Search</button>
       </div>
-      <div class="hero-card" aria-label="Your progress">
-        ${streakBadge()}
-        <div class="ring-wrap">${ring(all.pct)}<div class="ring-label"><strong>${all.pct}%</strong><span>revised</span></div></div>
-        <ul class="legend">
-          <li><span class="sw sw-revised"></span>Revised <strong>${all.revised}</strong></li>
-          <li><span class="sw sw-learning"></span>In progress <strong>${all.learning}</strong></li>
-          <li><span class="sw sw-todo"></span>Not started <strong>${all.todo}</strong></li>
-        </ul>
-        <p class="hero-card-note">${all.revised + all.learning === 0
-          ? "Mark your chapters “In progress” or “Revised” to follow your progress."
-          : "Progress saved on this device."}</p>
-        <a class="hero-card-link" href="#/progress">My progress · backup ${icon("arrow", 14)}</a>
-      </div>
-    </div>
+    </div></div>
   </section>
 
-  ${planBand()}
+  <section class="container">${planBand()}</section>
+
+  ${latest.length ? `<section class="container section exam-home">
+    <div class="section-row"><h2>Latest national exams</h2><a href="#/examens">All exams since ${Math.min(...examIndex.exams.map((x) => x.year))}</a></div>
+    <ul class="exam-list">${latest.map((x) => `<li class="exam-row">
+      <h3>${esc(subjectById(x.subject).name)} ${x.year}</h3>
+      <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div></li>`).join("")}</ul>
+  </section>` : ""}
 
   <section class="container section" id="subjects">
-    <div class="section-head">
-      <h2>Your subjects</h2>
-      <p class="muted">Files sorted by semester and chapter.</p>
-    </div>
-    ${subjectCards()}
+    <div class="section-row"><h2>Subjects</h2></div>
+    ${all.revised + all.learning ? `<a class="progress-line" href="#/progress">
+      <span class="ring-wrap">${ring(all.pct, 64)}<span class="ring-label"><strong>${all.pct}%</strong></span></span>
+      <span><strong>My progress</strong><br><span class="muted">${all.revised} of ${all.total} chapters revised</span></span></a>` : ""}
+    ${subjectList()}
+    ${streakBadge()}
   </section>
 
   <section class="container section">
-    <div class="tiles">
-      <div class="tile">
-        <span class="tile-icon">${icon("clock", 22)}</span>
-        <h3>Continue</h3>
-        ${lastRes
-          ? `<p class="tile-strong" lang="fr">${esc(lastRes.label)}</p>
-             <p class="muted">${esc(subjectById(lastRes.subject).name)} · ${semesterLabel(lastRes.semester)}</p>
-             <div class="row-actions">${resourceActions(lastRes)}</div>`
-          : `<p class="muted">The files you open will appear here.</p>`}
-      </div>
-      <a class="tile tile-link" href="#/quizzes">
-        <span class="tile-icon">${icon("quiz", 22)}</span>
-        <h3>Quizzes</h3>
-        <p class="muted">${realQuizzes} chapter quizzes, in French like the exam.</p>
-        <span class="tile-cta">See the quizzes ${icon("arrow", 16)}</span>
-      </a>
-      <a class="tile tile-link" href="#/tools">
-        <span class="tile-icon">${icon("calc", 22)}</span>
-        <h3>IPv4 calculator</h3>
-        <p class="muted">Subnets, masks and VLSM, with the binary detail.</p>
-        <span class="tile-cta">Open the tool ${icon("arrow", 16)}</span>
-      </a>
-      ${CAN_REQUEST ? `<a class="tile tile-link" href="#/request">
-        <span class="tile-icon">${icon("request", 22)}</span>
-        <h3>Something missing?</h3>
-        <p class="muted">Tell us the subject and the chapter that need more files.</p>
-        <span class="tile-cta">Make a request ${icon("arrow", 16)}</span>
-      </a>` : ""}
-    </div>
+    <h2>Tools</h2>
+    <p class="page-links">
+      <a href="#/tools">IPv4 and VLSM calculator</a><a href="#/offline">Offline files</a><a href="#/progress">Progress and backup</a>
+      ${CAN_REQUEST ? `<a href="#/request">Request a resource</a>` : ""}
+    </p>
   </section>`;
 }
 
 // subject page keeps its filters while you stay on it
 const filters = { subject: null, sem: "all", q: "", type: "all", status: "all" };
 
-function viewSubject(id) {
+// here: id of the chapter to show (from "Continue" on the home page)
+function viewSubject(id, here) {
   const s = subjectById(id);
   if (!s) return viewNotFound();
-  if (filters.subject !== id) Object.assign(filters, { subject: id, sem: "all", q: "", type: "all", status: "all" });
+  if (filters.subject !== id || here) Object.assign(filters, { subject: id, sem: "all", q: "", type: "all", status: "all" });
 
   const list = resourcesOf(id);
   const types = [...new Set(list.map((r) => r.type))];
 
   return `
-  <section class="subject-hero" data-subject="${id}">
+  <section class="subject-hero">
     <div class="container">
       <a class="crumb" href="#/cours">${icon("back", 16)} Courses</a>
       <div class="subject-head">
-        <span class="subject-icon lg">${icon(SUBJECT_ICON[id], 30)}</span>
         <div>
           <h1>${esc(s.name)}</h1>
-          <p class="muted">${esc(s.full)}</p>
+          <p class="muted">${esc(s.full)} · ${plural(list.length, "file")}</p>
         </div>
         <div class="subject-stats" id="subject-stats">${subjectStats(list, s)}</div>
       </div>
@@ -386,9 +348,7 @@ function viewSubject(id) {
 
 function subjectStats(list, s) {
   const st = stats(list);
-  return `<div class="stat"><strong>${list.length}</strong><span>files</span></div>
-    <div class="stat"><strong>${st.revised}<small>/${st.total}</small></strong><span>revised</span></div>
-    <div class="stat-bar">${progressBar(st, s.name)}<span class="muted">${st.pct}% revised · ${st.learning} in progress</span></div>`;
+  return `${progressBar(st, s.name)}<span class="muted">${st.revised} of ${st.total} revised · ${st.learning} in progress</span>`;
 }
 
 function renderLibrary() {
@@ -419,18 +379,12 @@ function renderLibrary() {
 
 function resourceRow(r) {
   const status = store.getStatus(r.id);
-  const badge = r.chapterNumber ?? icon(r.type === "pdf" ? "file" : "slides", 18);
   return `<li class="res status-${status}" data-id="${r.id}">
-    <span class="res-num">${badge}</span>
+    <span class="res-num">${r.chapterNumber ?? ""}</span>
     <div class="res-main">
       <h3 lang="fr">${esc(r.label)}</h3>
-      <p class="res-file" lang="fr" title="${esc(r.filename)}">${esc(r.filename)}</p>
-      <div class="chips">
-        <span class="chip chip-${r.type}">${r.type.toUpperCase()}</span>
-        <span class="chip">${formatSize(r.sizeBytes)}</span>
-        ${r.type !== "pdf" ? `<span class="chip">Download only</span>` : ""}
-        ${r.duplicateOf ? `<span class="chip" title="Same file as in another semester">Same as another semester</span>` : ""}
-      </div>
+      <p class="res-meta">${[r.type.toUpperCase(), formatSize(r.sizeBytes),
+        r.type !== "pdf" ? "download only" : "", r.duplicateOf ? "same file as in another semester" : ""].filter(Boolean).join(" · ")}</p>
     </div>
     <div class="seg" role="group" aria-label="Status of ${esc(r.label)}">
       ${store.STATUSES.map((st) => `<button data-status="${st.id}" aria-pressed="${status === st.id}">${st.id === "revised" ? icon("check", 14) : ""}${st.label}</button>`).join("")}
@@ -566,8 +520,8 @@ function quizRow({ row, hits }, showPlace) {
     showPlace ? esc(`${subjectById(row.r.subject).name} · ${semesterLabel(row.r.semester)}`) : "",
     !row.extra && label && norm(label) !== norm(row.title) ? `<span lang="fr">${esc(label)}</span>` : "",
   ].filter(Boolean).join(" · ");
-  return `<li class="qrow${isRowDone(row) ? " is-done" : ""}" data-subject="${row.r.subject}">
-    <span class="res-num"${row.num ? ` title="Chapter ${row.num}"` : ""}>${row.num ?? icon("book", 18)}</span>
+  return `<li class="qrow${isRowDone(row) ? " is-done" : ""}">
+    <span class="res-num"${row.num ? ` title="Chapter ${row.num}"` : ""}>${row.num ?? ""}</span>
     <div class="qrow-main">
       <h3 lang="fr">${esc(row.title)}</h3>
       ${sub ? `<p class="muted">${sub}</p>` : ""}
@@ -621,8 +575,8 @@ function renderQuizList() {
     const [subject, sem] = key.split("/");
     const done = l.filter((m) => isRowDone(m.row)).length;
     // all subjects at once: semesters start closed, so the page stays short
-    return `<details class="qgroup" data-subject="${subject}"${f.subject || active ? " open" : ""}>
-      <summary><span class="subject-icon sm">${icon(SUBJECT_ICON[subject], 16)}</span>
+    return `<details class="qgroup"${f.subject || active ? " open" : ""}>
+      <summary>${icon(SUBJECT_ICON[subject], 20)}
         <h2>${f.subject ? "" : `${esc(subjectById(subject).name)} · `}${semesterLabel(sem)}</h2>
         <span class="qgroup-done">${done}/${l.length} done</span></summary>
       ${rowList(l, false)}
@@ -866,11 +820,11 @@ function examRow(x) {
 function viewExams(subjectId) {
   const s = subjectById(subjectId) || manifest.subjects[0];
   const list = examsOf(s.id);
-  return `<section class="container section page narrow exams-page">
-    <div class="section-head">
+  return `<section class="sheet exam-sheet"><div class="container narrow sheet-inner"><div class="sheet-text">
       <h1>National exams</h1>
-      <p class="muted">Real BTS national exams from past years. Try the exam first, then open the solution to check your work.</p>
-    </div>
+      <p>Real BTS exams from past years. Try the exam first, then open the solution to check your work.</p>
+  </div></div></section>
+  <section class="container section-tight narrow exams-page">
     <nav class="tabs" aria-label="Subject">
       ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
@@ -937,10 +891,10 @@ function viewAbout() {
   return `<section class="container section page narrow prose">
     <h1>About BTSPath</h1>
     <p class="lead">BTSPath helps BTS SRI students in Morocco find their courses, plan their revision and practise with quizzes and past national exams.</p>
-    <div class="about-grid">
-      <div class="tile"><span class="tile-icon">${icon("book", 22)}</span><h3>Courses</h3><p class="muted">Course files are sorted by subject, semester and chapter.</p></div>
-      <div class="tile"><span class="tile-icon">${icon("check", 22)}</span><h3>Progress</h3><p class="muted">Mark each chapter “Not started”, “In progress” or “Revised”.</p></div>
-      <div class="tile"><span class="tile-icon">${icon("quiz", 22)}</span><h3>Practice</h3><p class="muted">Chapter quizzes, guided terminals and national exams.</p></div>
+    <div class="tiles-2 about-grid">
+      <div class="tile"><h3>Courses</h3><p class="muted">Course files are sorted by subject, semester and chapter.</p></div>
+      <div class="tile"><h3>Progress</h3><p class="muted">Mark each chapter “Not started”, “In progress” or “Revised”.</p></div>
+      <div class="tile"><h3>Practice</h3><p class="muted">Chapter quizzes, guided terminals and national exams.</p></div>
     </div>
     <h2>Your progress</h2>
     <p>Your progress and scores are saved only in this browser, on this device (<em>localStorage</em>). They are not synced between your devices and nobody else can see them. If you clear the browser data, they are lost.</p>
@@ -962,9 +916,8 @@ function viewProgress() {
       return `<li><span>${semesterLabel(sem)}</span>${progressBar(st, sem)}<span class="muted">${st.revised}/${st.total}</span></li>`;
     }).join("");
     const st = stats(list);
-    return `<div class="card progress-card" data-subject="${s.id}">
+    return `<div class="progress-card">
       <div class="progress-head">
-        <span class="subject-icon">${icon(SUBJECT_ICON[s.id], 22)}</span>
         <div><h3>${esc(s.name)}</h3><p class="muted">${st.revised} revised · ${st.learning} in progress · ${st.todo} not started</p></div>
         <strong class="progress-pct">${st.pct}%</strong>
       </div>
@@ -980,15 +933,13 @@ function viewProgress() {
     <div class="progress-grid">${rows}</div>
 
     <h2 class="block-title">Backup or transfer</h2>
-    <div class="tiles tiles-2">
+    <div class="tiles-2">
       <div class="tile">
-        <span class="tile-icon">${icon("download", 22)}</span>
         <h3>Export</h3>
         <p class="muted">Download a small file with your progress and scores. Keep it or send it to your other device.</p>
         <div class="row-actions"><button class="btn btn-primary" data-export>${icon("download", 18)} Download my backup</button></div>
       </div>
       <div class="tile">
-        <span class="tile-icon">${icon("upload", 22)}</span>
         <h3>Import</h3>
         <p class="muted">Load a BTSPath backup file. It replaces the progress on this device.</p>
         <div class="row-actions">
@@ -1008,7 +959,7 @@ function viewProgress() {
 
 function streakBadge() {
   const { days, today } = store.getStreak();
-  if (!days) return `<p class="streak is-off">Start your streak: open a course or mark a chapter today.</p>`;
+  if (!days) return "";
   return `<p class="streak">${icon("flame", 16)} <strong>${days}-day streak</strong>${today ? "" : " · study today to keep it"}</p>`;
 }
 
@@ -1044,13 +995,13 @@ function countdownText(p) {
 
 function planBand() {
   const p = examPlan();
-  return `<section class="container"><a class="plan-band" href="#/plan">
-    <span class="tile-icon">${icon("clock", 22)}</span>
+  return `<a class="plan-band" href="#/plan">
+    ${icon("clock", 24)}
     <span>${p
       ? `<span class="plan-band-title">Exam on ${fmtDate(parseDay(p.exam.date))}</span><span class="plan-band-text">${countdownText(p)}</span>`
       : `<span class="plan-band-title">Plan your revision</span><span class="plan-band-text">Enter your exam date and your chapters: BTSPath makes a day-by-day plan.</span>`}</span>
-    ${icon("arrow", 18)}
-  </a></section>`;
+    ${icon("arrow", 20)}
+  </a>`;
 }
 
 function viewPlan() {
@@ -1116,7 +1067,7 @@ async function route() {
   try {
     if (page === "") app.innerHTML = viewHome();
     else if (page === "cours") app.innerHTML = viewCourses();
-    else if (page === "subject") { app.innerHTML = viewSubject(arg); renderLibrary(); }
+    else if (page === "subject") { app.innerHTML = viewSubject(arg, arg2); renderLibrary(); }
     else if (page === "quizzes") { app.innerHTML = viewQuizzes(arg); updateQuizSearch(); }
     else if (page === "quiz") await viewQuiz(arg);
     else if (page === "lab") await viewLab(arg);
@@ -1138,6 +1089,9 @@ async function route() {
   document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
+  // "Continue": go to the chapter and highlight it
+  const here = page === "subject" && arg2 && app.querySelector(`[data-id="${CSS.escape(arg2)}"]`);
+  if (here) { here.classList.add("is-here"); here.scrollIntoView({ block: "center" }); }
   paintOffline();
   updateNotices(page);
 }
@@ -1353,7 +1307,7 @@ function renderPalette() {
   pr.innerHTML = items.length ? items.map((r, i) => `
     <li role="option" aria-selected="${i === pIndex}">
       <a href="${r.href}" target="_blank" rel="noopener"${r.open ? ` data-open="${r.open}"` : ""}${r.download ? ` download="${esc(r.download)}"` : ""}>
-        <span class="subject-icon sm" data-subject="${r.subject}">${icon(SUBJECT_ICON[r.subject], 16)}</span>
+        ${icon(SUBJECT_ICON[r.subject], 20)}
         <span class="p-main"><strong${r.lang ? ` lang="${r.lang}"` : ""}>${esc(r.title)}</strong><small>${esc(r.info)}</small></span>
         ${icon(r.download ? "download" : "external", 16)}
       </a>
