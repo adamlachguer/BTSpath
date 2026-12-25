@@ -33,7 +33,7 @@ structure, better phone app, then a new look. **This is not a rewrite: keep vani
 ## Progress
 - [x] Phase 0 — Freeze V1
 - [x] Phase 1 — Network S4
-- [ ] Phase 2 — National exams
+- [x] Phase 2 — National exams
 - [ ] Phase 3 — Menu, English, phone layout
 - [ ] Phase 4 — PWA for phones
 - [ ] Phase 5 — Rebranding

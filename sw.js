@@ -3,7 +3,7 @@
 // - Course files (resources/): cached the first time a student opens or downloads them.
 // Change VERSION when you change app files, so old caches get cleaned up.
 
-const VERSION = "btspath-v21";
+const VERSION = "btspath-v22";
 const APP = `${VERSION}-app`;
 const FILES = `${VERSION}-files`;
 
@@ -13,7 +13,7 @@ const SHELL = [
   "assets/js/app.js", "assets/js/store.js", "assets/js/quiz.js", "assets/js/icons.js",
   "assets/js/config.js", "assets/js/subnet.js", "assets/js/terminal.js",
   "assets/img/logo.svg", "assets/img/icon-192.png",
-  "data/manifest.json", "data/quizzes/index.json", "data/labs/index.json",
+  "data/manifest.json", "data/exams.json", "data/quizzes/index.json", "data/labs/index.json",
 ];
 
 self.addEventListener("install", (e) => {

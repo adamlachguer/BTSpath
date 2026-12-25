@@ -162,7 +162,7 @@ kbd {
 
 /* mobile bottom tab bar */
 .tabbar {
-  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
+  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: var(--surface); border-top: 1px solid var(--border);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
 }
@@ -768,3 +768,18 @@ select { height: 42px; padding: 0 34px 0 14px; cursor: pointer; appearance: none
 .quiz-timer { font-variant-numeric: tabular-nums; font-size: .95rem; color: var(--text); background: var(--surface-2); padding: 3px 10px; border-radius: 8px; }
 .quiz-timer.low { color: #fff; background: var(--bad, #D64545); }
 .quiz-src { font-size: .78rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+/* ---------- national exams ---------- */
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.exam-list { list-style: none; margin: 16px 0 0; padding: 0; }
+.exam-row { display: grid; grid-template-columns: 4em 1fr auto; gap: 8px 16px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+.exam-year { font-size: 1.2rem; font-weight: 800; }
+.exam-files { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.exam-missing { font-size: .85rem; color: var(--muted); }
+.exam-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.exam-check input { width: 20px; height: 20px; }
+.exam-row.is-done .exam-year { color: var(--good); }
+.exam-source { margin-top: 20px; font-size: .85rem; }
+.btn-solution { background: none; color: var(--bad); border-color: var(--bad); }
+.tabs a.tab[aria-current="page"] { background: var(--primary); color: var(--primary-ink); }

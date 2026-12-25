@@ -1,5 +1,5 @@
 // BTSPath — main application: loads the data, routes between pages, renders views.
-// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/plan  #/request  #/about
+// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/plan  #/request  #/about
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
@@ -9,7 +9,7 @@ import { REQUEST_FORM_URL, REQUEST_EMAIL } from "./config.js";
 import { viewSubnet, mountSubnet, handleSubnetEvent } from "./subnet.js";
 
 const app = document.getElementById("app");
-let manifest, quizIndex, labIndex;
+let manifest, quizIndex, labIndex, examIndex;
 
 // ---------- helpers ----------
 
@@ -94,7 +94,8 @@ const NAV = [
   { href: "#/subject/NETWORK", label: "Network", icon: "network", match: (p) => p === "subject/NETWORK" },
   { href: "#/subject/LINUX", label: "Linux", icon: "terminal", match: (p) => p === "subject/LINUX" },
   { href: "#/subject/SEP", label: "SEP", icon: "monitor", match: (p) => p === "subject/SEP" },
-  { href: "#/quizzes", label: "Quiz", icon: "quiz", match: (p) => /^(quiz|lab|exam|review)/.test(p) },
+  { href: "#/examens", label: "Exams", icon: "file", match: (p) => p.startsWith("examens") },
+  { href: "#/quizzes", label: "Quiz", icon: "quiz", match: (p) => /^(quiz|quizzes|lab|exam|review)(\/|$)/.test(p) },
 ];
 
 function renderChrome(path) {
@@ -730,6 +731,46 @@ async function viewReview(subjectId) {
     shuffled(questions), { backHref: `#/quizzes/${s.id}`, backLabel: `Quiz ${s.name}` });
 }
 
+// ---------- national exams (#/examens). Not the same as #/exam, which is the mock exam. ----------
+
+// Newest year first. sort() changes the list it works on, so filter() first gives us a copy.
+// b.year - a.year is positive when b is newer: then b goes before a.
+const examsOf = (subjectId) => examIndex.exams.filter((x) => x.subject === subjectId).sort((a, b) => b.year - a.year);
+
+function examFile(x, kind) {
+  const file = x[kind];
+  const isExam = kind === "enonce";
+  const name = isExam ? "Exam" : "Solution";
+  if (!file) return `<span class="exam-missing">${name}: not available</span>`;
+  return `<a class="btn ${isExam ? "btn-primary" : "btn-solution"} btn-sm" href="${file.path}" target="_blank" rel="noopener"
+    aria-label="${name} ${esc(subjectById(x.subject).name)} ${x.year} (PDF)">${icon(isExam ? "file" : "check", 16)} ${name}</a>`;
+}
+
+function examRow(x) {
+  const done = store.isExamDone(x.id);
+  return `<li class="exam-row${done ? " is-done" : ""}">
+    <h2 class="exam-year">${x.year}</h2>
+    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div>
+    <label class="exam-check"><input type="checkbox" data-exam-done="${x.id}"${done ? " checked" : ""}> Done<span class="sr-only"> (${x.year})</span></label>
+  </li>`;
+}
+
+function viewExams(subjectId) {
+  const s = subjectById(subjectId) || manifest.subjects[0];
+  const list = examsOf(s.id);
+  return `<section class="container section page narrow exams-page">
+    <div class="section-head">
+      <h1>National exams</h1>
+      <p class="muted">Real BTS national exams from past years. Try the exam first, then open the solution to check your work.</p>
+    </div>
+    <nav class="tabs" aria-label="Subject">
+      ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
+    </nav>
+    ${list.length ? `<ul class="exam-list">${list.map(examRow).join("")}</ul>` : emptyState("inbox", "No exams yet", "The exams of this subject are not available yet.")}
+    <p class="muted exam-source">Source of the files: hhcours.com, national exam centre. The PDFs are in French.</p>
+  </section>`;
+}
+
 function viewRequest() {
   const configured = REQUEST_FORM_URL || REQUEST_EMAIL;
   return `<section class="container section page narrow">
@@ -966,6 +1007,7 @@ async function route() {
     else if (page === "quiz") await viewQuiz(arg);
     else if (page === "lab") await viewLab(arg);
     else if (page === "exam") app.innerHTML = viewExam(arg, arg2);
+    else if (page === "examens") app.innerHTML = viewExams(arg);
     else if (page === "review") await viewReview(arg);
     else if (page === "request") { app.innerHTML = viewRequest(); fillChapterSelect(); }
     else if (page === "about") app.innerHTML = viewAbout();
@@ -977,7 +1019,7 @@ async function route() {
     console.error(err);
     app.innerHTML = `<section class="container section">${emptyState("info", "Impossible de charger cette page", esc(err.message))}</section>`;
   }
-  const titles = { "": "", subject: subjectById(arg)?.name, quizzes: "Quiz", quiz: "Quiz", exam: "Examen blanc", review: "Revoir mes erreurs", lab: "Terminal", request: "Demander une ressource", about: "À propos", tools: "Calculateur IPv4", progress: "Ma progression", plan: "Planning de révision" };
+  const titles = { "": "", subject: subjectById(arg)?.name, quizzes: "Quiz", quiz: "Quiz", exam: "Examen blanc", examens: "National exams", review: "Revoir mes erreurs", lab: "Terminal", request: "Demander une ressource", about: "À propos", tools: "Calculateur IPv4", progress: "Ma progression", plan: "Planning de révision" };
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
 }
@@ -1097,6 +1139,11 @@ app.addEventListener("change", async (e) => {
     return;
   }
   if (e.target.dataset.pick) { updatePicker(e.target.dataset.pick, e.target.value); return; }
+  if (e.target.dataset.examDone) {
+    store.setExamDone(e.target.dataset.examDone, e.target.checked);
+    e.target.closest(".exam-row").classList.toggle("is-done", e.target.checked);
+    return;
+  }
   if (e.target.id === "quiz-show") { quizFilters.show = e.target.value; renderQuizList(); }
   if (e.target.id === "lib-type") { filters.type = e.target.value; renderLibrary(); }
   if (e.target.id === "lib-status") { filters.status = e.target.value; renderLibrary(); }
@@ -1153,7 +1200,22 @@ function paletteMatches() {
   return manifest.resources.filter((r) => !r.duplicateOf).filter((r) => {
     const hay = norm(`${r.label} ${r.filename} ${r.subject} ${r.semester}`);
     return words.every((w) => hay.includes(w));
-  }).slice(0, 8);
+  }).slice(0, 8).map((r) => ({
+    href: r.path, open: r.id, subject: r.subject, title: r.label, download: r.type === "pdf" ? "" : r.filename,
+    info: `${subjectById(r.subject).name} · ${r.semester} · ${r.type.toUpperCase()}`,
+  })).concat(words.length ? paletteExams(words) : []);
+}
+
+// One line for the exam and one for the solution of each year.
+function paletteExams(words) {
+  return manifest.subjects.flatMap((s) => examsOf(s.id)).flatMap((x) => ["enonce", "corrige"].filter((k) => x[k]).map((k) => {
+    const s = subjectById(x.subject);
+    const name = k === "enonce" ? "Exam" : "Solution";
+    return {
+      href: x[k].path, subject: x.subject, title: `${name} ${x.year}`, info: `${s.name} · National exam · PDF`, download: "",
+      hay: norm(`${s.id} ${s.name} ${s.full} ${x.year} national exam examen ${k === "enonce" ? "sujet enonce" : "solution corrige correction"}`),
+    };
+  })).filter((x) => words.every((w) => x.hay.includes(w))).slice(0, 10);
 }
 
 function renderPalette() {
@@ -1161,10 +1223,10 @@ function renderPalette() {
   pIndex = Math.min(pIndex, Math.max(items.length - 1, 0));
   pr.innerHTML = items.length ? items.map((r, i) => `
     <li role="option" aria-selected="${i === pIndex}">
-      <a href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}" ${r.type === "pdf" ? "" : `download="${esc(r.filename)}"`}>
+      <a href="${r.href}" target="_blank" rel="noopener"${r.open ? ` data-open="${r.open}"` : ""}${r.download ? ` download="${esc(r.download)}"` : ""}>
         <span class="subject-icon sm" data-subject="${r.subject}">${icon(SUBJECT_ICON[r.subject], 16)}</span>
-        <span class="p-main"><strong>${esc(r.label)}</strong><small>${esc(subjectById(r.subject).name)} · ${esc(r.semester)} · ${r.type.toUpperCase()}</small></span>
-        ${icon(r.type === "pdf" ? "external" : "download", 16)}
+        <span class="p-main"><strong>${esc(r.title)}</strong><small>${esc(r.info)}</small></span>
+        ${icon(r.download ? "download" : "external", 16)}
       </a>
     </li>`).join("") : `<li class="p-empty">Aucune ressource trouvée.</li>`;
 }
@@ -1184,8 +1246,8 @@ pq.addEventListener("keydown", (e) => {
   }
 });
 pr.addEventListener("click", (e) => {
-  const a = e.target.closest("[data-open]");
-  if (a) { store.setLast(a.dataset.open); palette.close(); if (!location.hash || location.hash === "#/") route(); }
+  const a = e.target.closest("a");
+  if (a) { if (a.dataset.open) store.setLast(a.dataset.open); palette.close(); if (!location.hash || location.hash === "#/") route(); }
 });
 palette.addEventListener("click", (e) => { if (e.target === palette) palette.close(); });
 
@@ -1243,10 +1305,11 @@ document.getElementById("offline").innerHTML = icon("offline", 16) + "<span>Hors
 applyTheme();
 
 try {
-  [manifest, quizIndex, labIndex] = await Promise.all([
+  [manifest, quizIndex, labIndex, examIndex] = await Promise.all([
     getJSON("data/manifest.json"),
     getJSON("data/quizzes/index.json"),
     getJSON("data/labs/index.json").catch(() => ({ labs: [] })),
+    getJSON("data/exams.json").catch(() => ({ exams: [] })),
   ]);
   window.addEventListener("hashchange", route);
   route();

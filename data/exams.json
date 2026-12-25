@@ -1,0 +1,396 @@
+{
+  "generated": "2026-12-25",
+  "exams": [
+    {
+      "id": "network-2016",
+      "subject": "NETWORK",
+      "year": 2016,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2016_Enonce.pdf",
+        "sizeBytes": 524049
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2016_Corrige.pdf",
+        "sizeBytes": 327898
+      }
+    },
+    {
+      "id": "network-2017",
+      "subject": "NETWORK",
+      "year": 2017,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2017_Enonce.pdf",
+        "sizeBytes": 342325
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2017_Corrige.pdf",
+        "sizeBytes": 345549
+      }
+    },
+    {
+      "id": "network-2018",
+      "subject": "NETWORK",
+      "year": 2018,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2018_Enonce.pdf",
+        "sizeBytes": 434473
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2018_Corrige.pdf",
+        "sizeBytes": 431841
+      }
+    },
+    {
+      "id": "network-2019",
+      "subject": "NETWORK",
+      "year": 2019,
+      "enonce": null,
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2019_Corrige.pdf",
+        "sizeBytes": 344132
+      }
+    },
+    {
+      "id": "network-2020",
+      "subject": "NETWORK",
+      "year": 2020,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2020_Enonce.pdf",
+        "sizeBytes": 514577
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2020_Corrige.pdf",
+        "sizeBytes": 534931
+      }
+    },
+    {
+      "id": "network-2021",
+      "subject": "NETWORK",
+      "year": 2021,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2021_Enonce.pdf",
+        "sizeBytes": 432921
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2021_Corrige.pdf",
+        "sizeBytes": 423534
+      }
+    },
+    {
+      "id": "network-2022",
+      "subject": "NETWORK",
+      "year": 2022,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2022_Enonce.pdf",
+        "sizeBytes": 564080
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2022_Corrige.pdf",
+        "sizeBytes": 582815
+      }
+    },
+    {
+      "id": "network-2023",
+      "subject": "NETWORK",
+      "year": 2023,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2023_Enonce.pdf",
+        "sizeBytes": 622533
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2023_Corrige.pdf",
+        "sizeBytes": 635098
+      }
+    },
+    {
+      "id": "network-2024",
+      "subject": "NETWORK",
+      "year": 2024,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2024_Enonce.pdf",
+        "sizeBytes": 956297
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2024_Corrige.pdf",
+        "sizeBytes": 902891
+      }
+    },
+    {
+      "id": "network-2025",
+      "subject": "NETWORK",
+      "year": 2025,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2025_Enonce.pdf",
+        "sizeBytes": 1303501
+      },
+      "corrige": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Corriges/Reseaux_2025_Corrige.pdf",
+        "sizeBytes": 805087
+      }
+    },
+    {
+      "id": "linux-2016",
+      "subject": "LINUX",
+      "year": 2016,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2016_Enonce.pdf",
+        "sizeBytes": 409836
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2016_Corrige.pdf",
+        "sizeBytes": 240594
+      }
+    },
+    {
+      "id": "linux-2017",
+      "subject": "LINUX",
+      "year": 2017,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2017_Enonce.pdf",
+        "sizeBytes": 436918
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2017_Corrige.pdf",
+        "sizeBytes": 389719
+      }
+    },
+    {
+      "id": "linux-2018",
+      "subject": "LINUX",
+      "year": 2018,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2018_Enonce.pdf",
+        "sizeBytes": 499792
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2018_Corrige.pdf",
+        "sizeBytes": 323895
+      }
+    },
+    {
+      "id": "linux-2019",
+      "subject": "LINUX",
+      "year": 2019,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2019_Enonce.pdf",
+        "sizeBytes": 419927
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2019_Corrige.pdf",
+        "sizeBytes": 313377
+      }
+    },
+    {
+      "id": "linux-2020",
+      "subject": "LINUX",
+      "year": 2020,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2020_Enonce.pdf",
+        "sizeBytes": 523485
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2020_Corrige.pdf",
+        "sizeBytes": 487227
+      }
+    },
+    {
+      "id": "linux-2021",
+      "subject": "LINUX",
+      "year": 2021,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2021_Enonce.pdf",
+        "sizeBytes": 541808
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2021_Corrige.pdf",
+        "sizeBytes": 551794
+      }
+    },
+    {
+      "id": "linux-2022",
+      "subject": "LINUX",
+      "year": 2022,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2022_Enonce.pdf",
+        "sizeBytes": 501451
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2022_Corrige.pdf",
+        "sizeBytes": 557621
+      }
+    },
+    {
+      "id": "linux-2023",
+      "subject": "LINUX",
+      "year": 2023,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2023_Enonce.pdf",
+        "sizeBytes": 1389786
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2023_Corrige.pdf",
+        "sizeBytes": 1340087
+      }
+    },
+    {
+      "id": "linux-2024",
+      "subject": "LINUX",
+      "year": 2024,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2024_Enonce.pdf",
+        "sizeBytes": 516345
+      },
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2024_Corrige.pdf",
+        "sizeBytes": 498482
+      }
+    },
+    {
+      "id": "linux-2025",
+      "subject": "LINUX",
+      "year": 2025,
+      "enonce": null,
+      "corrige": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Corriges/Linux_2025_Corrige.pdf",
+        "sizeBytes": 795224
+      }
+    },
+    {
+      "id": "linux-2026",
+      "subject": "LINUX",
+      "year": 2026,
+      "enonce": {
+        "path": "resources/LINUX-EXAM%20NATIONAL/Enonces/Linux_2026_Enonce.pdf",
+        "sizeBytes": 19259457
+      },
+      "corrige": null
+    },
+    {
+      "id": "sep-2016",
+      "subject": "SEP",
+      "year": 2016,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2016_Enonce.pdf",
+        "sizeBytes": 498286
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2016_Corrige.pdf",
+        "sizeBytes": 262049
+      }
+    },
+    {
+      "id": "sep-2017",
+      "subject": "SEP",
+      "year": 2017,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2017_Enonce.pdf",
+        "sizeBytes": 433190
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2017_Corrige.pdf",
+        "sizeBytes": 283194
+      }
+    },
+    {
+      "id": "sep-2018",
+      "subject": "SEP",
+      "year": 2018,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2018_Enonce.pdf",
+        "sizeBytes": 397479
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2018_Corrige.pdf",
+        "sizeBytes": 243997
+      }
+    },
+    {
+      "id": "sep-2019",
+      "subject": "SEP",
+      "year": 2019,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2019_Enonce.pdf",
+        "sizeBytes": 554867
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2019_Corrige.pdf",
+        "sizeBytes": 290983
+      }
+    },
+    {
+      "id": "sep-2020",
+      "subject": "SEP",
+      "year": 2020,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2020_Enonce.pdf",
+        "sizeBytes": 443313
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2020_Corrige.pdf",
+        "sizeBytes": 222154
+      }
+    },
+    {
+      "id": "sep-2021",
+      "subject": "SEP",
+      "year": 2021,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2021_Enonce.pdf",
+        "sizeBytes": 512058
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2021_Corrige.pdf",
+        "sizeBytes": 283278
+      }
+    },
+    {
+      "id": "sep-2022",
+      "subject": "SEP",
+      "year": 2022,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2022_Enonce.pdf",
+        "sizeBytes": 702337
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2022_Corrige.pdf",
+        "sizeBytes": 718987
+      }
+    },
+    {
+      "id": "sep-2023",
+      "subject": "SEP",
+      "year": 2023,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2023_Enonce.pdf",
+        "sizeBytes": 833311
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2023_Corrige.pdf",
+        "sizeBytes": 845308
+      }
+    },
+    {
+      "id": "sep-2024",
+      "subject": "SEP",
+      "year": 2024,
+      "enonce": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Enonces/SEP_2024_Enonce.pdf",
+        "sizeBytes": 913280
+      },
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2024_Corrige.pdf",
+        "sizeBytes": 649705
+      }
+    },
+    {
+      "id": "sep-2025",
+      "subject": "SEP",
+      "year": 2025,
+      "enonce": null,
+      "corrige": {
+        "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2025_Corrige.pdf",
+        "sizeBytes": 630556
+      }
+    }
+  ]
+}

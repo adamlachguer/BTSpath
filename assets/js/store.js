@@ -3,7 +3,7 @@
 
 const KEY = "btspath:v1";
 
-const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {} });
+const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {} });
 
 let state = defaults();
 try {
@@ -79,6 +79,18 @@ export function setExam(exam) {
   save();
 }
 
+// ---------- national exams finished: { "linux-2024": true } ----------
+
+export function isExamDone(examId) {
+  return !!state.examsDone[examId];
+}
+
+export function setExamDone(examId, done) {
+  if (done) { state.examsDone[examId] = true; markToday(); }
+  else delete state.examsDone[examId];
+  save();
+}
+
 export function getQuizBest(quizId) {
   return state.quizBest[quizId] ?? null;
 }
@@ -142,7 +154,9 @@ export function importBackup(text) {
   for (const [id, v] of Object.entries(file.data.mistakes || {})) {
     if (Array.isArray(v)) { const list = v.filter((q) => typeof q === "string"); if (list.length) mistakes[id] = list; }
   }
-  state = { ...state, progress, quizBest, labs, days, exam, mistakes, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
+  const examsDone = {};
+  for (const [id, v] of Object.entries(file.data.examsDone || {})) if (v === true) examsDone[id] = true;
+  state = { ...state, progress, quizBest, labs, days, exam, mistakes, examsDone, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
   save();
   return Object.keys(progress).length;
 }
