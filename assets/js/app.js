@@ -277,14 +277,13 @@ function viewHome() {
     </div></div>
   </section>
 
-  <section class="container">${planBand()}</section>
+  <section class="container">${planBand()}${topicsBand()}</section>
 
   ${latest.length ? `<section class="container section exam-home">
     <div class="section-row"><h2>Latest national exams</h2><a href="#/examens">All exams since ${Math.min(...examIndex.exams.map((x) => x.year))}</a></div>
     <ul class="exam-list">${latest.map((x) => `<li class="exam-row">
       <h3>${esc(subjectById(x.subject).name)} ${x.year}</h3>
       <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div></li>`).join("")}</ul>
-    <p class="page-links"><a href="#/topics">What comes up? Topics of the past exams</a></p>
   </section>` : ""}
 
   <section class="container section" id="subjects">
@@ -829,6 +828,12 @@ function examRow(x) {
   </li>`;
 }
 
+// The two pages of the "Exams" menu. The subject stays the same when you change page.
+function examSwitch(page, subjectId) {
+  const link = (p, label) => `<a href="#/${p}/${subjectId}"${p === page ? ` aria-current="page"` : ""}>${label}</a>`;
+  return `<nav class="seg exam-switch" aria-label="Exam pages">${link("examens", "Past exams")}${link("topics", "What comes up?")}</nav>`;
+}
+
 function viewExams(subjectId) {
   const s = subjectById(subjectId) || manifest.subjects[0];
   const list = examsOf(s.id);
@@ -837,10 +842,10 @@ function viewExams(subjectId) {
       <p>Real BTS exams from past years. Try the exam first, then open the solution to check your work.</p>
   </div></div></section>
   <section class="container section-tight narrow exams-page">
+    ${examSwitch("examens", s.id)}
     <nav class="tabs" aria-label="Subject">
       ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
-    <p class="page-links exam-topics"><a href="#/topics/${s.id}">What comes up? Topics of the past ${esc(s.name)} exams</a></p>
     ${list.length ? `<ul class="exam-list">${list.map(examRow).join("")}</ul>` : emptyState("inbox", "No exams yet", "The exams of this subject are not available yet.")}
     <p class="muted exam-source">Source of the files: hhcours.com, national exam centre. The PDFs are in French.</p>
   </section>`;
@@ -883,11 +888,12 @@ function topicRow(subjectId, data, t) {
 function viewTopics(subjectId) {
   const s = subjectById(subjectId) || manifest.subjects[0];
   const data = topicIndex.subjects[s.id];
-  return `<section class="container section page narrow topics-page">
-    <div class="section-head">
+  return `<section class="sheet exam-sheet"><div class="container narrow sheet-inner"><div class="sheet-text">
       <h1>What comes up?</h1>
       <p>The topics of the national exams from ${topicIndex.from} to ${topicIndex.to}, most frequent first. <strong>This is what came up before, not a prediction.</strong></p>
-    </div>
+  </div></div></section>
+  <section class="container section-tight narrow topics-page">
+    ${examSwitch("topics", s.id)}
     <nav class="tabs" aria-label="Subject">
       ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/topics/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
@@ -900,7 +906,6 @@ function viewTopics(subjectId) {
     <ul class="topics">${data.topics.map((t) => topicRow(s.id, data, t)).join("")}</ul>
     <p class="muted topic-note">Found by searching for keywords in the exams and their solutions, so there can be small mistakes. Open the exam to check.</p>`
     : emptyState("inbox", "No topics yet", "The topics of this subject are not available yet.")}
-    <p class="page-links"><a href="#/examens/${s.id}">All ${esc(s.name)} exams</a></p>
   </section>`;
 }
 
@@ -1077,6 +1082,15 @@ function planBand() {
   </a>`;
 }
 
+// Home: the link to "What comes up?", same shape as the planner line above it.
+function topicsBand() {
+  return `<a class="plan-band" href="#/topics">
+    ${icon("quiz", 24)}
+    <span><span class="plan-band-title">What comes up in the exams?</span><span class="plan-band-text">See which topics came up each year, from ${topicIndex.from} to ${topicIndex.to}.</span></span>
+    ${icon("arrow", 20)}
+  </a>`;
+}
+
 function viewPlan() {
   const p = examPlan();
   const picked = new Set(p?.exam.chapters || []);
@@ -1136,7 +1150,8 @@ async function route() {
     path = "";
   }
   renderChrome(path);
-  const fromTopicTab = document.activeElement?.matches(".topics-page .tab"); // to keep the keyboard on the tabs
+  // to keep the keyboard on the tabs of the exam pages
+  const fromTab = [".exam-switch a", ".topics-page .tab", ".exams-page .tab"].find((x) => document.activeElement?.matches(x));
   const [page, arg, arg2] = path.split("/");
   try {
     if (page === "") app.innerHTML = viewHome();
@@ -1164,7 +1179,7 @@ async function route() {
   document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
-  if (fromTopicTab) app.querySelector(".topics-page .tab[aria-current]")?.focus({ preventScroll: true });
+  if (fromTab) app.querySelector(`${fromTab}[aria-current]`)?.focus({ preventScroll: true });
   // "Continue": go to the chapter and highlight it
   const here = page === "subject" && arg2 && app.querySelector(`[data-id="${CSS.escape(arg2)}"]`);
   if (here) { here.classList.add("is-here"); here.scrollIntoView({ block: "center" }); }

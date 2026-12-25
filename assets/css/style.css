@@ -326,7 +326,15 @@ select {
   .exams-page .exam-row { grid-template-columns: 1fr auto; }
   .exams-page .exam-files { grid-column: 1 / -1; grid-row: 2; }
 }
-.exam-topics { margin-top: 12px; }
+.exam-switch { margin-bottom: 14px; }
+.exam-switch a {
+  display: flex; align-items: center; min-height: 44px; padding: 0 16px; white-space: nowrap;
+  color: var(--text); text-decoration: none;
+}
+.exam-switch a + a { border-left: 1px solid var(--edge); }
+.exam-switch a:hover { background: var(--surface-2); }
+.exam-switch a:focus-visible { outline-offset: -3px; }
+.exam-switch a[aria-current] { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
 
 /* ---------- "What comes up?": one row per topic, one box per year ---------- */
 

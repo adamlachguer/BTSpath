@@ -36,7 +36,7 @@ Read README.md only if you need details not covered here. **Do not re-explore th
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.
 - `assets/js/offline.js` "Keep offline" buttons + page `#/offline`. Cache `btspath-files` has a FIXED name (students keep their files).
 - Design (`style.css`): "the exam sheet". Blue = action/done, red (`--red`) = solutions and mistakes ONLY, yellow (`--mark`) = where you
-  are now. Ruled paper (`.sheet`) only on the home header and exam header. Lists = lines, no shadows, no emoji icons.
+  are now. Ruled paper (`.sheet`) only on the home header and the two Exams pages (`examSwitch`: Past exams | What comes up?). Lists = lines, no shadows, no emoji icons.
   Dark colours are written twice (system setting + button): keep both the same. Fonts are local (`assets/fonts`).
   `#/subject/LINUX/<resource id>` opens the page on that chapter (used by "Continue").
 - `sw.js` offline cache: **bump `VERSION` (btspath-vN) whenever assets/ or data/ files change.** A new version waits until the
