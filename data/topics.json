@@ -1029,6 +1029,187 @@
      ]
     }
    ]
+  },
+  "MATH": {
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "incomplete": [],
+   "topics": [
+    {
+     "id": "series",
+     "name": "Séries numériques",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "diagonalisation",
+     "name": "Valeurs propres et diagonalisation",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "integrales",
+     "name": "Intégrales généralisées",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "limites",
+     "name": "Développements limités",
+     "years": [
+      2017,
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "tangente",
+     "name": "Tangente, asymptote et position de la courbe",
+     "years": [
+      2017,
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "puissance",
+     "name": "Puissance n-ième d'une matrice",
+     "years": [
+      2017,
+      2018,
+      2020,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "equadiff",
+     "name": "Équations différentielles",
+     "years": [
+      2017,
+      2020,
+      2022,
+      2023,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "endomorphisme",
+     "name": "Endomorphismes et changement de base",
+     "years": [
+      2018,
+      2020,
+      2022,
+      2023,
+      2024
+     ],
+     "chapters": []
+    },
+    {
+     "id": "poisson",
+     "name": "Probabilités : loi de Poisson",
+     "years": [
+      2016,
+      2017,
+      2019,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "sysdiff",
+     "name": "Systèmes différentiels",
+     "years": [
+      2016,
+      2019,
+      2021,
+      2022
+     ],
+     "chapters": []
+    },
+    {
+     "id": "parties",
+     "name": "Intégration par parties",
+     "years": [
+      2022,
+      2023,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "statistiques",
+     "name": "Statistiques à deux variables (corrélation, régression)",
+     "years": [
+      2018,
+      2023,
+      2024
+     ],
+     "chapters": []
+    },
+    {
+     "id": "suites",
+     "name": "Suites et récurrence",
+     "years": [
+      2025
+     ],
+     "chapters": []
+    }
+   ]
   }
  }
 }

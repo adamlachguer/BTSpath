@@ -137,6 +137,23 @@ TOPICS = {
         ("quotas", "Quotas de disque", r"quotas?\b", ["sep-s2-s42-chap13"]),
         ("audit", "Audit", r"\baudit", ["sep-s2-s42-chap8"]),
     ],
+    # No solutions and no chapters in the library for Math. The formulas of these PDFs are cut in pieces when they are read
+    # as text, so the keywords use the words around them (A^n is read as "nA").
+    "MATH": [
+        ("diagonalisation", "Valeurs propres et diagonalisation", r"valeurs? propres?|polynome caracteristique", []),
+        ("series", "Séries numériques", r"\bseries?\b(?! statistique)", []),
+        ("integrales", "Intégrales généralisées", r"integrales? generalisees?|convergence des integrales", []),
+        ("parties", "Intégration par parties", r"integrations? par parties", []),
+        ("limites", "Développements limités", r"developpements? limites?", []),
+        ("tangente", "Tangente, asymptote et position de la courbe", r"\btangente|\basymptote", []),
+        ("equadiff", "Équations différentielles", r"equations? differentielles?", []),
+        ("sysdiff", "Systèmes différentiels", r"systemes? differentiels?", []),
+        ("puissance", "Puissance n-ième d'une matrice", r"\bna (en fonction|pour tout)", []),
+        ("endomorphisme", "Endomorphismes et changement de base", r"\bendomorphisme|matrice de passage", []),
+        ("poisson", "Probabilités : loi de Poisson", r"\bpoisson\b", []),
+        ("statistiques", "Statistiques à deux variables (corrélation, régression)", r"regression lineaire|correlation", []),
+        ("suites", "Suites et récurrence", r"suites numeriques|par recurrence", []),
+    ],
 }
 
 

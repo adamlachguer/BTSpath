@@ -327,6 +327,7 @@ select {
   .exams-page .exam-files { grid-column: 1 / -1; grid-row: 2; }
 }
 .exam-switch { margin-bottom: 14px; }
+.exams-page .tabs, .topics-page .tabs { flex-wrap: wrap; } /* 4 subjects do not fit on one line on a small phone */
 .exam-switch a {
   display: flex; align-items: center; min-height: 44px; padding: 0 16px; white-space: nowrap;
   color: var(--text); text-decoration: none;

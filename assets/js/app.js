@@ -38,6 +38,10 @@ function semesterLabel(sem) {
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const subjectById = (id) => manifest.subjects.find((s) => s.id === id);
+// Math has exams but no course files, so it is not in the manifest.
+const MATH = { id: "MATH", name: "Math", full: "Mathematics" };
+const examSubjects = () => [...manifest.subjects, MATH];
+const examSubject = (id) => examSubjects().find((s) => s.id === id);
 const resourcesOf = (id) => manifest.resources.filter((r) => r.subject === id);
 // Some chapters have two quizzes: index entries then carry "level": "normal" or "avance".
 const LEVELS = { normal: "Normal level", avance: "Advanced level" };
@@ -175,7 +179,7 @@ async function renderOfflineList() {
   const add = (path, name, key, lang = "") => known.set(new URL(path, document.baseURI).href, { name, key, lang });
   manifest.resources.forEach((r) => [r, r.pdf].filter(Boolean).forEach((f) => add(f.path, `${r.label} (${r.semester})`, `file:${r.id}`, "fr")));
   examIndex.exams.forEach((x) => ["enonce", "corrige"].forEach((k) => x[k] &&
-    add(x[k].path, `${subjectById(x.subject).name} exam ${x.year}`, `exam:${x.id}`)));
+    add(x[k].path, `${examSubject(x.subject).name} exam ${x.year}`, `exam:${x.id}`)));
 
   // files that belong together are one line
   const lines = new Map();
@@ -816,14 +820,14 @@ function examFile(x, kind) {
   const name = isExam ? "Exam" : "Solution";
   if (!file) return `<span class="exam-missing">${name}: not available</span>`;
   return `<a class="btn ${isExam ? "btn-primary" : "btn-solution"} btn-sm" href="${file.path}" target="_blank" rel="noopener"
-    aria-label="${name} ${esc(subjectById(x.subject).name)} ${x.year} (PDF)">${icon(isExam ? "file" : "check", 16)} ${name}</a>`;
+    aria-label="${name} ${esc(examSubject(x.subject).name)} ${x.year} (PDF)">${icon(isExam ? "file" : "check", 16)} ${name}</a>`;
 }
 
 function examRow(x) {
   const done = store.isExamDone(x.id);
   return `<li class="exam-row${done ? " is-done" : ""}">
     <h2 class="exam-year">${x.year}</h2>
-    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}${offlineButton(`exam:${x.id}`, `${subjectById(x.subject).name} exam ${x.year}`)}</div>
+    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}${offlineButton(`exam:${x.id}`, `${examSubject(x.subject).name} exam ${x.year}`)}</div>
     <label class="exam-check"><input type="checkbox" data-exam-done="${x.id}"${done ? " checked" : ""}> Done<span class="sr-only"> (${x.year})</span></label>
   </li>`;
 }
@@ -835,19 +839,20 @@ function examSwitch(page, subjectId) {
 }
 
 function viewExams(subjectId) {
-  const s = subjectById(subjectId) || manifest.subjects[0];
+  const s = examSubject(subjectId) || manifest.subjects[0];
   const list = examsOf(s.id);
+  const solutions = list.some((x) => x.corrige);
   return `<section class="sheet exam-sheet"><div class="container narrow sheet-inner"><div class="sheet-text">
       <h1>National exams</h1>
-      <p>Real BTS exams from past years. Try the exam first, then open the solution to check your work.</p>
+      <p>Real BTS exams from past years. ${solutions ? "Try the exam first, then open the solution to check your work." : `We have no solutions for ${esc(s.name)} yet.`}</p>
   </div></div></section>
   <section class="container section-tight narrow exams-page">
     ${examSwitch("examens", s.id)}
     <nav class="tabs" aria-label="Subject">
-      ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
+      ${examSubjects().map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
     ${list.length ? `<ul class="exam-list">${list.map(examRow).join("")}</ul>` : emptyState("inbox", "No exams yet", "The exams of this subject are not available yet.")}
-    <p class="muted exam-source">Source of the files: hhcours.com, national exam centre. The PDFs are in French.</p>
+    <p class="muted exam-source">Source of the files: ${s.id === "MATH" ? "" : "hhcours.com, "}national exam centre. The PDFs are in French.</p>
   </section>`;
 }
 
@@ -886,7 +891,7 @@ function topicRow(subjectId, data, t) {
 }
 
 function viewTopics(subjectId) {
-  const s = subjectById(subjectId) || manifest.subjects[0];
+  const s = examSubject(subjectId) || manifest.subjects[0];
   const data = topicIndex.subjects[s.id];
   return `<section class="sheet exam-sheet"><div class="container narrow sheet-inner"><div class="sheet-text">
       <h1>What comes up?</h1>
@@ -895,7 +900,7 @@ function viewTopics(subjectId) {
   <section class="container section-tight narrow topics-page">
     ${examSwitch("topics", s.id)}
     <nav class="tabs" aria-label="Subject">
-      ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/topics/${x.id}">${esc(x.name)}</a>`).join("")}
+      ${examSubjects().map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/topics/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
     ${data ? `<p class="topic-key">
       <span><span class="ybox is-on" aria-hidden="true">${String(topicIndex.to).slice(2)}</span> It came up that year</span>
@@ -904,7 +909,7 @@ function viewTopics(subjectId) {
     </p>
     <p class="muted">Click a topic to see its exams, quizzes and terminals.</p>
     <ul class="topics">${data.topics.map((t) => topicRow(s.id, data, t)).join("")}</ul>
-    <p class="muted topic-note">Found by searching for keywords in the exams and their solutions, so there can be small mistakes. Open the exam to check.</p>`
+    <p class="muted topic-note">Found by searching for keywords in the exams${examsOf(s.id).some((x) => x.corrige) ? " and their solutions" : ""}, so there can be small mistakes. Open the exam to check.</p>`
     : emptyState("inbox", "No topics yet", "The topics of this subject are not available yet.")}
   </section>`;
 }
@@ -1382,8 +1387,8 @@ function paletteMatches() {
 
 // One line for the exam and one for the solution of each year.
 function paletteExams(words) {
-  return manifest.subjects.flatMap((s) => examsOf(s.id)).flatMap((x) => ["enonce", "corrige"].filter((k) => x[k]).map((k) => {
-    const s = subjectById(x.subject);
+  return examSubjects().flatMap((s) => examsOf(s.id)).flatMap((x) => ["enonce", "corrige"].filter((k) => x[k]).map((k) => {
+    const s = examSubject(x.subject);
     const name = k === "enonce" ? "Exam" : "Solution";
     return {
       href: x[k].path, subject: x.subject, title: `${name} ${x.year}`, info: `${s.name} · National exam · PDF`, download: "",

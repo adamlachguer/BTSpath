@@ -129,6 +129,16 @@
       }
     },
     {
+      "id": "network-2026",
+      "subject": "NETWORK",
+      "year": 2026,
+      "enonce": {
+        "path": "resources/NETWORK-EXAM%20NATIONAL/Enonces/Reseaux_2026_Enonce.pdf",
+        "sizeBytes": 942800
+      },
+      "corrige": null
+    },
+    {
       "id": "linux-2016",
       "subject": "LINUX",
       "year": 2016,
@@ -391,6 +401,136 @@
         "path": "resources/SEP-EXAM%20NATIONAL/Corriges/SEP_2025_Corrige.pdf",
         "sizeBytes": 630556
       }
+    },
+    {
+      "id": "math-2013",
+      "subject": "MATH",
+      "year": 2013,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2013%20%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 101108
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2014",
+      "subject": "MATH",
+      "year": 2014,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2014%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 57046
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2015",
+      "subject": "MATH",
+      "year": 2015,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2015%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 6513199
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2016",
+      "subject": "MATH",
+      "year": 2016,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2016%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 61566
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2017",
+      "subject": "MATH",
+      "year": 2017,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2017%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 241669
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2018",
+      "subject": "MATH",
+      "year": 2018,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2018%20%20DSI-MCW%20-SRI.pdf",
+        "sizeBytes": 677758
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2019",
+      "subject": "MATH",
+      "year": 2019,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2019%20DSI-SRI-MCW.pdf",
+        "sizeBytes": 86431
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2020",
+      "subject": "MATH",
+      "year": 2020,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2020%20_DSI-SRI-MCW.pdf",
+        "sizeBytes": 289221
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2021",
+      "subject": "MATH",
+      "year": 2021,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2021%20DSI_MCW_SRI%20..pdf",
+        "sizeBytes": 378329
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2022",
+      "subject": "MATH",
+      "year": 2022,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2022%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 582417
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2023",
+      "subject": "MATH",
+      "year": 2023,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2023%20%20DSI_MCW_SRI.pdf",
+        "sizeBytes": 814689
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2024",
+      "subject": "MATH",
+      "year": 2024,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2024%20%20DSI-SRI-MCW.pdf",
+        "sizeBytes": 271527
+      },
+      "corrige": null
+    },
+    {
+      "id": "math-2025",
+      "subject": "MATH",
+      "year": 2025,
+      "enonce": {
+        "path": "resources/MATH-EXAM/2025%20%20DSI-SRI-MCW.pdf",
+        "sizeBytes": 278019
+      },
+      "corrige": null
     }
   ]
 }

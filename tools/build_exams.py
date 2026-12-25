@@ -1,10 +1,11 @@
 """
 BTSPath — national exam list builder.
 
-Scans resources/<LINUX|NETWORK|SEP>-EXAM NATIONAL/{Enonces,Corriges}/ and writes data/exams.json.
+Scans resources/<LINUX|NETWORK|SEP>-EXAM NATIONAL/{Enonces,Corriges}/ and resources/MATH-EXAM/, and writes data/exams.json.
 It only looks at file names and sizes: it never opens the PDFs.
 
 File names must look like:  Linux_2024_Enonce.pdf   Linux_2024_Corrige.pdf
+Math: the name starts with the year (2024  DSI-SRI-MCW.pdf). There are no solutions.
 
 Run it again every time you add an exam:
 
@@ -21,20 +22,27 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES = os.path.join(ROOT, "resources")
 OUTPUT = os.path.join(ROOT, "data", "exams.json")
 
-SUBJECTS = ["NETWORK", "LINUX", "SEP"]
-FOLDERS = {"enonce": "Enonces", "corrige": "Corriges"}  # enonce = the exam, corrige = the solution
+SUBJECTS = ["NETWORK", "LINUX", "SEP", "MATH"]
+KINDS = ["enonce", "corrige"]  # enonce = the exam, corrige = the solution
+
+
+def folders(subject):
+    """[(kind, folder inside resources/, pattern of the file names)]. The year is the group of the pattern."""
+    if subject == "MATH":
+        return [("enonce", "MATH-EXAM", r"(\d{4})\b.*\.pdf")]
+    return [(kind, f"{subject}-EXAM NATIONAL/{name}", rf"\w+_(\d{{4}})_{kind}\.pdf")
+            for kind, name in (("enonce", "Enonces"), ("corrige", "Corriges"))]
 
 
 def scan(subject):
     """Return {year: {"enonce": file or None, "corrige": file or None}} for one subject."""
     years = {}
-    for kind, folder in FOLDERS.items():
-        rel_dir = f"{subject}-EXAM NATIONAL/{folder}"
+    for kind, rel_dir, pattern in folders(subject):
         full_dir = os.path.join(RESOURCES, *rel_dir.split("/"))
         if not os.path.isdir(full_dir):
             continue
         for filename in sorted(os.listdir(full_dir)):
-            m = re.fullmatch(rf"\w+_(\d{{4}})_{kind}\.pdf", filename, re.IGNORECASE)
+            m = re.fullmatch(pattern, filename, re.IGNORECASE)
             if not m:
                 print(f"  ignored (name not understood): {rel_dir}/{filename}")
                 continue
@@ -55,7 +63,7 @@ def build():
         files = sum(bool(y["enonce"]) + bool(y["corrige"]) for y in years.values())
         print(f"  {subject:8} {len(years)} years, {files} files")
         for year, y in sorted(years.items()):
-            for kind in FOLDERS:
+            for kind in KINDS:
                 if not y[kind]:
                     print(f"           missing: {year} {kind}")
 

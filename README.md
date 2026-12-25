@@ -69,6 +69,7 @@ Files you can't classify yet go in `resources/To-Organize/`; the script lists th
 
 1. Put the PDFs in `resources/<SUBJECT>-EXAM NATIONAL/Enonces/` and `/Corriges/`, named like `Linux_2026_Enonce.pdf` and
    `Linux_2026_Corrige.pdf`.
+   Math: `resources/MATH-EXAM/`, the name starts with the year.
 2. Run `python tools/build_exams.py`, bump `VERSION` in `sw.js`, refresh the site.
 
 ## Add a quiz for a chapter
