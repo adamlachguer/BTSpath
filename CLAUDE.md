@@ -78,7 +78,7 @@ Accept common IOS abbreviations only if the course uses them (e.g. `conf t` for 
 Many NETWORK config commands are on image slides: if the extracted text has no commands, say so (needs OCR).
 
 ## Status (update this section when you finish work)
-- V2 phases 1–5 and tests (phase 6, steps 1–3) are done on branch `v2`, local only. Next: owner's review on localhost, then phase 6 step 4+.
+- V2 is live since 2026-12-25 (merged into `main`, tag `v2.0`). Upload is slow here (about 85 KB/s): push big commits in the background, no time limit.
 - Done (quiz): every chapter that has text (86). LINUX CHP1–5, CHP16, CHP17 · NETWORK all (S1 ch1–7, IPv4, transport, application, VLSM, EIGRP; S2 ch1–7, 10, 11; S3 ch1–7). Older: LINUX CHP6, S3 Noyau, Démarrage, Systèmes de fichiers, Quotas (+Samba/NFS in same PDF), RAID, LVM · NETWORK S3 Ch3 VLAN · SEP S1 complete (S41 Chap1, Chap3–12; no Chap2 file exists) · SEP S2 complete (S42 Chap1–13) · SEP S3 complete (S43 Chap1–10) · SEP S4 complete (S44 Chap1–2, Chap4–10; no Chap3 file exists).
 - LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions; file
   deleted in V2, still in git at tag `v1.0`): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
