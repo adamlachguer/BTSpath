@@ -91,6 +91,7 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
   (S43-Chap1 is thin), LINUX: CHP1–6, CHP16, CHP17, S3 Noyau, Démarrage, Systèmes de fichiers, RAID, LVM, Quotas.
 - Scanned (no text, need OCR): LINUX CHP7–15, CHP18, CHP20–22, S3 Scripts, Archivage, Sauvegarde, Cron.
   Plan: OCR script using Windows built-in OCR (fr-FR is installed), run locally, free.
+- NETWORK S4 (7 PPTX, Ch1–7) is in the library since V2; no quizzes yet. File-name typo "contôles" is fixed in `LABEL_OVERRIDES`.
 - Some NETWORK slides are images (e.g. VLAN config commands): quiz covers the text pages only.
 - Open questions to the owner: keep course examples 100% as written even when inconsistent (current choice: yes);
   include syntax-only commands (lvreduce, vgreduce) in labs (currently skipped).

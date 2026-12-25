@@ -36,6 +36,9 @@ LABEL_OVERRIDES = {
     "LINUX/S3/archivage2.pdf": "Archivage",
     "LINUX/S3/chapitre sauvegardevd.pdf": "Sauvegarde",
     "NETWORK/S2/Ch2_Routage_Staique_CDP.pdf": "Chapitre 2 · Routage statique et CDP",
+    # typo "contôles" in the file names (never rename the files), and (1)/(2) are two different chapters
+    "NETWORK/S4/S35_Ch4_Listes de contôles d'accès (1).pptx": "Chapitre 4 · Listes de contrôle d'accès (1)",
+    "NETWORK/S4/S35_Ch5_Listes de contôles d'accès (2).pptx": "Chapitre 5 · Listes de contrôle d'accès (2)",
 }
 
 # Words that appear in some file names but are not part of the chapter title.
@@ -62,7 +65,7 @@ def parse_chapter(subject, semester, stem):
     LINUX S3    : name only
     SEP         : number only
     """
-    stem = re.sub(r"^S\d{2}_", "", stem)  # NETWORK/S3 prefix "S33_"
+    stem = re.sub(r"^S\d{2}_", "", stem)  # NETWORK/S3-S4 prefixes "S33_", "S34_"…
 
     if subject == "SEP":
         m = re.search(r"chap\.?\s*(\d+)", stem, re.IGNORECASE)

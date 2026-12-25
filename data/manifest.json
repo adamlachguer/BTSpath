@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-29",
+  "generated": "2026-12-25",
   "subjects": [
     {
       "id": "NETWORK",
@@ -8,7 +8,8 @@
       "semesters": [
         "S1",
         "S2",
-        "S3"
+        "S3",
+        "S4"
       ]
     },
     {
@@ -693,6 +694,83 @@
       "type": "pdf",
       "sizeBytes": 1729028,
       "path": "resources/NETWORK/S3/S33_Ch7_Concepts%20et%20Configuration%20de%20base%20d%27un%20r%C3%A9seau%20sans%20fil.pdf"
+    },
+    {
+      "id": "network-s4-s34-ch1-presentation-des-reseaux-etendus-wan",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 1,
+      "label": "Chapitre 1 · Présentation des réseaux étendus WAN",
+      "filename": "S34_Ch1_Présentation des réseaux étendus WAN.pptx",
+      "type": "pptx",
+      "sizeBytes": 2429007,
+      "path": "resources/NETWORK/S4/S34_Ch1_Pr%C3%A9sentation%20des%20r%C3%A9seaux%20%C3%A9tendus%20WAN.pptx"
+    },
+    {
+      "id": "network-s4-s34-ch2-protocole-ppp",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 2,
+      "label": "Chapitre 2 · Protocole PPP",
+      "filename": "S34_Ch2_Protocole PPP.pptx",
+      "type": "pptx",
+      "sizeBytes": 1249385,
+      "path": "resources/NETWORK/S4/S34_Ch2_Protocole%20PPP.pptx"
+    },
+    {
+      "id": "network-s4-s34-ch3-frame-relay",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 3,
+      "label": "Chapitre 3 · Frame Relay",
+      "filename": "S34_Ch3_Frame Relay.pptx",
+      "type": "pptx",
+      "sizeBytes": 1270030,
+      "path": "resources/NETWORK/S4/S34_Ch3_Frame%20Relay.pptx"
+    },
+    {
+      "id": "network-s4-s35-ch4-listes-de-contoles-d-acces-1",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 4,
+      "label": "Chapitre 4 · Listes de contrôle d'accès (1)",
+      "filename": "S35_Ch4_Listes de contôles d'accès (1).pptx",
+      "type": "pptx",
+      "sizeBytes": 959178,
+      "path": "resources/NETWORK/S4/S35_Ch4_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%281%29.pptx"
+    },
+    {
+      "id": "network-s4-s35-ch5-listes-de-contoles-d-acces-2",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 5,
+      "label": "Chapitre 5 · Listes de contrôle d'accès (2)",
+      "filename": "S35_Ch5_Listes de contôles d'accès (2).pptx",
+      "type": "pptx",
+      "sizeBytes": 1258011,
+      "path": "resources/NETWORK/S4/S35_Ch5_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%282%29.pptx"
+    },
+    {
+      "id": "network-s4-s34-ch6-services-de-teletravail",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 6,
+      "label": "Chapitre 6 · Services de télétravail",
+      "filename": "S34_Ch6_Services de télétravail.pptx",
+      "type": "pptx",
+      "sizeBytes": 1102246,
+      "path": "resources/NETWORK/S4/S34_Ch6_Services%20de%20t%C3%A9l%C3%A9travail.pptx"
+    },
+    {
+      "id": "network-s4-s34-ch7-services-d-adressage-ip",
+      "subject": "NETWORK",
+      "semester": "S4",
+      "chapterNumber": 7,
+      "label": "Chapitre 7 · Services d'adressage IP",
+      "filename": "S34_Ch7_Services d'adressage IP.pptx",
+      "type": "pptx",
+      "sizeBytes": 1232400,
+      "path": "resources/NETWORK/S4/S34_Ch7_Services%20d%27adressage%20IP.pptx"
     },
     {
       "id": "sep-s1-s41-chap1",

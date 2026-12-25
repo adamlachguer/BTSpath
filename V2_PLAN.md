@@ -4,13 +4,25 @@ V1 = the site as published at commit `bcb7b59` (24 Dec 2026). V2 = same engine, 
 structure, better phone app, then a new look. **This is not a rewrite: keep vanilla HTML/CSS/JS, no framework.**
 
 ## How to work (read first, every session)
+**Mode: build everything in one go, then the owner reviews it on localhost.** (His decision, 25 Dec 2026.)
 - Read `CLAUDE.md` first. Its hard rules still apply, above all: never modify, rename, move or delete files in `resources/`.
-- Do **one phase per session**, only the phase the owner asks for. Then stop.
-- The owner is learning. Before coding: explain in simple English what you will change, why, and in which files (max 10 lines), then wait for "ok".
-- Leave him the small task marked **Adam does** in each phase. Give a hint first, the answer only if he asks.
-- At the end: say how to test, list the changed files, tick the phase below, update the map/status in `CLAUDE.md`.
-- Work on branch `v2`. Never push or merge to `main` without his clear yes: a push to `main` publishes the site.
+- Do phases 1 → 5, then the tests of phase 6 (steps 1–3). Do not wait for an "ok" between phases. The owner's answers are below.
+- **Never push, never merge, never touch `main`.** Local commits on `v2` only, one per phase, so one phase can be undone alone.
+- **Never commit the three `resources/*-EXAM NATIONAL/` folders** and never use `git add .` or `git add -A`: the GitHub repo is
+  public. They stay on this PC and still work on localhost.
+- Do the **Adam does** tasks yourself. He is a beginner: add a short comment in simple English where the code is not obvious.
+- After each phase: test it, tick it below, update `CLAUDE.md`. If a session stops (usage limit), the next one continues at the
+  first unticked phase.
 - Bump `VERSION` in `sw.js` when `assets/` or `data/` change.
+- At the end: start `python -m http.server 8000`, give the link, and write a list of max 15 lines: what changed, what to look at, what is not finished.
+
+## The owner's answers (do not ask again)
+- Name: stays BTSPath. Interface: English. Course content, quizzes and exams: French.
+- Quizzes: keep all existing ones exactly as they are. Do **not** create new quizzes or terminals in V2.
+- Design: use the direction in Phase 5 directly. No separate test page and no approval step; he judges the result on localhost.
+- `Linux_2026_Enonce.pdf` is an exam (énoncé). There are no loose files in `LINUX-EXAM NATIONAL/` any more.
+- Request page: no form exists yet, so hide its links (keep the code and the route).
+- NETWORK S1 chapter titles: take them from the title in the extracted text. If the text is unclear, keep "Chapitre N". List them in the final summary.
 
 ## Do not break (students already have data saved)
 - localStorage key `btspath:v1` in `store.js`: do not rename it, or everyone loses their progress.
@@ -20,7 +32,7 @@ structure, better phone app, then a new look. **This is not a rewrite: keep vani
 
 ## Progress
 - [x] Phase 0 — Freeze V1
-- [ ] Phase 1 — Network S4
+- [x] Phase 1 — Network S4
 - [ ] Phase 2 — National exams
 - [ ] Phase 3 — Menu, English, phone layout
 - [ ] Phase 4 — PWA for phones
@@ -51,14 +63,11 @@ The 7 PPTX files are already in `resources/NETWORK/S4`.
 S4 quizzes are a separate job (see "After V2").
 
 ## Phase 2 — National exams
-Files: `resources/<LINUX|NETWORK|SEP>-EXAM NATIONAL/{Enonces,Corriges}/<Linux|Reseaux|SEP>_<year>_<Enonce|Corrige>.pdf` (57 files).
-Also 9 older loose files directly in `LINUX-EXAM NATIONAL/`.
+Files: `resources/<LINUX|NETWORK|SEP>-EXAM NATIONAL/{Enonces,Corriges}/<Linux|Reseaux|SEP>_<year>_<Enonce|Corrige>.pdf` (58 files).
 
 1. `tools/build_exams.py` (new, same style as `build_manifest.py`) writes `data/exams.json`:
    one entry per subject + year, with `enonce` and `corrige` = `{path, sizeBytes}` or `null`. URL-quote the paths.
-   - Loose Linux files: use 2013, 2014, 2015 as énoncés. Skip 2016–2020 (already in `Enonces/`) and print them as skipped.
-   - `National Linux 2026.pdf` (19 MB): ask the owner if it is an énoncé or a corrigé before adding it.
-   - Known gaps, show them honestly as "Not available": Réseaux 2019 énoncé, Linux 2025 énoncé, SEP 2025 énoncé.
+   - Known gaps, show them honestly as "Not available": Réseaux 2019 énoncé, Linux 2025 énoncé, SEP 2025 énoncé, Linux 2026 corrigé.
 2. New page `#/examens` and `#/examens/<SUBJECT>` in `app.js`. **Not `#/exam`**: that is the mock exam.
    - Interface text in English. Tabs per subject, newest year first. One row per year, two separate buttons: "Exam" and "Solution".
    - A small "Done" checkbox per exam, saved in `store.js` under a new field, included in export/reset.
@@ -81,8 +90,8 @@ Done when: each subject shows its years, every button opens the right PDF, missi
    **Keep in French:** course files, chapter titles, quiz questions and answers, terminal tasks, exam PDFs. The national
    exam is in French, so students must practise the French terms. Put `lang="fr"` on that content.
    Work file by file (`app.js`, `quiz.js`, `terminal.js`, `subnet.js`, `store.js`, `index.html`), then search for leftover French.
-4. NETWORK S1 "Chapitre 1…7" have no title. Propose titles read from the extracted text, let the owner approve, add to `LABEL_OVERRIDES`.
-5. `config.js` has no form link and no email, so the "Request a resource" page goes nowhere. Ask for a Google Form link, or hide the page.
+4. NETWORK S1 "Chapitre 1…7" have no title. Read them from the extracted text and add them to `LABEL_OVERRIDES`.
+5. `config.js` has no form link and no email, so the "Request a resource" page goes nowhere. Hide its links.
 6. **Adam does:** change the labels in the `NAV` array.
 
 ## Phase 4 — PWA for phones
@@ -137,18 +146,17 @@ Order: headline and main button (new visitor: "Choose a subject"; returning: "Co
 → latest national exams → the 3 subjects with progress → tools. Progress ring only when there is progress.
 
 ### Steps
-1. Build **one** test page, `design-test.html` (home + one exam list + one quiz question, light/dark, 360 px and 1280 px). Do not touch the real site.
-2. The owner looks at it on his PC and gives his opinion. Adjust until he says yes.
-3. Apply through the variables at the top of `style.css`, then page by page: home, exams, courses, quiz, terminal, planner.
-4. Regenerate `logo.svg`, all icons and `theme-color`. Delete `design-test.html`.
-5. Check contrast (at least 4.5:1), visible keyboard focus, reduced motion.
-6. No personal name, no ®, no claim of official affiliation.
-7. **Adam does:** change the colour variables and see what moves.
+1. Apply through the variables at the top of `style.css`, then page by page: home, exams, courses, quiz, terminal, planner.
+2. Regenerate `logo.svg`, all icons and `theme-color`.
+3. Check contrast (at least 4.5:1), visible keyboard focus, reduced motion.
+4. No personal name, no ®, no claim of official affiliation.
+5. **Adam does:** change the colour variables and see what moves.
 
 ## Phase 6 — Test and publish V2
 1. Check every page in light/dark, at 360 px and 1280 px; no console errors; no broken links to `resources/`.
 2. Test upgrading: open V1, save some progress, switch to V2 → progress, quiz scores and streak must still be there.
 3. Test offline: open a page and an exam, cut the network, reload.
+**STOP HERE. The owner looks at localhost first. Steps 4–6 only when he asks for them in a new message.**
 4. Owner confirms he is allowed to publish the exam PDFs downloaded from hhcours.com.
 5. With his clear yes: merge `v2` into `main` with `git merge --no-ff v2`, push, wait for the deploy, check the live site and a real phone.
 6. Tag `v2.0`.
