@@ -2,6 +2,7 @@
 
 BTSPath is an independent learning platform for BTS students in Morocco (owner: a BTS SRI student, beginner level,
 limited Claude Pro usage). Static site: plain HTML/CSS/JS, no framework, no backend, no database. UI text is French.
+V2 work follows `V2_PLAN.md` (branch `v2`).
 Read README.md only if you need details not covered here. **Do not re-explore the whole project: this file is the map.**
 
 ## Hard rules
@@ -63,8 +64,8 @@ Many NETWORK config commands are on image slides: if the extracted text has no c
 
 ## Status (update this section when you finish work)
 - Done (quiz): every chapter that has text (86). LINUX CHP1–5, CHP16, CHP17 · NETWORK all (S1 ch1–7, IPv4, transport, application, VLSM, EIGRP; S2 ch1–7, 10, 11; S3 ch1–7). Older: LINUX CHP6, S3 Noyau, Démarrage, Systèmes de fichiers, Quotas (+Samba/NFS in same PDF), RAID, LVM · NETWORK S3 Ch3 VLAN · SEP S1 complete (S41 Chap1, Chap3–12; no Chap2 file exists) · SEP S2 complete (S42 Chap1–13) · SEP S3 complete (S43 Chap1–10) · SEP S4 complete (S44 Chap1–2, Chap4–10; no Chap3 file exists).
-- LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions, not
-  committed): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
+- LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions; file
+  deleted in V2, still in git at tag `v1.0`): noyau, demarrage, fs, raid, lvm (10 each), quotas = Quotas+Samba+NFS (30), new cron, sauvegarde,
   synthese (10 each; synthese uses chapterId chap-9-quotas; archivage2 chapter reuses `linux-s3-sauvegarde.json`). Old course-based S3 quizzes were replaced.
 - LINUX S3 has two levels: index entries carry `"level": "normal"` or `"avance"` (page splits them, chapters show two buttons).
   Normal = 100 questions from the owner's Drive file (`linux-s3-*-normal.json`); avancé = the 110 above (ids unchanged). Synthèse is avancé only.
