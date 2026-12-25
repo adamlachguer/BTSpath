@@ -276,8 +276,8 @@ function viewHome() {
   const last = store.getLast();
   const lastRes = last && manifest.resources.find((r) => r.id === last.id);
 
-  // the newest exam that has both the exam and the solution, for each subject
-  const latest = manifest.subjects.map((s) => examsOf(s.id).find((x) => x.enonce && x.corrige)).filter(Boolean);
+  // the newest exam that has both the exam and the solution, for each subject (Math has no solutions: its newest exam)
+  const latest = examSubjects().map((s) => examsOf(s.id).find((x) => x.enonce && (x.corrige || s.id === "MATH"))).filter(Boolean);
 
   return `
   <section class="sheet home-sheet">
@@ -298,7 +298,7 @@ function viewHome() {
   ${latest.length ? `<section class="container section exam-home">
     <div class="section-row"><h2>Latest national exams</h2><a href="#/examens">All exams since ${Math.min(...examIndex.exams.map((x) => x.year))}</a></div>
     <ul class="exam-list">${latest.map((x) => `<li class="exam-row">
-      <h3>${esc(subjectById(x.subject).name)} ${x.year}</h3>
+      <h3>${esc(examSubject(x.subject).name)} ${x.year}</h3>
       <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div></li>`).join("")}</ul>
   </section>` : ""}
 
