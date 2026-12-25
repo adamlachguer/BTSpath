@@ -170,8 +170,9 @@ or extending the script to read a list of external links.
 
 - Progress and quiz scores are saved **only in this browser on this device** (localStorage). They don't sync
   automatically and they disappear if you clear browsing data. Use the export/import backup to move them. There are no accounts.
-- `.pptx` files can't be previewed in the browser, only downloaded. Export them to PDF if you want "Open" to work.
+- `.pptx` files can't be previewed in the browser. The site opens their PDF copy from `pdf/` instead (no animations).
+  After adding a `.pptx`: run `python tools/build_manifest.py`, then `powershell -ExecutionPolicy Bypass -File tools\make_pdfs.ps1`
+  (needs PowerPoint), then `python tools/build_manifest.py` again.
 - The library only shows files that exist. Missing ones (LINUX CHP19, NETWORK S2 Ch8, SEP S1 Chap2, SEP S4 Chap3) simply don't appear.
 - `NETWORK/S2/Ch9_Le Protocole EIGRP.pdf` is identical to the S1 copy. It is kept and flagged as a duplicate; you can delete it
   yourself if you want to save 1 file in the repo.
-- `.pptx` courses (all SEP except one file, and Networking S4) often do not open on phones. PDF copies would fix it.

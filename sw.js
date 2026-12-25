@@ -8,7 +8,7 @@
 //
 // Change VERSION every time you change files in assets/ or data/.
 
-const VERSION = "btspath-v28";
+const VERSION = "btspath-v29";
 const APP = `${VERSION}-app`;
 const FILES = "btspath-files"; // same name in assets/js/offline.js
 const KEEP = [APP, FILES];
@@ -73,7 +73,7 @@ self.addEventListener("fetch", (e) => {
 
   if (url.origin !== location.origin) return;
 
-  if (url.pathname.includes("/resources/")) {
+  if (url.pathname.includes("/resources/") || url.pathname.includes("/pdf/")) { // pdf/ = PDF copies of the PowerPoint courses
     if (req.cache === "reload") return; // offline.js wants a fresh copy: do not answer from the cache
     // PDF viewers sometimes ask for byte ranges: answer from cache if we have the whole file.
     if (req.headers.has("range")) {

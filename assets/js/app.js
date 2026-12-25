@@ -78,15 +78,19 @@ function emptyState(iconName, title, text, action = "") {
   </div>`;
 }
 
+// The file that opens in the browser: the course itself, or the PDF copy of a PowerPoint course (made by tools/make_pdfs.ps1).
+const viewFile = (r) => r.type === "pdf" ? r : r.pdf;
+
 function resourceActions(r) {
-  const canPreview = r.type === "pdf";
+  const view = viewFile(r);
+  const original = r.type === "pdf" ? "" : r.type.startsWith("ppt") ? "PowerPoint" : "Download";
   const quizzes = quizzesForChapter(r.id);
   const lab = labForChapter(r.id);
   return `
-    ${canPreview
-      ? `<a class="btn btn-primary btn-sm" href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Open</a>`
+    ${view
+      ? `<a class="btn btn-primary btn-sm" href="${view.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Open${original ? " PDF" : ""}</a>`
       : ""}
-    <a class="btn ${canPreview ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Download ${esc(r.filename)}">${icon("download", 16)}${canPreview ? "" : " Download"}</a>
+    <a class="btn ${view ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Download ${esc(r.filename)}">${icon("download", 16)}${original ? ` ${original}` : ""}</a>
     ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} ${q.level === "avance" ? "Advanced quiz" : q.level === "normal" ? "Normal quiz" : "Quiz"}</a>`).join("")}
     ${lab ? `<a class="btn btn-term btn-sm" href="#/lab/${lab.id}">${icon("terminal", 16)} Terminal</a>` : ""}`;
 }
@@ -97,10 +101,17 @@ function resourceActions(r) {
 // "file:<resource id>", "exam:<exam id>" (exam + solution) or "quiz:<subject id>" (all quizzes and terminals).
 function offlinePaths(key) {
   const [kind, id] = key.split(/:(.*)/);
-  if (kind === "file") return manifest.resources.filter((r) => r.id === id).map((r) => r.path);
+  if (kind === "file") return manifest.resources.filter((r) => r.id === id).map((r) => (viewFile(r) || r).path);
   if (kind === "exam") return examIndex.exams.filter((x) => x.id === id).flatMap((x) => [x.enonce, x.corrige]).filter(Boolean).map((f) => f.path);
   const labs = labIndex.labs.filter((l) => manifest.resources.find((r) => r.id === l.chapterId)?.subject === id);
   return [...new Set([...subjectQuizzes(id).map((q) => `data/quizzes/${q.file}`), ...labs.map((l) => `data/labs/${l.file}`)])];
+}
+
+// Removing a course also removes its PowerPoint file, if this device kept it before the PDF copies existed.
+function removeOffline(key) {
+  const [kind, id] = key.split(/:(.*)/);
+  const original = kind === "file" ? manifest.resources.filter((r) => r.id === id).map((r) => r.path) : [];
+  return offline.remove([...new Set([...offlinePaths(key), ...original])]);
 }
 
 function offlineButton(key, name) {
@@ -131,7 +142,7 @@ async function toggleOffline(b) {
   b.disabled = true;
   let problem = "";
   try {
-    if (offline.isSaved(paths)) await offline.remove(paths);
+    if (offline.isSaved(paths)) await removeOffline(b.dataset.offline);
     else { b.textContent = "Saving…"; await offline.save(paths); }
   } catch (err) {
     console.warn(err);
@@ -162,7 +173,7 @@ async function renderOfflineList() {
   if (!box) return; // the student already left the page
   const known = new Map();
   const add = (path, name, key, lang = "") => known.set(new URL(path, document.baseURI).href, { name, key, lang });
-  manifest.resources.forEach((r) => add(r.path, `${r.label} (${r.semester})`, `file:${r.id}`, "fr"));
+  manifest.resources.forEach((r) => [r, r.pdf].filter(Boolean).forEach((f) => add(f.path, `${r.label} (${r.semester})`, `file:${r.id}`, "fr")));
   examIndex.exams.forEach((x) => ["enonce", "corrige"].forEach((k) => x[k] &&
     add(x[k].path, `${subjectById(x.subject).name} exam ${x.year}`, `exam:${x.id}`)));
 
@@ -383,8 +394,8 @@ function resourceRow(r) {
     <span class="res-num">${r.chapterNumber ?? ""}</span>
     <div class="res-main">
       <h3 lang="fr">${esc(r.label)}</h3>
-      <p class="res-meta">${[r.type.toUpperCase(), formatSize(r.sizeBytes),
-        r.type !== "pdf" ? "download only" : "", r.duplicateOf ? "same file as in another semester" : ""].filter(Boolean).join(" · ")}</p>
+      <p class="res-meta">${[`${r.type.toUpperCase()} ${formatSize(r.sizeBytes)}`, r.pdf ? `PDF copy ${formatSize(r.pdf.sizeBytes)}` : "",
+        viewFile(r) ? "" : "download only", r.duplicateOf ? "same file as in another semester" : ""].filter(Boolean).join(" · ")}</p>
     </div>
     <div class="seg" role="group" aria-label="Status of ${esc(r.label)}">
       ${store.STATUSES.map((st) => `<button data-status="${st.id}" aria-pressed="${status === st.id}">${st.id === "revised" ? icon("check", 14) : ""}${st.label}</button>`).join("")}
@@ -1119,7 +1130,7 @@ app.addEventListener("click", async (e) => {
   if (keep) { toggleOffline(keep); return; }
 
   const drop = t.closest("[data-offline-remove]");
-  if (drop) { await offline.remove(offlinePaths(drop.dataset.offlineRemove)); renderOfflineList(); return; }
+  if (drop) { await removeOffline(drop.dataset.offlineRemove); renderOfflineList(); return; }
 
   if (t.closest("[data-offline-clear]")) {
     if (confirm("Remove all the files saved on this device? Your progress is kept.")) { await offline.clear(); await paintOffline(); renderOfflineList(); }
@@ -1286,8 +1297,8 @@ function paletteMatches() {
     const hay = norm(`${r.label} ${r.filename} ${r.subject} ${r.semester}`);
     return words.every((w) => hay.includes(w));
   }).slice(0, 8).map((r) => ({
-    href: r.path, open: r.id, subject: r.subject, title: r.label, lang: "fr", download: r.type === "pdf" ? "" : r.filename,
-    info: `${subjectById(r.subject).name} · ${r.semester} · ${r.type.toUpperCase()}`,
+    href: (viewFile(r) || r).path, open: r.id, subject: r.subject, title: r.label, lang: "fr", download: viewFile(r) ? "" : r.filename,
+    info: `${subjectById(r.subject).name} · ${r.semester} · ${viewFile(r) ? "PDF" : r.type.toUpperCase()}`,
   })).concat(words.length ? paletteExams(words) : []);
 }
 
@@ -1437,7 +1448,7 @@ try {
   ]);
   window.addEventListener("hashchange", route);
   route();
-  const files = [...manifest.resources, ...examIndex.exams.flatMap((x) => [x.enonce, x.corrige]).filter(Boolean)];
+  const files = [...manifest.resources, ...manifest.resources.map((r) => r.pdf).filter(Boolean), ...examIndex.exams.flatMap((x) => [x.enonce, x.corrige]).filter(Boolean)];
   offline.updateChanged(new Map(files.map((f) => [f.path, f.sizeBytes]))).catch((err) => console.warn("Offline files:", err));
 } catch (err) {
   console.error(err);

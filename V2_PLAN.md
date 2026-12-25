@@ -165,5 +165,4 @@ If V2 is broken online: `git revert -m 1 <merge commit>` on `main`, then push. V
 
 ## After V2 (separate jobs)
 - NETWORK S4 quizzes, one chapter at a time, with the "do chapter X" workflow in `CLAUDE.md`.
-- PDF copies of the PPTX courses for phones.
 - OCR for the scanned LINUX chapters.

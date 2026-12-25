@@ -20,6 +20,7 @@ from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES = os.path.join(ROOT, "resources")
+PDF_COPIES = os.path.join(ROOT, "pdf")  # made by tools/make_pdfs.ps1, one <id>.pdf per PowerPoint course
 OUTPUT = os.path.join(ROOT, "data", "manifest.json")
 
 # "name" and "full" are only what students see (English). Never change the keys: saved progress uses them.
@@ -149,6 +150,9 @@ def build():
                     "sizeBytes": os.path.getsize(full),
                     "path": "resources/" + quote(rel),
                 }
+                pdf_copy = os.path.join(PDF_COPIES, entry["id"] + ".pdf")
+                if entry["type"] in ("ppt", "pptx") and os.path.isfile(pdf_copy):
+                    entry["pdf"] = {"path": f"pdf/{entry['id']}.pdf", "sizeBytes": os.path.getsize(pdf_copy)}
                 if digest in seen_hashes:
                     entry["duplicateOf"] = seen_hashes[digest]
                 else:

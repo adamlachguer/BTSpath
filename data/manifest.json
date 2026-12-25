@@ -704,7 +704,11 @@
       "filename": "S34_Ch1_Présentation des réseaux étendus WAN.pptx",
       "type": "pptx",
       "sizeBytes": 2429007,
-      "path": "resources/NETWORK/S4/S34_Ch1_Pr%C3%A9sentation%20des%20r%C3%A9seaux%20%C3%A9tendus%20WAN.pptx"
+      "path": "resources/NETWORK/S4/S34_Ch1_Pr%C3%A9sentation%20des%20r%C3%A9seaux%20%C3%A9tendus%20WAN.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s34-ch1-presentation-des-reseaux-etendus-wan.pdf",
+        "sizeBytes": 4570741
+      }
     },
     {
       "id": "network-s4-s34-ch2-protocole-ppp",
@@ -715,7 +719,11 @@
       "filename": "S34_Ch2_Protocole PPP.pptx",
       "type": "pptx",
       "sizeBytes": 1249385,
-      "path": "resources/NETWORK/S4/S34_Ch2_Protocole%20PPP.pptx"
+      "path": "resources/NETWORK/S4/S34_Ch2_Protocole%20PPP.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s34-ch2-protocole-ppp.pdf",
+        "sizeBytes": 2545476
+      }
     },
     {
       "id": "network-s4-s34-ch3-frame-relay",
@@ -726,7 +734,11 @@
       "filename": "S34_Ch3_Frame Relay.pptx",
       "type": "pptx",
       "sizeBytes": 1270030,
-      "path": "resources/NETWORK/S4/S34_Ch3_Frame%20Relay.pptx"
+      "path": "resources/NETWORK/S4/S34_Ch3_Frame%20Relay.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s34-ch3-frame-relay.pdf",
+        "sizeBytes": 3578131
+      }
     },
     {
       "id": "network-s4-s35-ch4-listes-de-contoles-d-acces-1",
@@ -737,7 +749,11 @@
       "filename": "S35_Ch4_Listes de contôles d'accès (1).pptx",
       "type": "pptx",
       "sizeBytes": 959178,
-      "path": "resources/NETWORK/S4/S35_Ch4_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%281%29.pptx"
+      "path": "resources/NETWORK/S4/S35_Ch4_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%281%29.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s35-ch4-listes-de-contoles-d-acces-1.pdf",
+        "sizeBytes": 2034802
+      }
     },
     {
       "id": "network-s4-s35-ch5-listes-de-contoles-d-acces-2",
@@ -748,7 +764,11 @@
       "filename": "S35_Ch5_Listes de contôles d'accès (2).pptx",
       "type": "pptx",
       "sizeBytes": 1258011,
-      "path": "resources/NETWORK/S4/S35_Ch5_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%282%29.pptx"
+      "path": "resources/NETWORK/S4/S35_Ch5_Listes%20de%20cont%C3%B4les%20d%27acc%C3%A8s%20%282%29.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s35-ch5-listes-de-contoles-d-acces-2.pdf",
+        "sizeBytes": 2586190
+      }
     },
     {
       "id": "network-s4-s34-ch6-services-de-teletravail",
@@ -759,7 +779,11 @@
       "filename": "S34_Ch6_Services de télétravail.pptx",
       "type": "pptx",
       "sizeBytes": 1102246,
-      "path": "resources/NETWORK/S4/S34_Ch6_Services%20de%20t%C3%A9l%C3%A9travail.pptx"
+      "path": "resources/NETWORK/S4/S34_Ch6_Services%20de%20t%C3%A9l%C3%A9travail.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s34-ch6-services-de-teletravail.pdf",
+        "sizeBytes": 2863891
+      }
     },
     {
       "id": "network-s4-s34-ch7-services-d-adressage-ip",
@@ -770,7 +794,11 @@
       "filename": "S34_Ch7_Services d'adressage IP.pptx",
       "type": "pptx",
       "sizeBytes": 1232400,
-      "path": "resources/NETWORK/S4/S34_Ch7_Services%20d%27adressage%20IP.pptx"
+      "path": "resources/NETWORK/S4/S34_Ch7_Services%20d%27adressage%20IP.pptx",
+      "pdf": {
+        "path": "pdf/network-s4-s34-ch7-services-d-adressage-ip.pdf",
+        "sizeBytes": 3145017
+      }
     },
     {
       "id": "sep-s1-s41-chap1",
@@ -781,7 +809,11 @@
       "filename": "S41-Chap1.pptx",
       "type": "pptx",
       "sizeBytes": 6009405,
-      "path": "resources/SEP/S1/S41-Chap1.pptx"
+      "path": "resources/SEP/S1/S41-Chap1.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap1.pdf",
+        "sizeBytes": 2328389
+      }
     },
     {
       "id": "sep-s1-s41-chap3",
@@ -792,7 +824,11 @@
       "filename": "S41-Chap3.pptx",
       "type": "pptx",
       "sizeBytes": 1581782,
-      "path": "resources/SEP/S1/S41-Chap3.pptx"
+      "path": "resources/SEP/S1/S41-Chap3.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap3.pdf",
+        "sizeBytes": 1343295
+      }
     },
     {
       "id": "sep-s1-s41-chap4",
@@ -803,7 +839,11 @@
       "filename": "S41-Chap4.pptx",
       "type": "pptx",
       "sizeBytes": 2645962,
-      "path": "resources/SEP/S1/S41-Chap4.pptx"
+      "path": "resources/SEP/S1/S41-Chap4.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap4.pdf",
+        "sizeBytes": 2465532
+      }
     },
     {
       "id": "sep-s1-s41-chap5",
@@ -814,7 +854,11 @@
       "filename": "S41-Chap5.pptx",
       "type": "pptx",
       "sizeBytes": 1384808,
-      "path": "resources/SEP/S1/S41-Chap5.pptx"
+      "path": "resources/SEP/S1/S41-Chap5.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap5.pdf",
+        "sizeBytes": 1072061
+      }
     },
     {
       "id": "sep-s1-s41-chap6",
@@ -825,7 +869,11 @@
       "filename": "S41-Chap6.pptx",
       "type": "pptx",
       "sizeBytes": 1054129,
-      "path": "resources/SEP/S1/S41-Chap6.pptx"
+      "path": "resources/SEP/S1/S41-Chap6.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap6.pdf",
+        "sizeBytes": 879433
+      }
     },
     {
       "id": "sep-s1-s41-chap7",
@@ -847,7 +895,11 @@
       "filename": "S41-Chap8.pptx",
       "type": "pptx",
       "sizeBytes": 1503242,
-      "path": "resources/SEP/S1/S41-Chap8.pptx"
+      "path": "resources/SEP/S1/S41-Chap8.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap8.pdf",
+        "sizeBytes": 1666639
+      }
     },
     {
       "id": "sep-s1-s41-chap9",
@@ -858,7 +910,11 @@
       "filename": "S41-Chap9.pptx",
       "type": "pptx",
       "sizeBytes": 503539,
-      "path": "resources/SEP/S1/S41-Chap9.pptx"
+      "path": "resources/SEP/S1/S41-Chap9.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap9.pdf",
+        "sizeBytes": 592763
+      }
     },
     {
       "id": "sep-s1-s41-chap10",
@@ -869,7 +925,11 @@
       "filename": "S41-Chap10.pptx",
       "type": "pptx",
       "sizeBytes": 1081079,
-      "path": "resources/SEP/S1/S41-Chap10.pptx"
+      "path": "resources/SEP/S1/S41-Chap10.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap10.pdf",
+        "sizeBytes": 1241502
+      }
     },
     {
       "id": "sep-s1-s41-chap11",
@@ -880,7 +940,11 @@
       "filename": "S41-Chap11.pptx",
       "type": "pptx",
       "sizeBytes": 1033272,
-      "path": "resources/SEP/S1/S41-Chap11.pptx"
+      "path": "resources/SEP/S1/S41-Chap11.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap11.pdf",
+        "sizeBytes": 716928
+      }
     },
     {
       "id": "sep-s1-s41-chap12",
@@ -891,7 +955,11 @@
       "filename": "S41-Chap12.pptx",
       "type": "pptx",
       "sizeBytes": 1284293,
-      "path": "resources/SEP/S1/S41-Chap12.pptx"
+      "path": "resources/SEP/S1/S41-Chap12.pptx",
+      "pdf": {
+        "path": "pdf/sep-s1-s41-chap12.pdf",
+        "sizeBytes": 1072941
+      }
     },
     {
       "id": "sep-s2-s42-chap1",
@@ -902,7 +970,11 @@
       "filename": "S42-Chap1.pptx",
       "type": "pptx",
       "sizeBytes": 567914,
-      "path": "resources/SEP/S2/S42-Chap1.pptx"
+      "path": "resources/SEP/S2/S42-Chap1.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap1.pdf",
+        "sizeBytes": 747188
+      }
     },
     {
       "id": "sep-s2-s42-chap2",
@@ -913,7 +985,11 @@
       "filename": "S42-Chap2.pptx",
       "type": "pptx",
       "sizeBytes": 3106819,
-      "path": "resources/SEP/S2/S42-Chap2.pptx"
+      "path": "resources/SEP/S2/S42-Chap2.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap2.pdf",
+        "sizeBytes": 3198642
+      }
     },
     {
       "id": "sep-s2-s42-chap3",
@@ -924,7 +1000,11 @@
       "filename": "S42-Chap3.pptx",
       "type": "pptx",
       "sizeBytes": 1588603,
-      "path": "resources/SEP/S2/S42-Chap3.pptx"
+      "path": "resources/SEP/S2/S42-Chap3.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap3.pdf",
+        "sizeBytes": 1765485
+      }
     },
     {
       "id": "sep-s2-s42-chap4",
@@ -935,7 +1015,11 @@
       "filename": "S42-Chap4.pptx",
       "type": "pptx",
       "sizeBytes": 1170064,
-      "path": "resources/SEP/S2/S42-Chap4.pptx"
+      "path": "resources/SEP/S2/S42-Chap4.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap4.pdf",
+        "sizeBytes": 933687
+      }
     },
     {
       "id": "sep-s2-s42-chap5",
@@ -946,7 +1030,11 @@
       "filename": "S42-Chap5.pptx",
       "type": "pptx",
       "sizeBytes": 823449,
-      "path": "resources/SEP/S2/S42-Chap5.pptx"
+      "path": "resources/SEP/S2/S42-Chap5.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap5.pdf",
+        "sizeBytes": 594009
+      }
     },
     {
       "id": "sep-s2-s42-chap6",
@@ -957,7 +1045,11 @@
       "filename": "S42-Chap6.pptx",
       "type": "pptx",
       "sizeBytes": 2433146,
-      "path": "resources/SEP/S2/S42-Chap6.pptx"
+      "path": "resources/SEP/S2/S42-Chap6.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap6.pdf",
+        "sizeBytes": 1476490
+      }
     },
     {
       "id": "sep-s2-s42-chap7",
@@ -968,7 +1060,11 @@
       "filename": "S42-Chap7.pptx",
       "type": "pptx",
       "sizeBytes": 234660,
-      "path": "resources/SEP/S2/S42-Chap7.pptx"
+      "path": "resources/SEP/S2/S42-Chap7.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap7.pdf",
+        "sizeBytes": 515105
+      }
     },
     {
       "id": "sep-s2-s42-chap8",
@@ -979,7 +1075,11 @@
       "filename": "S42-Chap8.pptx",
       "type": "pptx",
       "sizeBytes": 739998,
-      "path": "resources/SEP/S2/S42-Chap8.pptx"
+      "path": "resources/SEP/S2/S42-Chap8.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap8.pdf",
+        "sizeBytes": 754414
+      }
     },
     {
       "id": "sep-s2-s42-chap9",
@@ -990,7 +1090,11 @@
       "filename": "S42-Chap9.pptx",
       "type": "pptx",
       "sizeBytes": 657194,
-      "path": "resources/SEP/S2/S42-Chap9.pptx"
+      "path": "resources/SEP/S2/S42-Chap9.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap9.pdf",
+        "sizeBytes": 1468895
+      }
     },
     {
       "id": "sep-s2-s42-chap10",
@@ -1001,7 +1105,11 @@
       "filename": "S42-Chap10.pptx",
       "type": "pptx",
       "sizeBytes": 261668,
-      "path": "resources/SEP/S2/S42-Chap10.pptx"
+      "path": "resources/SEP/S2/S42-Chap10.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap10.pdf",
+        "sizeBytes": 840586
+      }
     },
     {
       "id": "sep-s2-s42-chap11",
@@ -1012,7 +1120,11 @@
       "filename": "S42-Chap11.pptx",
       "type": "pptx",
       "sizeBytes": 146116,
-      "path": "resources/SEP/S2/S42-Chap11.pptx"
+      "path": "resources/SEP/S2/S42-Chap11.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap11.pdf",
+        "sizeBytes": 176178
+      }
     },
     {
       "id": "sep-s2-s42-chap12",
@@ -1023,7 +1135,11 @@
       "filename": "S42-Chap12.pptx",
       "type": "pptx",
       "sizeBytes": 487516,
-      "path": "resources/SEP/S2/S42-Chap12.pptx"
+      "path": "resources/SEP/S2/S42-Chap12.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap12.pdf",
+        "sizeBytes": 814612
+      }
     },
     {
       "id": "sep-s2-s42-chap13",
@@ -1034,7 +1150,11 @@
       "filename": "S42-Chap13.pptx",
       "type": "pptx",
       "sizeBytes": 679731,
-      "path": "resources/SEP/S2/S42-Chap13.pptx"
+      "path": "resources/SEP/S2/S42-Chap13.pptx",
+      "pdf": {
+        "path": "pdf/sep-s2-s42-chap13.pdf",
+        "sizeBytes": 1307765
+      }
     },
     {
       "id": "sep-s3-s43-chap1",
@@ -1045,7 +1165,11 @@
       "filename": "S43-Chap1.pptx",
       "type": "pptx",
       "sizeBytes": 1452344,
-      "path": "resources/SEP/S3/S43-Chap1.pptx"
+      "path": "resources/SEP/S3/S43-Chap1.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap1.pdf",
+        "sizeBytes": 1031076
+      }
     },
     {
       "id": "sep-s3-s43-chap2",
@@ -1056,7 +1180,11 @@
       "filename": "S43-Chap2.pptx",
       "type": "pptx",
       "sizeBytes": 3409690,
-      "path": "resources/SEP/S3/S43-Chap2.pptx"
+      "path": "resources/SEP/S3/S43-Chap2.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap2.pdf",
+        "sizeBytes": 2453110
+      }
     },
     {
       "id": "sep-s3-s43-chap3",
@@ -1067,7 +1195,11 @@
       "filename": "S43-Chap3.pptx",
       "type": "pptx",
       "sizeBytes": 1313516,
-      "path": "resources/SEP/S3/S43-Chap3.pptx"
+      "path": "resources/SEP/S3/S43-Chap3.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap3.pdf",
+        "sizeBytes": 1928237
+      }
     },
     {
       "id": "sep-s3-s43-chap4",
@@ -1078,7 +1210,11 @@
       "filename": "S43-Chap4.pptx",
       "type": "pptx",
       "sizeBytes": 1812310,
-      "path": "resources/SEP/S3/S43-Chap4.pptx"
+      "path": "resources/SEP/S3/S43-Chap4.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap4.pdf",
+        "sizeBytes": 1651530
+      }
     },
     {
       "id": "sep-s3-s43-chap5",
@@ -1089,7 +1225,11 @@
       "filename": "S43-Chap5.pptx",
       "type": "pptx",
       "sizeBytes": 3223631,
-      "path": "resources/SEP/S3/S43-Chap5.pptx"
+      "path": "resources/SEP/S3/S43-Chap5.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap5.pdf",
+        "sizeBytes": 2671484
+      }
     },
     {
       "id": "sep-s3-s43-chap6",
@@ -1100,7 +1240,11 @@
       "filename": "S43-Chap6.pptx",
       "type": "pptx",
       "sizeBytes": 1182136,
-      "path": "resources/SEP/S3/S43-Chap6.pptx"
+      "path": "resources/SEP/S3/S43-Chap6.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap6.pdf",
+        "sizeBytes": 1314044
+      }
     },
     {
       "id": "sep-s3-s43-chap7",
@@ -1111,7 +1255,11 @@
       "filename": "S43-Chap7.pptx",
       "type": "pptx",
       "sizeBytes": 2290952,
-      "path": "resources/SEP/S3/S43-Chap7.pptx"
+      "path": "resources/SEP/S3/S43-Chap7.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap7.pdf",
+        "sizeBytes": 3188691
+      }
     },
     {
       "id": "sep-s3-s43-chap8",
@@ -1122,7 +1270,11 @@
       "filename": "S43-Chap8.pptx",
       "type": "pptx",
       "sizeBytes": 1422999,
-      "path": "resources/SEP/S3/S43-Chap8.pptx"
+      "path": "resources/SEP/S3/S43-Chap8.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap8.pdf",
+        "sizeBytes": 2268159
+      }
     },
     {
       "id": "sep-s3-s43-chap9",
@@ -1133,7 +1285,11 @@
       "filename": "S43-Chap9.pptx",
       "type": "pptx",
       "sizeBytes": 2934428,
-      "path": "resources/SEP/S3/S43-Chap9.pptx"
+      "path": "resources/SEP/S3/S43-Chap9.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap9.pdf",
+        "sizeBytes": 3176496
+      }
     },
     {
       "id": "sep-s3-s43-chap10",
@@ -1144,7 +1300,11 @@
       "filename": "S43-Chap10.pptx",
       "type": "pptx",
       "sizeBytes": 270915,
-      "path": "resources/SEP/S3/S43-Chap10.pptx"
+      "path": "resources/SEP/S3/S43-Chap10.pptx",
+      "pdf": {
+        "path": "pdf/sep-s3-s43-chap10.pdf",
+        "sizeBytes": 678877
+      }
     },
     {
       "id": "sep-s4-s44-chap1",
@@ -1155,7 +1315,11 @@
       "filename": "S44-Chap1.pptx",
       "type": "pptx",
       "sizeBytes": 2454207,
-      "path": "resources/SEP/S4/S44-Chap1.pptx"
+      "path": "resources/SEP/S4/S44-Chap1.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap1.pdf",
+        "sizeBytes": 1490267
+      }
     },
     {
       "id": "sep-s4-s44-chap2",
@@ -1166,7 +1330,11 @@
       "filename": "S44-Chap2.pptx",
       "type": "pptx",
       "sizeBytes": 1746027,
-      "path": "resources/SEP/S4/S44-Chap2.pptx"
+      "path": "resources/SEP/S4/S44-Chap2.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap2.pdf",
+        "sizeBytes": 1512246
+      }
     },
     {
       "id": "sep-s4-s44-chap4",
@@ -1177,7 +1345,11 @@
       "filename": "S44-Chap4.pptx",
       "type": "pptx",
       "sizeBytes": 10078388,
-      "path": "resources/SEP/S4/S44-Chap4.pptx"
+      "path": "resources/SEP/S4/S44-Chap4.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap4.pdf",
+        "sizeBytes": 1509792
+      }
     },
     {
       "id": "sep-s4-s44-chap5",
@@ -1188,7 +1360,11 @@
       "filename": "S44-Chap5.pptx",
       "type": "pptx",
       "sizeBytes": 5441335,
-      "path": "resources/SEP/S4/S44-Chap5.pptx"
+      "path": "resources/SEP/S4/S44-Chap5.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap5.pdf",
+        "sizeBytes": 1581874
+      }
     },
     {
       "id": "sep-s4-s44-chap6",
@@ -1199,7 +1375,11 @@
       "filename": "S44-Chap6.pptx",
       "type": "pptx",
       "sizeBytes": 2265279,
-      "path": "resources/SEP/S4/S44-Chap6.pptx"
+      "path": "resources/SEP/S4/S44-Chap6.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap6.pdf",
+        "sizeBytes": 1334863
+      }
     },
     {
       "id": "sep-s4-s44-chap7",
@@ -1210,7 +1390,11 @@
       "filename": "S44-Chap7.pptx",
       "type": "pptx",
       "sizeBytes": 2030979,
-      "path": "resources/SEP/S4/S44-Chap7.pptx"
+      "path": "resources/SEP/S4/S44-Chap7.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap7.pdf",
+        "sizeBytes": 1686649
+      }
     },
     {
       "id": "sep-s4-s44-chap8",
@@ -1221,7 +1405,11 @@
       "filename": "S44-Chap8.pptx",
       "type": "pptx",
       "sizeBytes": 2798528,
-      "path": "resources/SEP/S4/S44-Chap8.pptx"
+      "path": "resources/SEP/S4/S44-Chap8.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap8.pdf",
+        "sizeBytes": 1219220
+      }
     },
     {
       "id": "sep-s4-s44-chap9",
@@ -1232,7 +1420,11 @@
       "filename": "S44-Chap9.pptx",
       "type": "pptx",
       "sizeBytes": 1610717,
-      "path": "resources/SEP/S4/S44-Chap9.pptx"
+      "path": "resources/SEP/S4/S44-Chap9.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap9.pdf",
+        "sizeBytes": 1118694
+      }
     },
     {
       "id": "sep-s4-s44-chap10",
@@ -1243,7 +1435,11 @@
       "filename": "S44-Chap10.pptx",
       "type": "pptx",
       "sizeBytes": 1323507,
-      "path": "resources/SEP/S4/S44-Chap10.pptx"
+      "path": "resources/SEP/S4/S44-Chap10.pptx",
+      "pdf": {
+        "path": "pdf/sep-s4-s44-chap10.pdf",
+        "sizeBytes": 816434
+      }
     }
   ],
   "unclassified": []
