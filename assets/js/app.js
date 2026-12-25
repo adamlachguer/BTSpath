@@ -1,15 +1,16 @@
 // BTSPath — main application: loads the data, routes between pages, renders views.
-// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/plan  #/request  #/about
+// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/plan  #/request  #/about
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
+import * as offline from "./offline.js";
 import { renderQuiz } from "./quiz.js";
 import { renderLab } from "./terminal.js";
 import { REQUEST_FORM_URL, REQUEST_EMAIL } from "./config.js";
 import { viewSubnet, mountSubnet, handleSubnetEvent } from "./subnet.js";
 
 const app = document.getElementById("app");
-let manifest, quizIndex, labIndex;
+let manifest, quizIndex, labIndex, examIndex;
 
 // ---------- helpers ----------
 
@@ -23,20 +24,23 @@ async function getJSON(url) {
 }
 
 function formatSize(bytes) {
-  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(".", ",") + " Mo";
-  return Math.max(1, Math.round(bytes / 1024)) + " Ko";
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + " MB";
+  return Math.max(1, Math.round(bytes / 1024)) + " KB";
 }
 
 function semesterLabel(sem) {
   const m = sem.match(/^S(\d)(?:-S(\d))?$/);
   if (!m) return sem;
-  return m[2] ? `Semestres ${m[1]} – ${m[2]}` : `Semestre ${m[1]}`;
+  return m[2] ? `Semesters ${m[1]} – ${m[2]}` : `Semester ${m[1]}`;
 }
+
+// plural(1, "chapter") = "1 chapter", plural(3, "chapter") = "3 chapters"
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 const subjectById = (id) => manifest.subjects.find((s) => s.id === id);
 const resourcesOf = (id) => manifest.resources.filter((r) => r.subject === id);
 // Some chapters have two quizzes: index entries then carry "level": "normal" or "avance".
-const LEVELS = { normal: "Niveau normal", avance: "Niveau avancé" };
+const LEVELS = { normal: "Normal level", avance: "Advanced level" };
 // First quiz of each level for a chapter.
 const quizzesForChapter = (resId) => {
   const list = quizIndex.quizzes.filter((q) => q.chapterId === resId);
@@ -54,7 +58,7 @@ function stats(list) {
 function progressBar(s, label) {
   const r = s.total ? (s.revised / s.total) * 100 : 0;
   const l = s.total ? (s.learning / s.total) * 100 : 0;
-  return `<div class="bar" role="img" aria-label="${esc(label)} : ${s.revised} révisé(s), ${s.learning} en cours sur ${s.total}">
+  return `<div class="bar" role="img" aria-label="${esc(label)}: ${s.revised} revised, ${s.learning} in progress, out of ${s.total}">
     <span class="bar-revised" style="width:${r}%"></span><span class="bar-learning" style="width:${l}%"></span>
   </div>`;
 }
@@ -74,37 +78,141 @@ function emptyState(iconName, title, text, action = "") {
   </div>`;
 }
 
+// The file that opens in the browser: the course itself, or the PDF copy of a PowerPoint course (made by tools/make_pdfs.ps1).
+const viewFile = (r) => r.type === "pdf" ? r : r.pdf;
+
 function resourceActions(r) {
-  const canPreview = r.type === "pdf";
+  const view = viewFile(r);
+  const original = r.type === "pdf" ? "" : r.type.startsWith("ppt") ? "PowerPoint" : "Download";
   const quizzes = quizzesForChapter(r.id);
   const lab = labForChapter(r.id);
   return `
-    ${canPreview
-      ? `<a class="btn btn-primary btn-sm" href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Ouvrir</a>`
+    ${view
+      ? `<a class="btn btn-primary btn-sm" href="${view.path}" target="_blank" rel="noopener" data-open="${r.id}">${icon("external", 16)} Open${original ? " PDF" : ""}</a>`
       : ""}
-    <a class="btn ${canPreview ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Télécharger ${esc(r.filename)}">${icon("download", 16)}${canPreview ? "" : " Télécharger"}</a>
-    ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} Quiz${q.level ? ` ${q.level === "avance" ? "avancé" : "normal"}` : ""}</a>`).join("")}
+    <a class="btn ${view ? "btn-ghost" : "btn-primary"} btn-sm" href="${r.path}" download="${esc(r.filename)}" data-open="${r.id}" aria-label="Download ${esc(r.filename)}">${icon("download", 16)}${original ? ` ${original}` : ""}</a>
+    ${quizzes.map((q) => `<a class="btn btn-accent btn-sm" href="#/quiz/${q.id}">${icon("quiz", 16)} ${q.level === "avance" ? "Advanced quiz" : q.level === "normal" ? "Normal quiz" : "Quiz"}</a>`).join("")}
     ${lab ? `<a class="btn btn-term btn-sm" href="#/lab/${lab.id}">${icon("terminal", 16)} Terminal</a>` : ""}`;
+}
+
+// ---------- "Keep offline" buttons ----------
+
+// A key names the files that are saved together:
+// "file:<resource id>", "exam:<exam id>" (exam + solution) or "quiz:<subject id>" (all quizzes and terminals).
+function offlinePaths(key) {
+  const [kind, id] = key.split(/:(.*)/);
+  if (kind === "file") return manifest.resources.filter((r) => r.id === id).map((r) => (viewFile(r) || r).path);
+  if (kind === "exam") return examIndex.exams.filter((x) => x.id === id).flatMap((x) => [x.enonce, x.corrige]).filter(Boolean).map((f) => f.path);
+  const labs = labIndex.labs.filter((l) => manifest.resources.find((r) => r.id === l.chapterId)?.subject === id);
+  return [...new Set([...subjectQuizzes(id).map((q) => `data/quizzes/${q.file}`), ...labs.map((l) => `data/labs/${l.file}`)])];
+}
+
+// Removing a course also removes its PowerPoint file, if this device kept it before the PDF copies existed.
+function removeOffline(key) {
+  const [kind, id] = key.split(/:(.*)/);
+  const original = kind === "file" ? manifest.resources.filter((r) => r.id === id).map((r) => r.path) : [];
+  return offline.remove([...new Set([...offlinePaths(key), ...original])]);
+}
+
+function offlineButton(key, name) {
+  if (!offline.supported) return "";
+  return `<button class="btn btn-ghost btn-sm offline-btn" data-offline="${key}" data-name="${esc(name)}"></button>`;
+}
+
+// Writes the right text on every "Keep offline" button of the page.
+async function paintOffline() {
+  if (!offline.supported) return;
+  await offline.refresh();
+  document.querySelectorAll("[data-offline]").forEach((b) => {
+    if (!b.disabled) paintOfflineButton(b);
+  });
+}
+
+function paintOfflineButton(b, problem = "") {
+  const on = offline.isSaved(offlinePaths(b.dataset.offline));
+  const text = problem || (on ? "Saved offline" : "Keep offline");
+  b.innerHTML = `${icon(on ? "check" : "cloud", 16)} ${text}`;
+  b.classList.toggle("is-saved", on);
+  b.setAttribute("aria-label", `${text}: ${b.dataset.name}`);
+  b.title = on ? "Click to remove it from this device" : "Save it on this device to open it without internet";
+}
+
+async function toggleOffline(b) {
+  const paths = offlinePaths(b.dataset.offline);
+  b.disabled = true;
+  let problem = "";
+  try {
+    if (offline.isSaved(paths)) await removeOffline(b.dataset.offline);
+    else { b.textContent = "Saving…"; await offline.save(paths); }
+  } catch (err) {
+    console.warn(err);
+    problem = err.name === "QuotaExceededError" ? "Not enough space" : "Not saved, try again";
+  }
+  b.disabled = false;
+  paintOfflineButton(b, problem);
+  if (document.getElementById("offline-list")) renderOfflineList();
+}
+
+function viewOffline() {
+  return `<section class="container section page narrow">
+    <div class="section-head">
+      <h1>Offline files</h1>
+      <p class="muted">Files saved on this device open without internet. A PDF you open once is saved by itself.</p>
+    </div>
+    ${offline.supported ? `
+    <h2 class="block-title">Keep quizzes offline</h2>
+    <ul class="line-list">${manifest.subjects.map((s) => `<li><span>${esc(s.name)} quizzes and terminals</span>${offlineButton(`quiz:${s.id}`, `${s.name} quizzes`)}</li>`).join("")}</ul>
+    <h2 class="block-title">On this device</h2>
+    <div id="offline-list" aria-live="polite"></div>` : `<p>This browser cannot save files for offline use on this address.</p>`}
+  </section>`;
+}
+
+async function renderOfflineList() {
+  const files = await offline.list();
+  const box = document.getElementById("offline-list");
+  if (!box) return; // the student already left the page
+  const known = new Map();
+  const add = (path, name, key, lang = "") => known.set(new URL(path, document.baseURI).href, { name, key, lang });
+  manifest.resources.forEach((r) => [r, r.pdf].filter(Boolean).forEach((f) => add(f.path, `${r.label} (${r.semester})`, `file:${r.id}`, "fr")));
+  examIndex.exams.forEach((x) => ["enonce", "corrige"].forEach((k) => x[k] &&
+    add(x[k].path, `${subjectById(x.subject).name} exam ${x.year}`, `exam:${x.id}`)));
+
+  // files that belong together are one line
+  const lines = new Map();
+  for (const { url, size } of files) {
+    const info = known.get(url) || (url.includes("/data/") ? { name: "Quizzes and terminals", key: "" } : { name: decodeURIComponent(url.split("/").pop()), key: "" });
+    const id = info.key || info.name;
+    lines.set(id, { ...info, size: (lines.get(id)?.size || 0) + size });
+  }
+  const total = files.reduce((n, f) => n + f.size, 0);
+  box.innerHTML = !files.length ? `<p class="muted">Nothing saved yet. Use the “Keep offline” button next to a course or an exam.</p>` : `
+    <p class="offline-total"><strong>${formatSize(total)}</strong> used
+      <button class="btn btn-ghost btn-sm" data-offline-clear>${icon("x", 16)} Free up space</button></p>
+    <ul class="line-list">${[...lines.values()].map((l) => `<li><span><span${l.lang ? ` lang="${l.lang}"` : ""}>${esc(l.name)}</span> <span class="muted">· ${formatSize(l.size)}</span></span>
+      ${l.key ? `<button class="btn btn-ghost btn-sm" data-offline-remove="${l.key}" aria-label="Remove ${esc(l.name)}">Remove</button>` : ""}</li>`).join("")}</ul>`;
 }
 
 // ---------- layout chrome ----------
 
+// The same 5 items are used by the desktop menu and by the phone bar at the bottom.
+// match: says if the item is highlighted for the current page.
 const NAV = [
-  { href: "#/", label: "Accueil", icon: "home", match: (p) => p === "" },
-  { href: "#/subject/NETWORK", label: "Network", icon: "network", match: (p) => p === "subject/NETWORK" },
-  { href: "#/subject/LINUX", label: "Linux", icon: "terminal", match: (p) => p === "subject/LINUX" },
-  { href: "#/subject/SEP", label: "SEP", icon: "monitor", match: (p) => p === "subject/SEP" },
-  { href: "#/quizzes", label: "Quiz", icon: "quiz", match: (p) => /^(quiz|lab|exam|review)/.test(p) },
+  { href: "#/", label: "Home", icon: "home", match: (p) => p === "" },
+  { href: "#/cours", label: "Courses", icon: "book", match: (p) => /^(cours|subject)(\/|$)/.test(p) },
+  { href: "#/quizzes", label: "Quizzes", icon: "quiz", match: (p) => /^(quiz|quizzes|lab|exam|review)(\/|$)/.test(p) },
+  { href: "#/examens", label: "Exams", icon: "file", match: (p) => /^examens(\/|$)/.test(p) },
+  { href: "#/plan", label: "Planner", icon: "clock", match: (p) => p === "plan" },
 ];
+
+// No form and no email in config.js: the "Request a resource" links stay hidden.
+const CAN_REQUEST = Boolean(REQUEST_FORM_URL || REQUEST_EMAIL);
 
 function renderChrome(path) {
   const links = NAV.map((n) => {
     const active = n.match(path) ? ' aria-current="page"' : "";
     return { desktop: `<a href="${n.href}"${active}>${n.label}</a>`, mobile: `<a href="${n.href}"${active}>${icon(n.icon, 22)}<span>${n.label}</span></a>` };
   });
-  const cur = (p) => (path === p ? ' aria-current="page"' : "");
-  document.getElementById("nav").innerHTML = links.map((l) => l.desktop).join("") +
-    `<a href="#/plan"${cur("plan")}>Planning</a><a href="#/tools"${cur("tools")}>Outils</a><a href="#/about"${cur("about")}>À propos</a>`;
+  document.getElementById("nav").innerHTML = links.map((l) => l.desktop).join("");
   document.getElementById("tabbar").innerHTML = links.map((l) => l.mobile).join("");
 }
 
@@ -113,138 +221,109 @@ function applyTheme() {
   if (saved) document.documentElement.dataset.theme = saved;
   else delete document.documentElement.dataset.theme;
   const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // colour of the phone's status bar: same as the page
+  document.querySelectorAll("meta[name=theme-color]").forEach((m) => { m.content = (saved ? dark : m.media.includes("dark")) ? "#0F1626" : "#FFFFFF"; });
   const btn = document.getElementById("theme-toggle");
   btn.innerHTML = icon(dark ? "sun" : "moon", 20);
-  btn.setAttribute("aria-label", dark ? "Passer au thème clair" : "Passer au thème sombre");
+  btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   return dark;
 }
 
 // ---------- views ----------
 
+function subjectList() {
+  return `<ul class="subject-list">${manifest.subjects.map((s) => {
+    const list = resourcesOf(s.id);
+    const st = stats(list);
+    return `<li><a class="subject-row" href="#/subject/${s.id}">
+      ${icon(SUBJECT_ICON[s.id], 28)}
+      <div><h3>${esc(s.name)}</h3><p class="muted">${esc(s.full)} · ${plural(list.length, "file")}</p></div>
+      ${st.revised + st.learning ? `<div class="subject-progress">${progressBar(st, s.name)}<span class="muted">${st.revised} revised · ${st.learning} in progress</span></div>` : ""}
+      ${icon("arrow", 20)}
+    </a></li>`;
+  }).join("")}</ul>`;
+}
+
+function viewCourses() {
+  return `<section class="container section page">
+    <div class="section-head">
+      <h1>Courses</h1>
+      <p class="muted">Course files sorted by semester and chapter. The files are in French.</p>
+    </div>
+    ${subjectList()}
+    <p class="page-links"><a href="#/progress">My progress and backup</a> <a href="#/offline">Offline files</a> <a href="#/tools">IPv4 and VLSM calculator</a></p>
+  </section>`;
+}
+
 function viewHome() {
   const all = stats(manifest.resources);
   const last = store.getLast();
   const lastRes = last && manifest.resources.find((r) => r.id === last.id);
-  const realQuizzes = quizIndex.quizzes.filter((q) => !q.demo).length;
 
-  const subjectCards = manifest.subjects.map((s) => {
-    const list = resourcesOf(s.id);
-    const st = stats(list);
-    return `<a class="subject-card" href="#/subject/${s.id}" data-subject="${s.id}">
-      <div class="subject-top">
-        <span class="subject-icon">${icon(SUBJECT_ICON[s.id], 24)}</span>
-        <span class="subject-go">${icon("arrow", 20)}</span>
-      </div>
-      <h3>${esc(s.name)}</h3>
-      <p class="muted">${esc(s.full)}</p>
-      ${list.length ? `
-        <p class="subject-meta"><strong>${list.length}</strong> ressources · ${s.semesters.length} ${s.semesters.length > 1 ? "dossiers de semestre" : "dossier de semestre"}</p>
-        ${progressBar(st, s.name)}
-        <p class="subject-progress"><span>${st.revised} révisé${st.revised > 1 ? "s" : ""}</span><span>${st.learning} en cours</span></p>`
-      : `<p class="subject-meta">Aucune ressource pour l'instant.</p>`}
-    </a>`;
-  }).join("");
+  // the newest exam that has both the exam and the solution, for each subject
+  const latest = manifest.subjects.map((s) => examsOf(s.id).find((x) => x.enonce && x.corrige)).filter(Boolean);
 
   return `
-  <section class="hero">
-    <div class="container hero-inner">
-      <div class="hero-text">
-        <p class="eyebrow">Plateforme indépendante · Étudiants BTS au Maroc</p>
-        <h1>Ton parcours vers la réussite <span class="nowrap">en BTS<span class="dot">.</span></span></h1>
-        <p class="hero-sub">Your path to BTS success. Retrouve tes cours, suis tes révisions chapitre par chapitre et entraîne-toi avec des quiz.</p>
-        <div class="hero-actions">
-          ${lastRes
-            ? `<a class="btn btn-accent btn-lg" href="#/subject/${lastRes.subject}">${icon("book", 20)} Continuer : ${esc(subjectById(lastRes.subject).name)}</a>`
-            : `<a class="btn btn-accent btn-lg" href="#subjects" data-scroll="subjects">${icon("book", 20)} Choisir une matière</a>`}
-          <button class="btn btn-on-dark btn-lg" data-search>${icon("search", 20)} Rechercher</button>
-        </div>
-        <dl class="hero-stats">
-          <div><dt>Ressources</dt><dd>${manifest.resources.length}</dd></div>
-          <div><dt>Matières</dt><dd>${manifest.subjects.length}</dd></div>
-          <div><dt>Quiz de chapitre</dt><dd>${realQuizzes}</dd></div>
-        </dl>
+  <section class="sheet home-sheet">
+    <div class="container sheet-inner"><div class="sheet-text">
+      <h1>All your BTS&nbsp;SRI in one place</h1>
+      <p>Courses, chapter quizzes and past national exams with their solutions, for BTS SRI students in Morocco.</p>
+      <div class="sheet-actions">
+        ${lastRes
+          ? `<a class="btn btn-primary btn-lg" href="#/subject/${lastRes.subject}/${lastRes.id}"><span>Continue: <span lang="fr">${esc(lastRes.label)}</span></span></a>`
+          : `<a class="btn btn-primary btn-lg" href="#subjects" data-scroll="subjects">Choose a subject</a>`}
+        <button class="btn btn-ghost btn-lg" data-search>${icon("search", 20)} Search</button>
       </div>
-      <div class="hero-card" aria-label="Ta progression">
-        ${streakBadge()}
-        <div class="ring-wrap">${ring(all.pct)}<div class="ring-label"><strong>${all.pct}%</strong><span>révisé</span></div></div>
-        <ul class="legend">
-          <li><span class="sw sw-revised"></span>Révisés <strong>${all.revised}</strong></li>
-          <li><span class="sw sw-learning"></span>En cours <strong>${all.learning}</strong></li>
-          <li><span class="sw sw-todo"></span>Pas commencés <strong>${all.todo}</strong></li>
-        </ul>
-        <p class="hero-card-note">${all.revised + all.learning === 0
-          ? "Marque tes chapitres « En cours » ou « Révisé » pour suivre ta progression."
-          : "Progression enregistrée sur cet appareil."}</p>
-        <a class="hero-card-link" href="#/progress">Ma progression · sauvegarder ${icon("arrow", 14)}</a>
-      </div>
-    </div>
+    </div></div>
   </section>
 
-  ${planBand()}
+  <section class="container">${planBand()}</section>
+
+  ${latest.length ? `<section class="container section exam-home">
+    <div class="section-row"><h2>Latest national exams</h2><a href="#/examens">All exams since ${Math.min(...examIndex.exams.map((x) => x.year))}</a></div>
+    <ul class="exam-list">${latest.map((x) => `<li class="exam-row">
+      <h3>${esc(subjectById(x.subject).name)} ${x.year}</h3>
+      <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div></li>`).join("")}</ul>
+  </section>` : ""}
 
   <section class="container section" id="subjects">
-    <div class="section-head">
-      <h2>Tes matières</h2>
-      <p class="muted">Ressources classées par semestre et par chapitre.</p>
-    </div>
-    <div class="subject-grid">${subjectCards}</div>
+    <div class="section-row"><h2>Subjects</h2></div>
+    ${all.revised + all.learning ? `<a class="progress-line" href="#/progress">
+      <span class="ring-wrap">${ring(all.pct, 64)}<span class="ring-label"><strong>${all.pct}%</strong></span></span>
+      <span><strong>My progress</strong><br><span class="muted">${all.revised} of ${all.total} chapters revised</span></span></a>` : ""}
+    ${subjectList()}
+    ${streakBadge()}
   </section>
 
   <section class="container section">
-    <div class="tiles">
-      <div class="tile">
-        <span class="tile-icon">${icon("clock", 22)}</span>
-        <h3>Reprendre</h3>
-        ${lastRes
-          ? `<p class="tile-strong">${esc(lastRes.label)}</p>
-             <p class="muted">${esc(subjectById(lastRes.subject).name)} · ${semesterLabel(lastRes.semester)}</p>
-             <div class="row-actions">${resourceActions(lastRes)}</div>`
-          : `<p class="muted">Les ressources que tu ouvres apparaîtront ici pour y revenir en un clic.</p>`}
-      </div>
-      <a class="tile tile-link" href="#/quizzes">
-        <span class="tile-icon">${icon("quiz", 22)}</span>
-        <h3>Quiz</h3>
-        <p class="muted">${realQuizzes
-          ? `${realQuizzes} quiz de chapitre disponible${realQuizzes > 1 ? "s" : ""}.`
-          : "Les quiz de chapitre arrivent progressivement. Une démo est disponible pour découvrir le format."}</p>
-        <span class="tile-cta">Voir les quiz ${icon("arrow", 16)}</span>
-      </a>
-      <a class="tile tile-link" href="#/tools">
-        <span class="tile-icon">${icon("calc", 22)}</span>
-        <h3>Calculateur IPv4</h3>
-        <p class="muted">Sous-réseaux, masques et VLSM calculés instantanément, avec le détail en binaire.</p>
-        <span class="tile-cta">Ouvrir l'outil ${icon("arrow", 16)}</span>
-      </a>
-      <a class="tile tile-link" href="#/request">
-        <span class="tile-icon">${icon("request", 22)}</span>
-        <h3>Une ressource manque ?</h3>
-        <p class="muted">Indique la matière et le chapitre qui ont besoin de nouvelles ressources.</p>
-        <span class="tile-cta">Faire une demande ${icon("arrow", 16)}</span>
-      </a>
-    </div>
+    <h2>Tools</h2>
+    <p class="page-links">
+      <a href="#/tools">IPv4 and VLSM calculator</a><a href="#/offline">Offline files</a><a href="#/progress">Progress and backup</a>
+      ${CAN_REQUEST ? `<a href="#/request">Request a resource</a>` : ""}
+    </p>
   </section>`;
 }
 
 // subject page keeps its filters while you stay on it
 const filters = { subject: null, sem: "all", q: "", type: "all", status: "all" };
 
-function viewSubject(id) {
+// here: id of the chapter to show (from "Continue" on the home page)
+function viewSubject(id, here) {
   const s = subjectById(id);
   if (!s) return viewNotFound();
-  if (filters.subject !== id) Object.assign(filters, { subject: id, sem: "all", q: "", type: "all", status: "all" });
+  if (filters.subject !== id || here) Object.assign(filters, { subject: id, sem: "all", q: "", type: "all", status: "all" });
 
   const list = resourcesOf(id);
   const types = [...new Set(list.map((r) => r.type))];
 
   return `
-  <section class="subject-hero" data-subject="${id}">
+  <section class="subject-hero">
     <div class="container">
-      <a class="crumb" href="#/">${icon("back", 16)} Accueil</a>
+      <a class="crumb" href="#/cours">${icon("back", 16)} Courses</a>
       <div class="subject-head">
-        <span class="subject-icon lg">${icon(SUBJECT_ICON[id], 30)}</span>
         <div>
           <h1>${esc(s.name)}</h1>
-          <p class="muted">${esc(s.full)}</p>
+          <p class="muted">${esc(s.full)} · ${plural(list.length, "file")}</p>
         </div>
         <div class="subject-stats" id="subject-stats">${subjectStats(list, s)}</div>
       </div>
@@ -252,37 +331,35 @@ function viewSubject(id) {
   </section>
 
   <section class="container section-tight">
-    ${id === "NETWORK" ? `<a class="callout" href="#/tools">${icon("calc", 20)}<span><strong>Calculateur IPv4 et VLSM</strong> — vérifie tes exercices d'adressage.</span>${icon("arrow", 18)}</a>` : ""}
+    ${id === "NETWORK" ? `<a class="callout" href="#/tools">${icon("calc", 20)}<span><strong>IPv4 and VLSM calculator</strong> — check your addressing exercises.</span>${icon("arrow", 18)}</a>` : ""}
     ${list.length ? `
     <div class="toolbar">
-      <div class="tabs" role="tablist" aria-label="Semestre">
-        ${["all", ...s.semesters].map((sem) => `<button role="tab" aria-selected="${filters.sem === sem}" data-sem="${sem}">${sem === "all" ? "Tout" : esc(sem)}</button>`).join("")}
+      <div class="tabs" role="tablist" aria-label="Semester">
+        ${["all", ...s.semesters].map((sem) => `<button role="tab" aria-selected="${filters.sem === sem}" data-sem="${sem}">${sem === "all" ? "All" : esc(sem)}</button>`).join("")}
       </div>
       <div class="filters">
         <label class="field search-field">${icon("search", 18)}
-          <input type="search" id="lib-q" placeholder="Rechercher dans ${esc(s.name)}…" value="${esc(filters.q)}" aria-label="Rechercher">
+          <input type="search" id="lib-q" placeholder="Search in ${esc(s.name)}…" value="${esc(filters.q)}" aria-label="Search">
         </label>
-        ${types.length > 1 ? `<select id="lib-type" aria-label="Type de fichier">
-          <option value="all">Tous les types</option>
+        ${types.length > 1 ? `<select id="lib-type" aria-label="File type">
+          <option value="all">All types</option>
           ${types.map((t) => `<option value="${t}" ${filters.type === t ? "selected" : ""}>${t.toUpperCase()}</option>`).join("")}
         </select>` : ""}
-        <select id="lib-status" aria-label="Statut">
-          <option value="all">Tous les statuts</option>
+        <select id="lib-status" aria-label="Status">
+          <option value="all">Any status</option>
           ${store.STATUSES.map((st) => `<option value="${st.id}" ${filters.status === st.id ? "selected" : ""}>${st.label}</option>`).join("")}
         </select>
       </div>
     </div>
-    <div id="library"></div>` : emptyState("inbox", "Aucune ressource pour l'instant",
-      `Les cours de ${esc(s.name)} n'ont pas encore été ajoutés.`,
-      `<a class="btn btn-primary" href="#/request">Demander une ressource</a>`)}
+    <div id="library"></div>` : emptyState("inbox", "No files yet",
+      `The ${esc(s.name)} courses have not been added yet.`,
+      CAN_REQUEST ? `<a class="btn btn-primary" href="#/request">Request a resource</a>` : "")}
   </section>`;
 }
 
 function subjectStats(list, s) {
   const st = stats(list);
-  return `<div class="stat"><strong>${list.length}</strong><span>ressources</span></div>
-    <div class="stat"><strong>${st.revised}<small>/${st.total}</small></strong><span>révisés</span></div>
-    <div class="stat-bar">${progressBar(st, s.name)}<span class="muted">${st.pct}% révisé · ${st.learning} en cours</span></div>`;
+  return `${progressBar(st, s.name)}<span class="muted">${st.revised} of ${st.total} revised · ${st.learning} in progress</span>`;
 }
 
 function renderLibrary() {
@@ -296,8 +373,8 @@ function renderLibrary() {
     (!q || norm(r.label + " " + r.filename).includes(q)));
 
   if (!items.length) {
-    box.innerHTML = emptyState("search", "Aucun résultat", "Aucune ressource ne correspond à ces filtres.",
-      `<button class="btn btn-ghost" data-reset>Réinitialiser les filtres</button>`);
+    box.innerHTML = emptyState("search", "No results", "No file matches these filters.",
+      `<button class="btn btn-ghost" data-reset>Clear the filters</button>`);
     return;
   }
 
@@ -308,27 +385,22 @@ function renderLibrary() {
       <h2 class="sem-title">${semesterLabel(sem)} <span class="count">${rs.length}</span></h2>
       <ul class="res-list">${rs.map(resourceRow).join("")}</ul>
     </div>`).join("");
+  paintOffline();
 }
 
 function resourceRow(r) {
   const status = store.getStatus(r.id);
-  const badge = r.chapterNumber ?? icon(r.type === "pdf" ? "file" : "slides", 18);
   return `<li class="res status-${status}" data-id="${r.id}">
-    <span class="res-num">${badge}</span>
+    <span class="res-num">${r.chapterNumber ?? ""}</span>
     <div class="res-main">
-      <h3>${esc(r.label)}</h3>
-      <p class="res-file" title="${esc(r.filename)}">${esc(r.filename)}</p>
-      <div class="chips">
-        <span class="chip chip-${r.type}">${r.type.toUpperCase()}</span>
-        <span class="chip">${formatSize(r.sizeBytes)}</span>
-        ${r.type !== "pdf" ? `<span class="chip">Téléchargement</span>` : ""}
-        ${r.duplicateOf ? `<span class="chip" title="Même fichier que dans un autre semestre">Identique à un autre semestre</span>` : ""}
-      </div>
+      <h3 lang="fr">${esc(r.label)}</h3>
+      <p class="res-meta">${[`${r.type.toUpperCase()} ${formatSize(r.sizeBytes)}`, r.pdf ? `PDF copy ${formatSize(r.pdf.sizeBytes)}` : "",
+        viewFile(r) ? "" : "download only", r.duplicateOf ? "same file as in another semester" : ""].filter(Boolean).join(" · ")}</p>
     </div>
-    <div class="seg" role="group" aria-label="Statut de ${esc(r.label)}">
+    <div class="seg" role="group" aria-label="Status of ${esc(r.label)}">
       ${store.STATUSES.map((st) => `<button data-status="${st.id}" aria-pressed="${status === st.id}">${st.id === "revised" ? icon("check", 14) : ""}${st.label}</button>`).join("")}
     </div>
-    <div class="res-actions">${resourceActions(r)}</div>
+    <div class="res-actions">${resourceActions(r)}${offlineButton(`file:${r.id}`, r.label)}</div>
   </li>`;
 }
 
@@ -353,11 +425,11 @@ async function loadQuestions(entries) {
 const quizFilters = { subject: "", q: "", show: "all" };
 const GOOD_SCORE = 80;
 const QUIZ_SHOW = {
-  all: "Tout afficher",
-  todo: "Pas encore faits",
-  improve: `À améliorer (moins de ${GOOD_SCORE} %)`,
-  good: `Réussis (${GOOD_SCORE} % et plus)`,
-  lab: "Avec terminal guidé",
+  all: "Show all",
+  todo: "Not done yet",
+  improve: `To improve (below ${GOOD_SCORE}%)`,
+  good: `Passed (${GOOD_SCORE}% or more)`,
+  lab: "With a guided terminal",
 };
 
 // Rows: the levels of a chapter's quiz and its guided terminal are grouped together.
@@ -385,9 +457,11 @@ function quizRows() {
     manifest.subjects.findIndex((s) => s.id === a.r.subject) - manifest.subjects.findIndex((s) => s.id === b.r.subject) ||
     a.r.semester.localeCompare(b.r.semester) || (a.num ?? 99) - (b.num ?? 99) || a.pos - b.pos);
   quizRowsCache.forEach((row) => {
-    row.hay = norm([row.title, row.r.label, row.r.subject, subjectById(row.r.subject).name, row.r.semester, semesterLabel(row.r.semester),
-      row.num ? `chapitre ${row.num} ch${row.num} chap${row.num}` : "",
-      ...row.quizzes.map((q) => (q.level ? LEVELS[q.level] : "")), ...row.labs.map((l) => `terminal ${l.title}`)].join(" "));
+    row.hay = norm([row.title, row.r.label, row.r.subject, subjectById(row.r.subject).name, row.r.semester,
+      // English and French words both work in the search
+      semesterLabel(row.r.semester), semesterLabel(row.r.semester).replace("Semester", "Semestre"),
+      row.num ? `chapter ${row.num} chapitre ${row.num} ch${row.num} chap${row.num}` : "",
+      ...row.quizzes.map((q) => (q.level ? `${LEVELS[q.level]} niveau ${q.level}` : "")), ...row.labs.map((l) => `terminal ${l.title}`)].join(" "));
   });
   return quizRowsCache;
 }
@@ -439,30 +513,30 @@ function searchQuizRows() {
 
 function quizButton(q) {
   const best = store.getQuizBest(q.id);
-  const label = q.level === "avance" ? "Avancé" : q.level === "normal" ? "Normal" : "Quiz";
+  const label = q.level === "avance" ? "Advanced" : q.level === "normal" ? "Normal" : "Quiz";
   const state = best === null ? "" : best >= GOOD_SCORE ? " is-good" : " is-low";
-  return `<a class="qbtn${state}" href="#/quiz/${q.id}" aria-label="${esc(q.title)} — ${label === "Quiz" ? "quiz" : `quiz ${label.toLowerCase()}`}${best !== null ? `, meilleur score ${best} %` : ", pas encore fait"}">
+  return `<a class="qbtn${state}" href="#/quiz/${q.id}" aria-label="${esc(q.title)} — ${label === "Quiz" ? "quiz" : `${label.toLowerCase()} quiz`}${best !== null ? `, best score ${best}%` : ", not done yet"}">
     ${icon("quiz", 16)} ${label}${best !== null ? ` <strong>${best}%</strong>` : ""}</a>`;
 }
 
 function labButton(l) {
   const p = store.getLab(l.id);
-  return `<a class="qbtn qbtn-term" href="#/lab/${l.id}" aria-label="Terminal guidé : ${esc(l.title)}">
-    ${icon("terminal", 16)} Terminal${p?.done ? ` ${icon("check", 14)}` : p?.index ? ` <strong>étape ${p.index + 1}</strong>` : ""}</a>`;
+  return `<a class="qbtn qbtn-term" href="#/lab/${l.id}" aria-label="Guided terminal: ${esc(l.title)}">
+    ${icon("terminal", 16)} Terminal${p?.done ? ` ${icon("check", 14)}` : p?.index ? ` <strong>step ${p.index + 1}</strong>` : ""}</a>`;
 }
 
 function quizRow({ row, hits }, showPlace) {
   const label = row.r.label.replace(/^Chapitre \d+(\s·\s)?/, "");
   const sub = [
-    showPlace ? `${subjectById(row.r.subject).name} · ${semesterLabel(row.r.semester)}` : "",
-    !row.extra && label && norm(label) !== norm(row.title) ? label : "",
+    showPlace ? esc(`${subjectById(row.r.subject).name} · ${semesterLabel(row.r.semester)}`) : "",
+    !row.extra && label && norm(label) !== norm(row.title) ? `<span lang="fr">${esc(label)}</span>` : "",
   ].filter(Boolean).join(" · ");
-  return `<li class="qrow${isRowDone(row) ? " is-done" : ""}" data-subject="${row.r.subject}">
-    <span class="res-num"${row.num ? ` title="Chapitre ${row.num}"` : ""}>${row.num ?? icon("book", 18)}</span>
+  return `<li class="qrow${isRowDone(row) ? " is-done" : ""}">
+    <span class="res-num"${row.num ? ` title="Chapter ${row.num}"` : ""}>${row.num ?? ""}</span>
     <div class="qrow-main">
-      <h3>${esc(row.title)}</h3>
-      ${sub ? `<p class="muted">${esc(sub)}</p>` : ""}
-      ${hits ? `<p class="qrow-hits">${hits} question${hits > 1 ? "s" : ""} sur « ${esc(quizFilters.q.trim())} »</p>` : ""}
+      <h3 lang="fr">${esc(row.title)}</h3>
+      ${sub ? `<p class="muted">${sub}</p>` : ""}
+      ${hits ? `<p class="qrow-hits">${plural(hits, "question")} about “${esc(quizFilters.q.trim())}”</p>` : ""}
     </div>
     <div class="qrow-actions">${row.quizzes.map(quizButton).join("")}${row.labs.map(labButton).join("")}</div>
   </li>`;
@@ -485,20 +559,20 @@ function renderQuizList() {
   const active = searching || f.show !== "all";
   const loading = f.q.trim().length >= 3 && !questionTexts;
   document.getElementById("quiz-status").innerHTML = active
-    ? `${list.length} chapitre${list.length > 1 ? "s" : ""} trouvé${list.length > 1 ? "s" : ""}${loading ? " · recherche dans les questions…" : ""}
-       <button type="button" class="link-btn" data-qreset>Tout effacer</button>` : "";
+    ? `${plural(list.length, "chapter")} found${loading ? " · searching in the questions…" : ""}
+       <button type="button" class="link-btn" data-qreset>Clear all</button>` : "";
 
   if (!list.length) {
-    box.innerHTML = loading ? "" : emptyState("search", "Aucun résultat",
-      all.length ? "Rien dans cette matière, mais il y a des résultats ailleurs." : "Essaie un autre mot ou enlève les filtres.",
-      all.length ? `<a class="btn btn-primary" href="#/quizzes">Voir toutes les matières (${all.length})</a>`
-        : `<button type="button" class="btn btn-ghost" data-qreset>Tout effacer</button>`);
+    box.innerHTML = loading ? "" : emptyState("search", "No results",
+      all.length ? "Nothing in this subject, but there are results in other subjects." : "Try another word or remove the filters.",
+      all.length ? `<a class="btn btn-primary" href="#/quizzes">See all subjects (${all.length})</a>`
+        : `<button type="button" class="btn btn-ghost" data-qreset>Clear all</button>`);
     return;
   }
 
   if (searching) {
     const titles = list.filter((m) => m.byTitle), inside = list.filter((m) => !m.byTitle).sort((a, b) => b.hits - a.hits);
-    box.innerHTML = [["Chapitres", titles], ["Trouvé dans les questions", inside]].filter(([, l]) => l.length).map(([name, l]) =>
+    box.innerHTML = [["Chapters", titles], ["Found in the questions", inside]].filter(([, l]) => l.length).map(([name, l]) =>
       `<div class="sem-group"><h2 class="sem-title">${name} <span class="count">${l.length}</span></h2>${rowList(l, true)}</div>`).join("");
     return;
   }
@@ -512,12 +586,12 @@ function renderQuizList() {
     const [subject, sem] = key.split("/");
     const done = l.filter((m) => isRowDone(m.row)).length;
     // all subjects at once: semesters start closed, so the page stays short
-    return `<details class="qgroup" data-subject="${subject}"${f.subject || active ? " open" : ""}>
-      <summary><span class="subject-icon sm">${icon(SUBJECT_ICON[subject], 16)}</span>
+    return `<details class="qgroup"${f.subject || active ? " open" : ""}>
+      <summary>${icon(SUBJECT_ICON[subject], 20)}
         <h2>${f.subject ? "" : `${esc(subjectById(subject).name)} · `}${semesterLabel(sem)}</h2>
-        <span class="qgroup-done">${done}/${l.length} fait${done > 1 ? "s" : ""}</span></summary>
+        <span class="qgroup-done">${done}/${l.length} done</span></summary>
       ${rowList(l, false)}
-      <a class="btn btn-ghost btn-sm" href="#/exam/${subject}/${esc(sem)}">${icon("clock", 16)} Examen blanc — ${semesterLabel(sem)}</a>
+      <a class="btn btn-ghost btn-sm" href="#/exam/${subject}/${esc(sem)}">${icon("clock", 16)} Mock exam — ${semesterLabel(sem)}</a>
     </details>`;
   }).join("");
 }
@@ -541,17 +615,17 @@ function pickerHTML() {
       <span><b>${n}</b> ${label}</span>
       <select data-pick="${key}" ${enabled ? "" : "disabled"}>
         <option value="">${hint}</option>
-        ${options.map(([v, text]) => `<option value="${v}" ${String(v) === p[key] ? "selected" : ""}>${esc(text)}</option>`).join("")}
+        ${options.map(([v, text]) => `<option value="${v}"${key === "row" ? ` lang="fr"` : ""} ${String(v) === p[key] ? "selected" : ""}>${esc(text)}</option>`).join("")}
       </select>
     </label>`;
-  return `<h2>Trouver mon quiz</h2>
+  return `<h2>Find my quiz</h2>
     <div class="pick-steps">
-      ${step(1, "subject", "Matière", "Choisis la matière", manifest.subjects.map((s) => [s.id, s.name]), true)}
-      ${step(2, "sem", "Semestre", "Choisis le semestre", sems.map((x) => [x, semesterLabel(x)]), p.subject)}
-      ${step(3, "row", "Quiz", "Choisis le quiz", chapters.map((x) => [rows.indexOf(x), `${x.num ? `${x.num}. ` : ""}${x.title}`]), p.sem)}
+      ${step(1, "subject", "Subject", "Choose the subject", manifest.subjects.map((s) => [s.id, s.name]), true)}
+      ${step(2, "sem", "Semester", "Choose the semester", sems.map((x) => [x, semesterLabel(x)]), p.subject)}
+      ${step(3, "row", "Quiz", "Choose the quiz", chapters.map((x) => [rows.indexOf(x), `${x.num ? `${x.num}. ` : ""}${x.title}`]), p.sem)}
     </div>
     <div class="pick-go" aria-live="polite">${row
-      ? `<p><strong>${esc(row.title)}</strong> — clique pour commencer :</p><div class="qrow-actions">${row.quizzes.map(quizButton).join("")}${row.labs.map(labButton).join("")}</div>`
+      ? `<p><strong lang="fr">${esc(row.title)}</strong> — click to start:</p><div class="qrow-actions">${row.quizzes.map(quizButton).join("")}${row.labs.map(labButton).join("")}</div>`
       : ""}</div>`;
 }
 
@@ -582,8 +656,8 @@ function practiceLinks(subjects) {
   const one = subjects.length === 1;
   const errors = subjects.map((s) => ({ s, n: mistakeCount(s.id) })).filter((x) => one || x.n);
   return `<div class="practice">
-      ${one ? `<a class="practice-link" href="#/exam/${subjects[0].id}">${icon("clock", 20)}<span><strong>Examen blanc</strong><small>Questions mélangées d'un semestre</small></span></a>` : ""}
-      ${errors.map(({ s, n }) => `<a class="practice-link" href="#/review/${s.id}">${icon("retry", 20)}<span><strong>Revoir mes erreurs${one ? "" : ` — ${esc(s.name)}`}</strong><small>${n ? `${n} question${n > 1 ? "s" : ""} à refaire` : "Aucune erreur pour l'instant"}</small></span></a>`).join("")}
+      ${one ? `<a class="practice-link" href="#/exam/${subjects[0].id}">${icon("clock", 20)}<span><strong>Mock exam</strong><small>Mixed questions from one semester</small></span></a>` : ""}
+      ${errors.map(({ s, n }) => `<a class="practice-link" href="#/review/${s.id}">${icon("retry", 20)}<span><strong>Review my mistakes${one ? "" : ` — ${esc(s.name)}`}</strong><small>${n ? `${plural(n, "question")} to try again` : "No mistakes for now"}</small></span></a>`).join("")}
     </div>`;
 }
 
@@ -597,18 +671,18 @@ function viewQuizzes(subjectId) {
 
   return `<section class="container section page quiz-page">
     <div class="section-head">
-      <h1>Quiz</h1>
-      <p class="muted">Choisis ton quiz étape par étape, ou cherche un mot. Ce ne sont pas des sujets officiels d'examen BTS.</p>
+      <h1>Quizzes</h1>
+      <p class="muted">Choose your quiz step by step, or search for a word. Questions are in French, like the national exam. They are not official exam questions.</p>
     </div>
     <div class="quiz-picker card" id="quiz-picker">${pickerHTML()}</div>
-    <h2 class="block-title">Ou chercher dans tous les quiz</h2>
+    <h2 class="block-title">Or search all quizzes</h2>
     <div class="quiz-tools" role="search">
       <label class="field search-field">${icon("search", 20)}
-        <input type="search" id="quiz-q" placeholder="Ex. : RAID, chapitre 4, mdadm, VLAN…" value="${esc(f.q)}" aria-label="Rechercher un quiz" autocomplete="off">
+        <input type="search" id="quiz-q" placeholder="E.g. RAID, chapter 4, mdadm, VLAN…" value="${esc(f.q)}" aria-label="Search for a quiz" autocomplete="off">
       </label>
-      <nav class="tabs" aria-label="Matière">${tab("", "Tout")}${manifest.subjects.map((x) => tab(x.id, x.name)).join("")}</nav>
+      <nav class="tabs" aria-label="Subject">${tab("", "All")}${manifest.subjects.map((x) => tab(x.id, x.name)).join("")}</nav>
       <div class="filters">
-        <select id="quiz-show" aria-label="Afficher">
+        <select id="quiz-show" aria-label="Show">
           ${Object.entries(QUIZ_SHOW).map(([id, label]) => `<option value="${id}" ${f.show === id ? "selected" : ""}>${label}</option>`).join("")}
         </select>
       </div>
@@ -616,7 +690,7 @@ function viewQuizzes(subjectId) {
     ${practiceLinks(s ? [s] : manifest.subjects)}
     <p class="quiz-status" id="quiz-status" role="status"></p>
     <div id="quiz-results"></div>
-    ${demo.length ? `<p class="muted quiz-demo">Nouveau ici ? ${demo.map((q) => `<a href="#/quiz/${q.id}">${esc(q.title)}</a>`).join(" · ")}</p>` : ""}
+    ${demo.length ? `<p class="muted quiz-demo">New here? ${demo.map((q) => `<a lang="fr" href="#/quiz/${q.id}">${esc(q.title)}</a>`).join(" · ")}</p>` : ""}
   </section>`;
 }
 
@@ -626,11 +700,11 @@ async function viewLab(id) {
   const lab = await getJSON(`data/labs/${entry.file}`);
   const chapter = manifest.resources.find((r) => r.id === lab.chapterId);
   app.innerHTML = `<section class="container section page lab-page">
-    <a class="crumb" href="#/subject/${chapter?.subject || ""}">${icon("back", 16)} ${chapter ? esc(subjectById(chapter.subject).name) : "Retour"}</a>
+    <a class="crumb" href="#/subject/${chapter?.subject || ""}">${icon("back", 16)} ${chapter ? esc(subjectById(chapter.subject).name) : "Back"}</a>
     <div class="quiz-head">
-      <span class="badge-term">${icon("terminal", 14)} Terminal guidé${chapter ? ` · ${esc(chapter.label)}` : ""}</span>
-      <h1>${esc(lab.title)}</h1>
-      <p class="muted">Simulation : seules les commandes du chapitre sont reconnues. Pour tout tester, utilise une vraie machine Linux.</p>
+      <span class="badge-term">${icon("terminal", 14)} Guided terminal${chapter ? ` · <span lang="fr">${esc(chapter.label)}</span>` : ""}</span>
+      <h1 lang="fr">${esc(lab.title)}</h1>
+      <p class="muted">Simulation: only the commands of the chapter are recognised. Tasks are in French, like the course.</p>
     </div>
     <div id="lab"></div>
   </section>`;
@@ -642,12 +716,12 @@ async function viewQuiz(id) {
   if (!entry) return viewNotFound();
   const quiz = await getJSON(`data/quizzes/${entry.file}`);
   app.innerHTML = `<section class="container section page narrow">
-    <a class="crumb" href="#/quizzes${subjectOf(entry) ? `/${subjectOf(entry)}` : ""}">${icon("back", 16)} Tous les quiz</a>
+    <a class="crumb" href="#/quizzes${subjectOf(entry) ? `/${subjectOf(entry)}` : ""}">${icon("back", 16)} All quizzes</a>
     <div class="quiz-head">
-      ${quiz.demo ? `<span class="badge-demo">Démonstration — pas un sujet officiel</span>` : ""}
+      ${quiz.demo ? `<span class="badge-demo">Demo — not an official exam</span>` : ""}
       ${LEVELS[entry.level] ? `<span class="badge-demo">${LEVELS[entry.level]}</span>` : ""}
-      <h1>${esc(quiz.title)}</h1>
-      ${quiz.description ? `<p class="muted">${esc(quiz.description)}</p>` : ""}
+      <h1 lang="fr">${esc(quiz.title)}</h1>
+      ${quiz.description ? `<p class="muted" lang="fr">${esc(quiz.description)}</p>` : ""}
     </div>
     <div class="quiz card" id="quiz"></div>
   </section>`;
@@ -658,7 +732,7 @@ async function viewQuiz(id) {
 // Shows a quiz made of mixed questions (exam or review) on its own page.
 function showMixedQuiz(s, title, description, questions, options) {
   app.innerHTML = `<section class="container section page narrow">
-    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} Quiz ${esc(s.name)}</a>
+    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} ${esc(s.name)} quizzes</a>
     <div class="quiz-head">
       <h1>${esc(title)}</h1>
       <p class="muted">${esc(description)}</p>
@@ -674,26 +748,26 @@ function viewExam(subjectId, semester) {
   if (!quizzes.length) return viewNotFound();
   const sems = [...new Set(quizzes.map((q) => manifest.resources.find((r) => r.id === q.chapterId)?.semester).filter(Boolean))].sort();
   return `<section class="container section page narrow">
-    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} Quiz ${esc(s.name)}</a>
+    <a class="crumb" href="#/quizzes/${s.id}">${icon("back", 16)} ${esc(s.name)} quizzes</a>
     <div class="quiz-head">
-      <h1>Examen blanc — ${esc(s.name)}</h1>
-      <p class="muted">Des questions tirées au hasard dans les quiz des chapitres d'un semestre. Ce n'est pas un sujet officiel d'examen BTS.</p>
+      <h1>Mock exam — ${esc(s.name)}</h1>
+      <p class="muted">Random questions from the chapter quizzes of one semester. This is not an official BTS exam: real ones are on the <a href="#/examens/${s.id}">National exams</a> page.</p>
     </div>
     <form class="form card" id="exam-form" data-subject="${s.id}">
       <div class="grid-2">
-        <label>Semestre
+        <label>Semester
           <select name="semester">
             ${sems.map((x) => `<option value="${esc(x)}" ${x === semester ? "selected" : ""}>${esc(semesterLabel(x))}</option>`).join("")}
           </select>
         </label>
-        <label>Nombre de questions
+        <label>Number of questions
           <select name="count">
             ${[10, 20, 30, 40].map((n) => `<option value="${n}" ${n === 20 ? "selected" : ""}>${n}</option>`).join("")}
           </select>
         </label>
       </div>
-      <label class="check"><input type="checkbox" name="timer" checked> Chronomètre : 1 minute par question</label>
-      <button class="btn btn-primary" type="submit">Commencer l'examen ${icon("arrow", 18)}</button>
+      <label class="check"><input type="checkbox" name="timer" checked> Timer: 1 minute per question</label>
+      <button class="btn btn-primary" type="submit">Start the exam ${icon("arrow", 18)}</button>
       <p class="form-status" id="exam-status" role="status"></p>
     </form>
   </section>`;
@@ -705,10 +779,10 @@ async function startExam(form) {
   const sem = fd.get("semester");
   const entries = subjectQuizzes(s.id).filter((q) => manifest.resources.find((r) => r.id === q.chapterId)?.semester === sem);
   const questions = shuffled(await loadQuestions(entries)).slice(0, Number(fd.get("count")));
-  if (!questions.length) { document.getElementById("exam-status").textContent = "Aucune question pour ce choix."; return; }
-  showMixedQuiz(s, `Examen blanc — ${s.name} · ${semesterLabel(sem)}`,
-    `${questions.length} questions. Chaque question indique son chapitre.`,
-    questions, { timeLimit: fd.get("timer") ? questions.length * 60 : 0, backHref: `#/exam/${s.id}/${sem}`, backLabel: "Nouvel examen" });
+  if (!questions.length) { document.getElementById("exam-status").textContent = "No questions for this choice."; return; }
+  showMixedQuiz(s, `Mock exam — ${s.name} · ${semesterLabel(sem)}`,
+    `${questions.length} questions. Each question shows its chapter.`,
+    questions, { timeLimit: fd.get("timer") ? questions.length * 60 : 0, backHref: `#/exam/${s.id}/${sem}`, backLabel: "New mock exam" });
 }
 
 async function viewReview(subjectId) {
@@ -720,50 +794,90 @@ async function viewReview(subjectId) {
   const fileOf = Object.fromEntries(quizIndex.quizzes.map((q) => [q.id, q.file]));
   const questions = (await loadQuestions(entries)).filter((q) => wrong.has(`${fileOf[q.src]}|${q.question}`));
   if (!questions.length) {
-    app.innerHTML = `<section class="container section">${emptyState("check", "Aucune erreur à revoir",
-      `Les questions que tu rates dans les quiz ${s.name} apparaîtront ici.`,
-      `<a class="btn btn-primary" href="#/quizzes/${s.id}">Voir les quiz ${esc(s.name)}</a>`)}</section>`;
+    app.innerHTML = `<section class="container section">${emptyState("check", "No mistakes to review",
+      `The questions you miss in the ${esc(s.name)} quizzes will appear here.`,
+      `<a class="btn btn-primary" href="#/quizzes/${s.id}">See the ${esc(s.name)} quizzes</a>`)}</section>`;
     return;
   }
-  showMixedQuiz(s, `Revoir mes erreurs — ${s.name}`,
-    `${questions.length} question${questions.length > 1 ? "s" : ""} ratée${questions.length > 1 ? "s" : ""}. Une bonne réponse retire la question de la liste.`,
-    shuffled(questions), { backHref: `#/quizzes/${s.id}`, backLabel: `Quiz ${s.name}` });
+  showMixedQuiz(s, `Review my mistakes — ${s.name}`,
+    `${plural(questions.length, "missed question")}. A right answer removes the question from the list.`,
+    shuffled(questions), { backHref: `#/quizzes/${s.id}`, backLabel: `${s.name} quizzes` });
+}
+
+// ---------- national exams (#/examens). Not the same as #/exam, which is the mock exam. ----------
+
+// Newest year first. sort() changes the list it works on, so filter() first gives us a copy.
+// b.year - a.year is positive when b is newer: then b goes before a.
+const examsOf = (subjectId) => examIndex.exams.filter((x) => x.subject === subjectId).sort((a, b) => b.year - a.year);
+
+function examFile(x, kind) {
+  const file = x[kind];
+  const isExam = kind === "enonce";
+  const name = isExam ? "Exam" : "Solution";
+  if (!file) return `<span class="exam-missing">${name}: not available</span>`;
+  return `<a class="btn ${isExam ? "btn-primary" : "btn-solution"} btn-sm" href="${file.path}" target="_blank" rel="noopener"
+    aria-label="${name} ${esc(subjectById(x.subject).name)} ${x.year} (PDF)">${icon(isExam ? "file" : "check", 16)} ${name}</a>`;
+}
+
+function examRow(x) {
+  const done = store.isExamDone(x.id);
+  return `<li class="exam-row${done ? " is-done" : ""}">
+    <h2 class="exam-year">${x.year}</h2>
+    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}${offlineButton(`exam:${x.id}`, `${subjectById(x.subject).name} exam ${x.year}`)}</div>
+    <label class="exam-check"><input type="checkbox" data-exam-done="${x.id}"${done ? " checked" : ""}> Done<span class="sr-only"> (${x.year})</span></label>
+  </li>`;
+}
+
+function viewExams(subjectId) {
+  const s = subjectById(subjectId) || manifest.subjects[0];
+  const list = examsOf(s.id);
+  return `<section class="sheet exam-sheet"><div class="container narrow sheet-inner"><div class="sheet-text">
+      <h1>National exams</h1>
+      <p>Real BTS exams from past years. Try the exam first, then open the solution to check your work.</p>
+  </div></div></section>
+  <section class="container section-tight narrow exams-page">
+    <nav class="tabs" aria-label="Subject">
+      ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
+    </nav>
+    ${list.length ? `<ul class="exam-list">${list.map(examRow).join("")}</ul>` : emptyState("inbox", "No exams yet", "The exams of this subject are not available yet.")}
+    <p class="muted exam-source">Source of the files: hhcours.com, national exam centre. The PDFs are in French.</p>
+  </section>`;
 }
 
 function viewRequest() {
   const configured = REQUEST_FORM_URL || REQUEST_EMAIL;
   return `<section class="container section page narrow">
     <div class="section-head">
-      <h1>Demander une ressource</h1>
-      <p class="muted">Un chapitre manque ou n'a pas assez de supports ? Dis-le-nous.</p>
+      <h1>Request a resource</h1>
+      <p class="muted">A chapter is missing or needs more files? Tell us.</p>
     </div>
-    ${configured ? "" : `<div class="note warn">${icon("info", 18)}<p><strong>La collecte des demandes n'est pas encore activée.</strong> Ta demande n'est envoyée nulle part pour l'instant : tu peux la copier et la transmettre directement.</p></div>`}
+    ${configured ? "" : `<div class="note warn">${icon("info", 18)}<p><strong>Requests are not collected yet.</strong> Your request is not sent anywhere for now: you can copy it and pass it on yourself.</p></div>`}
     <form class="card form" id="request-form">
       <div class="grid-2">
-        <label>Matière
+        <label>Subject
           <select name="subject" required>
             ${manifest.subjects.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}
           </select>
         </label>
-        <label>Semestre
+        <label>Semester
           <select name="semester">${["S1", "S2", "S3", "S4"].map((s) => `<option>${s}</option>`).join("")}</select>
         </label>
       </div>
-      <label>Chapitre
+      <label>Chapter
         <select name="chapter" id="req-chapter"></select>
       </label>
-      <label>Type de besoin
+      <label>What do you need?
         <select name="need">
-          <option>Cours manquant</option><option>Exercices / TD</option><option>Examens des années précédentes</option><option>Corrections</option><option>Autre</option>
+          <option>Missing course</option><option>Exercises</option><option>Past exams</option><option>Solutions</option><option>Other</option>
         </select>
       </label>
-      <label>Précisions <span class="muted">(facultatif)</span>
-        <textarea name="message" rows="4" maxlength="800" placeholder="Ex. : il manque le chapitre 19, ou des exercices sur le VLSM."></textarea>
+      <label>Details <span class="muted">(optional)</span>
+        <textarea name="message" rows="4" maxlength="800" placeholder="E.g. chapter 19 is missing, or exercises about VLSM."></textarea>
       </label>
       <div class="row-actions">
-        ${REQUEST_FORM_URL ? `<button class="btn btn-primary" type="submit">${icon("external", 18)} Continuer vers le formulaire</button>`
-          : REQUEST_EMAIL ? `<button class="btn btn-primary" type="submit">${icon("request", 18)} Envoyer par e-mail</button>` : ""}
-        <button class="btn ${configured ? "btn-ghost" : "btn-primary"}" type="button" data-copy>${icon("copy", 18)} Copier la demande</button>
+        ${REQUEST_FORM_URL ? `<button class="btn btn-primary" type="submit">${icon("external", 18)} Continue to the form</button>`
+          : REQUEST_EMAIL ? `<button class="btn btn-primary" type="submit">${icon("request", 18)} Send by email</button>` : ""}
+        <button class="btn ${configured ? "btn-ghost" : "btn-primary"}" type="button" data-copy>${icon("copy", 18)} Copy the request</button>
       </div>
       <p class="form-status" id="req-status" aria-live="polite"></p>
     </form>
@@ -775,30 +889,34 @@ function fillChapterSelect() {
   if (!form) return;
   const subject = form.subject.value, sem = form.semester.value;
   const chapters = resourcesOf(subject).filter((r) => r.semester.split("-").includes(sem) && !r.duplicateOf);
-  form.chapter.innerHTML = chapters.map((r) => `<option>${esc(r.label)}</option>`).join("") +
-    `<option value="Chapitre non listé">Chapitre non listé / autre</option>`;
+  form.chapter.innerHTML = chapters.map((r) => `<option lang="fr">${esc(r.label)}</option>`).join("") +
+    `<option value="Not in the list">Not in the list / other</option>`;
 }
 
 function requestText(form) {
   const d = Object.fromEntries(new FormData(form));
-  return { d, text: `Demande BTSPath\nMatière : ${d.subject}\nSemestre : ${d.semester}\nChapitre : ${d.chapter}\nBesoin : ${d.need}\n${d.message ? "Précisions : " + d.message : ""}`.trim() };
+  return { d, text: `BTSPath request\nSubject: ${d.subject}\nSemester: ${d.semester}\nChapter: ${d.chapter}\nNeed: ${d.need}\n${d.message ? "Details: " + d.message : ""}`.trim() };
 }
 
 function viewAbout() {
   return `<section class="container section page narrow prose">
-    <h1>À propos de BTSPath</h1>
-    <p class="lead">BTSPath aide les étudiants BTS au Maroc à trouver leurs ressources, organiser leurs révisions et s'entraîner sur leurs matières.</p>
-    <div class="about-grid">
-      <div class="tile"><span class="tile-icon">${icon("book", 22)}</span><h3>Ressources</h3><p class="muted">Les supports de cours sont classés par matière, semestre et chapitre.</p></div>
-      <div class="tile"><span class="tile-icon">${icon("check", 22)}</span><h3>Suivi</h3><p class="muted">Marque chaque chapitre « Pas commencé », « En cours » ou « Révisé ».</p></div>
-      <div class="tile"><span class="tile-icon">${icon("quiz", 22)}</span><h3>Quiz</h3><p class="muted">Des quiz par chapitre, ajoutés progressivement.</p></div>
+    <h1>About BTSPath</h1>
+    <p class="lead">BTSPath helps BTS SRI students in Morocco find their courses, plan their revision and practise with quizzes and past national exams.</p>
+    <div class="tiles-2 about-grid">
+      <div class="tile"><h3>Courses</h3><p class="muted">Course files are sorted by subject, semester and chapter.</p></div>
+      <div class="tile"><h3>Progress</h3><p class="muted">Mark each chapter “Not started”, “In progress” or “Revised”.</p></div>
+      <div class="tile"><h3>Practice</h3><p class="muted">Chapter quizzes, guided terminals and national exams.</p></div>
     </div>
-    <h2>Ta progression</h2>
-    <p>Ta progression et tes scores sont enregistrés uniquement dans ce navigateur, sur cet appareil (<em>localStorage</em>). Ils ne sont pas synchronisés entre tes appareils et ne sont visibles par personne d'autre. Si tu effaces les données du navigateur, ils disparaissent.</p>
-    <h2>Indépendance</h2>
-    <p>BTSPath est une plateforme indépendante. Elle n'est affiliée à aucun établissement, organisme ou administration. Les quiz ne sont pas des sujets officiels d'examen.</p>
-    <p>Le contenu de la bibliothèque reflète uniquement les fichiers réellement disponibles : elle n'est pas forcément complète.</p>
-    <p class="muted">Dernière mise à jour de la bibliothèque : ${esc(manifest.generated)}.</p>
+    <h2>Your progress</h2>
+    <p>Your progress and scores are saved only in this browser, on this device (<em>localStorage</em>). They are not synced between your devices and nobody else can see them. If you clear the browser data, they are lost.</p>
+    <h2>Google Tag Manager</h2>
+    <p>This site loads Google Tag Manager, a Google service. When you are online, Google can receive technical information about your visit, such as your IP address and your browser. BTSPath does not send it your progress or your quiz scores.</p>
+    <h2>Why is some of it in French?</h2>
+    <p>The site is in English, but the courses, quizzes and exams stay in French, because the national exam is in French.</p>
+    <h2>Independence</h2>
+    <p>BTSPath is an independent platform. It is not affiliated with any school, organisation or administration. The quizzes are not official exam questions.</p>
+    <p>The library only shows the files that are really available, so it may not be complete.</p>
+    <p class="muted">Library last updated: ${esc(manifest.generated)}.</p>
   </section>`;
 }
 
@@ -811,10 +929,9 @@ function viewProgress() {
       return `<li><span>${semesterLabel(sem)}</span>${progressBar(st, sem)}<span class="muted">${st.revised}/${st.total}</span></li>`;
     }).join("");
     const st = stats(list);
-    return `<div class="card progress-card" data-subject="${s.id}">
+    return `<div class="progress-card">
       <div class="progress-head">
-        <span class="subject-icon">${icon(SUBJECT_ICON[s.id], 22)}</span>
-        <div><h3>${esc(s.name)}</h3><p class="muted">${st.revised} révisé${st.revised > 1 ? "s" : ""} · ${st.learning} en cours · ${st.todo} pas commencé${st.todo > 1 ? "s" : ""}</p></div>
+        <div><h3>${esc(s.name)}</h3><p class="muted">${st.revised} revised · ${st.learning} in progress · ${st.todo} not started</p></div>
         <strong class="progress-pct">${st.pct}%</strong>
       </div>
       <ul class="sem-bars">${sems}</ul>
@@ -823,32 +940,30 @@ function viewProgress() {
 
   return `<section class="container section page">
     <div class="section-head">
-      <h1>Ma progression</h1>
-      <p class="muted">${all.revised} chapitre${all.revised > 1 ? "s" : ""} révisé${all.revised > 1 ? "s" : ""} sur ${all.total} (${all.pct}%). Enregistré dans ce navigateur, sur cet appareil.</p>
+      <h1>My progress</h1>
+      <p class="muted">${all.revised} of ${all.total} chapters revised (${all.pct}%). Saved in this browser, on this device.</p>
     </div>
     <div class="progress-grid">${rows}</div>
 
-    <h2 class="block-title">Sauvegarder ou transférer</h2>
-    <div class="tiles tiles-2">
+    <h2 class="block-title">Backup or transfer</h2>
+    <div class="tiles-2">
       <div class="tile">
-        <span class="tile-icon">${icon("download", 22)}</span>
-        <h3>Exporter</h3>
-        <p class="muted">Télécharge un petit fichier avec ta progression et tes scores. Garde-le ou envoie-le sur ton autre appareil.</p>
-        <div class="row-actions"><button class="btn btn-primary" data-export>${icon("download", 18)} Télécharger ma sauvegarde</button></div>
+        <h3>Export</h3>
+        <p class="muted">Download a small file with your progress and scores. Keep it or send it to your other device.</p>
+        <div class="row-actions"><button class="btn btn-primary" data-export>${icon("download", 18)} Download my backup</button></div>
       </div>
       <div class="tile">
-        <span class="tile-icon">${icon("upload", 22)}</span>
-        <h3>Importer</h3>
-        <p class="muted">Charge un fichier de sauvegarde BTSPath. Il remplace la progression actuelle de cet appareil.</p>
+        <h3>Import</h3>
+        <p class="muted">Load a BTSPath backup file. It replaces the progress on this device.</p>
         <div class="row-actions">
-          <label class="btn btn-ghost">${icon("upload", 18)} Choisir un fichier<input type="file" accept=".json,application/json" id="import-file" hidden></label>
+          <label class="btn btn-ghost">${icon("upload", 18)} Choose a file<input type="file" accept=".json,application/json" id="import-file" hidden></label>
         </div>
       </div>
     </div>
     <p class="form-status" id="backup-status" aria-live="polite"></p>
     <div class="danger-zone">
-      <p><strong>Tout recommencer</strong><br><span class="muted">Efface la progression et les scores de cet appareil.</span></p>
-      <button class="btn btn-ghost btn-sm" data-reset-progress>Réinitialiser</button>
+      <p><strong>Start again from zero</strong><br><span class="muted">Deletes the progress and scores on this device.</span></p>
+      <button class="btn btn-ghost btn-sm" data-reset-progress>Reset</button>
     </div>
   </section>`;
 }
@@ -857,13 +972,13 @@ function viewProgress() {
 
 function streakBadge() {
   const { days, today } = store.getStreak();
-  if (!days) return `<p class="streak is-off">🔥 Commence ta série : ouvre un cours ou marque un chapitre aujourd'hui.</p>`;
-  return `<p class="streak">🔥 <strong>${days} jour${days > 1 ? "s" : ""} de suite</strong>${today ? "" : " · révise aujourd'hui pour continuer"}</p>`;
+  if (!days) return "";
+  return `<p class="streak">${icon("flame", 16)} <strong>${days}-day streak</strong>${today ? "" : " · study today to keep it"}</p>`;
 }
 
 const parseDay = (key) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
 const daysUntil = (key) => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((parseDay(key) - t) / 86400000); };
-const fmtDate = (d, long = false) => d.toLocaleDateString("fr-FR", long ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (d, long = false) => d.toLocaleDateString("en-GB", long ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" });
 
 // Chapters of the plan that are not revised yet, spread evenly from today to the day before the exam.
 function examPlan() {
@@ -881,25 +996,25 @@ function examPlan() {
 }
 
 function countdownText(p) {
-  if (p.left < 0) return "La date de ton examen est passée. Choisis une nouvelle date.";
-  if (p.left === 0) return "C'est le jour de l'examen. Bon courage !";
+  if (p.left < 0) return "Your exam date has passed. Choose a new date.";
+  if (p.left === 0) return "Exam day is today. Good luck!";
   const n = p.todo.length;
   return [
-    `<strong>${p.left} jour${p.left > 1 ? "s" : ""} restant${p.left > 1 ? "s" : ""}</strong>`,
-    `${n} chapitre${n > 1 ? "s" : ""} pas révisé${n > 1 ? "s" : ""}`,
-    n ? `environ ${p.perDay} chapitre${p.perDay > 1 ? "s" : ""} par jour` : "tout est révisé 🎉",
+    `<strong>${plural(p.left, "day")} left</strong>`,
+    `${plural(n, "chapter")} to revise`,
+    n ? `about ${plural(p.perDay, "chapter")} per day` : "everything is revised",
   ].join(" · ");
 }
 
 function planBand() {
   const p = examPlan();
-  return `<section class="container"><a class="plan-band" href="#/plan">
-    <span class="tile-icon">${icon("clock", 22)}</span>
+  return `<a class="plan-band" href="#/plan">
+    ${icon("clock", 24)}
     <span>${p
-      ? `<span class="plan-band-title">Examen le ${fmtDate(parseDay(p.exam.date))}</span><span class="plan-band-text">${countdownText(p)}</span>`
-      : `<span class="plan-band-title">Prépare ton examen</span><span class="plan-band-text">Entre la date de ton examen et tes chapitres : BTSPath te fait un planning jour par jour.</span>`}</span>
-    ${icon("arrow", 18)}
-  </a></section>`;
+      ? `<span class="plan-band-title">Exam on ${fmtDate(parseDay(p.exam.date))}</span><span class="plan-band-text">${countdownText(p)}</span>`
+      : `<span class="plan-band-title">Plan your revision</span><span class="plan-band-text">Enter your exam date and your chapters: BTSPath makes a day-by-day plan.</span>`}</span>
+    ${icon("arrow", 20)}
+  </a>`;
 }
 
 function viewPlan() {
@@ -913,35 +1028,35 @@ function viewPlan() {
     const n = list.filter((r) => picked.has(r.id)).length;
     const sems = s.semesters.map((sem) => {
       const rows = list.filter((r) => r.semester === sem).map((r) => `<label class="pick"><input type="checkbox" name="ch" value="${r.id}"${picked.has(r.id) ? " checked" : ""}>
-        <span>${esc(r.label)}${store.getStatus(r.id) === "revised" ? ` <span class="muted">· révisé</span>` : ""}</span></label>`).join("");
-      return rows ? `<fieldset data-group><legend>${semesterLabel(sem)} <button type="button" class="link-btn" data-check-all>tout cocher</button></legend>${rows}</fieldset>` : "";
+        <span><span lang="fr">${esc(r.label)}</span>${store.getStatus(r.id) === "revised" ? ` <span class="muted">· revised</span>` : ""}</span></label>`).join("");
+      return rows ? `<fieldset data-group><legend>${semesterLabel(sem)} <button type="button" class="link-btn" data-check-all>select all</button></legend>${rows}</fieldset>` : "";
     }).join("");
-    return `<details class="pick-subject"${n ? " open" : ""}><summary>${esc(s.name)}${n ? ` <span class="muted">· ${n} choisi${n > 1 ? "s" : ""}</span>` : ""}</summary>${sems}</details>`;
+    return `<details class="pick-subject"${n ? " open" : ""}><summary>${esc(s.name)}${n ? ` <span class="muted">· ${n} selected</span>` : ""}</summary>${sems}</details>`;
   }).join("");
 
   const schedule = p && p.days.length ? `
-    <h2 class="block-title">Ton planning</h2>
-    <p class="muted plan-note">Le planning se recalcule chaque jour avec les chapitres pas encore révisés. Un chapitre marqué « Révisé » sort du planning.</p>
+    <h2 class="block-title">Your plan</h2>
+    <p class="muted plan-note">The plan is recalculated every day with the chapters you have not revised yet. A chapter marked “Revised” leaves the plan.</p>
     <ol class="plan-days">${p.days.map((d) => `<li class="plan-day${d.i === 0 ? " is-today" : ""}">
-      <h3>${d.i === 0 ? "Aujourd'hui" : d.i === 1 ? "Demain" : esc(fmtDate(d.date, true))}</h3>
-      <ul>${d.items.map((r) => `<li><span><strong>${esc(r.label)}</strong><span class="muted"> · ${esc(subjectById(r.subject).name)} · ${semesterLabel(r.semester)}</span></span>
-        <span class="row-actions">${resourceActions(r)}<button class="btn btn-ghost btn-sm" data-plan-done="${r.id}">${icon("check", 16)} Révisé</button></span></li>`).join("")}</ul>
+      <h3>${d.i === 0 ? "Today" : d.i === 1 ? "Tomorrow" : esc(fmtDate(d.date, true))}</h3>
+      <ul>${d.items.map((r) => `<li><span><strong lang="fr">${esc(r.label)}</strong><span class="muted"> · ${esc(subjectById(r.subject).name)} · ${semesterLabel(r.semester)}</span></span>
+        <span class="row-actions">${resourceActions(r)}<button class="btn btn-ghost btn-sm" data-plan-done="${r.id}">${icon("check", 16)} Revised</button></span></li>`).join("")}</ul>
     </li>`).join("")}</ol>` : "";
 
   return `<section class="container section page">
     <div class="section-head">
-      <h1>Planning de révision</h1>
-      <p class="muted">Choisis la date de ton examen et les chapitres à réviser. Tout reste sur cet appareil.</p>
+      <h1>Revision planner</h1>
+      <p class="muted">Choose your exam date and the chapters to revise. Everything stays on this device.</p>
     </div>
-    ${p ? `<div class="card plan-summary"><p class="plan-band-title">Examen le ${fmtDate(parseDay(p.exam.date))}</p><p>${countdownText(p)}</p></div>` : ""}
+    ${p ? `<div class="card plan-summary"><p class="plan-band-title">Exam on ${fmtDate(parseDay(p.exam.date))}</p><p>${countdownText(p)}</p></div>` : ""}
     ${schedule}
-    <h2 class="block-title">${p ? "Modifier le planning" : "Créer mon planning"}</h2>
+    <h2 class="block-title">${p ? "Change the plan" : "Make my plan"}</h2>
     <form class="card form" id="plan-form">
-      <label>Date de l'examen <input type="date" name="date" required min="${min}" value="${p?.exam.date || ""}"></label>
-      <div class="pick-list"><p class="form-label">Chapitres à réviser</p>${picker}</div>
+      <label>Exam date <input type="date" name="date" required min="${min}" value="${p?.exam.date || ""}"></label>
+      <div class="pick-list"><p class="form-label">Chapters to revise</p>${picker}</div>
       <div class="row-actions">
-        <button class="btn btn-primary" type="submit">${icon("check", 18)} Enregistrer le planning</button>
-        ${p ? `<button class="btn btn-ghost" type="button" data-plan-delete>Supprimer le planning</button>` : ""}
+        <button class="btn btn-primary" type="submit">${icon("check", 18)} Save the plan</button>
+        ${p ? `<button class="btn btn-ghost" type="button" data-plan-delete>Delete the plan</button>` : ""}
       </div>
       <p class="form-status is-error" id="plan-status" aria-live="polite"></p>
     </form>
@@ -949,37 +1064,49 @@ function viewPlan() {
 }
 
 function viewNotFound() {
-  return `<section class="container section">${emptyState("search", "Page introuvable", "Cette page n'existe pas ou a été déplacée.", `<a class="btn btn-primary" href="#/">Retour à l'accueil</a>`)}</section>`;
+  return `<section class="container section">${emptyState("search", "Page not found", "This page does not exist or has moved.", `<a class="btn btn-primary" href="#/">Back to home</a>`)}</section>`;
 }
 
 // ---------- router ----------
 
 async function route() {
-  const path = location.hash.replace(/^#\/?/, "");
-  if (path === "subjects") return; // in-page anchor
+  let path = location.hash.replace(/^#\/?/, "");
+  if (path === "subjects" || path === "app") { // links inside the page, not pages
+    if (!app.querySelector(".loading")) return;
+    path = "";
+  }
   renderChrome(path);
   const [page, arg, arg2] = path.split("/");
   try {
     if (page === "") app.innerHTML = viewHome();
-    else if (page === "subject") { app.innerHTML = viewSubject(arg); renderLibrary(); }
+    else if (page === "cours") app.innerHTML = viewCourses();
+    else if (page === "subject") { app.innerHTML = viewSubject(arg, arg2); renderLibrary(); }
     else if (page === "quizzes") { app.innerHTML = viewQuizzes(arg); updateQuizSearch(); }
     else if (page === "quiz") await viewQuiz(arg);
     else if (page === "lab") await viewLab(arg);
     else if (page === "exam") app.innerHTML = viewExam(arg, arg2);
+    else if (page === "examens") app.innerHTML = viewExams(arg);
     else if (page === "review") await viewReview(arg);
     else if (page === "request") { app.innerHTML = viewRequest(); fillChapterSelect(); }
     else if (page === "about") app.innerHTML = viewAbout();
     else if (page === "tools") { app.innerHTML = viewSubnet(); mountSubnet(); }
     else if (page === "progress") app.innerHTML = viewProgress();
+    else if (page === "offline") { app.innerHTML = viewOffline(); renderOfflineList(); }
     else if (page === "plan") app.innerHTML = viewPlan();
     else app.innerHTML = viewNotFound();
   } catch (err) {
     console.error(err);
-    app.innerHTML = `<section class="container section">${emptyState("info", "Impossible de charger cette page", esc(err.message))}</section>`;
+    app.innerHTML = `<section class="container section">${emptyState("info", "This page could not be loaded", esc(err.message))}</section>`;
   }
-  const titles = { "": "", subject: subjectById(arg)?.name, quizzes: "Quiz", quiz: "Quiz", exam: "Examen blanc", review: "Revoir mes erreurs", lab: "Terminal", request: "Demander une ressource", about: "À propos", tools: "Calculateur IPv4", progress: "Ma progression", plan: "Planning de révision" };
+  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
+  document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
+  // "Continue": go to the chapter and highlight it
+  const here = page === "subject" && arg2 && app.querySelector(`[data-id="${CSS.escape(arg2)}"]`);
+  if (here) { here.classList.add("is-here"); here.scrollIntoView({ block: "center" }); }
+  paintOffline();
+  updateNotices(page);
 }
 
 // ---------- events (delegated) ----------
@@ -991,16 +1118,27 @@ app.addEventListener("click", async (e) => {
   if (t.closest("[data-export]")) {
     const blob = new Blob([store.exportBackup()], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), {
-      href: URL.createObjectURL(blob), download: `btspath-progression-${new Date().toISOString().slice(0, 10)}.json`,
+      href: URL.createObjectURL(blob), download: `btspath-progress-${new Date().toISOString().slice(0, 10)}.json`,
     });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    document.getElementById("backup-status").textContent = "Sauvegarde téléchargée.";
+    document.getElementById("backup-status").textContent = "Backup downloaded.";
+    return;
+  }
+
+  const keep = t.closest("[data-offline]");
+  if (keep) { toggleOffline(keep); return; }
+
+  const drop = t.closest("[data-offline-remove]");
+  if (drop) { await removeOffline(drop.dataset.offlineRemove); renderOfflineList(); return; }
+
+  if (t.closest("[data-offline-clear]")) {
+    if (confirm("Remove all the files saved on this device? Your progress is kept.")) { await offline.clear(); await paintOffline(); renderOfflineList(); }
     return;
   }
 
   if (t.closest("[data-reset-progress]")) {
-    if (confirm("Effacer toute ta progression et tes scores sur cet appareil ?")) { store.resetProgress(); route(); }
+    if (confirm("Delete all your progress and scores on this device?")) { store.resetProgress(); route(); }
     return;
   }
 
@@ -1008,7 +1146,7 @@ app.addEventListener("click", async (e) => {
   if (done) { store.setStatus(done.dataset.planDone, "revised"); route(); return; }
 
   if (t.closest("[data-plan-delete]")) {
-    if (confirm("Supprimer ton planning d'examen ?")) { store.setExam(null); route(); }
+    if (confirm("Delete your revision plan?")) { store.setExam(null); route(); }
     return;
   }
 
@@ -1068,9 +1206,9 @@ app.addEventListener("click", async (e) => {
     const status = document.getElementById("req-status");
     try {
       await navigator.clipboard.writeText(requestText(form).text);
-      status.textContent = "Demande copiée. Colle-la dans un message pour la transmettre.";
+      status.textContent = "Request copied. Paste it in a message to send it.";
     } catch {
-      status.textContent = "Copie impossible dans ce navigateur. Sélectionne le texte manuellement.";
+      status.textContent = "This browser cannot copy. Select the text yourself.";
     }
   }
 });
@@ -1086,17 +1224,22 @@ app.addEventListener("change", async (e) => {
     const status = document.getElementById("backup-status");
     try {
       const text = await e.target.files[0].text();
-      if (!confirm("Remplacer la progression de cet appareil par celle du fichier ?")) return;
+      if (!confirm("Replace the progress on this device with the one in the file?")) return;
       const n = store.importBackup(text);
       route();
-      document.getElementById("backup-status").textContent = `Sauvegarde importée : ${n} chapitre${n > 1 ? "s" : ""} suivi${n > 1 ? "s" : ""}.`;
+      document.getElementById("backup-status").textContent = `Backup imported: ${plural(n, "chapter")} tracked.`;
     } catch (err) {
-      status.textContent = err instanceof SyntaxError ? "Ce fichier n'est pas lisible." : err.message;
+      status.textContent = err instanceof SyntaxError ? "This file cannot be read." : err.message;
       status.classList.add("is-error");
     }
     return;
   }
   if (e.target.dataset.pick) { updatePicker(e.target.dataset.pick, e.target.value); return; }
+  if (e.target.dataset.examDone) {
+    store.setExamDone(e.target.dataset.examDone, e.target.checked);
+    e.target.closest(".exam-row").classList.toggle("is-done", e.target.checked);
+    return;
+  }
   if (e.target.id === "quiz-show") { quizFilters.show = e.target.value; renderQuizList(); }
   if (e.target.id === "lib-type") { filters.type = e.target.value; renderLibrary(); }
   if (e.target.id === "lib-status") { filters.status = e.target.value; renderLibrary(); }
@@ -1106,7 +1249,7 @@ app.addEventListener("change", async (e) => {
 app.addEventListener("submit", (e) => {
   if (e.target.id === "exam-form") {
     e.preventDefault();
-    startExam(e.target).catch((err) => { console.error(err); document.getElementById("exam-status").textContent = "Impossible de charger les questions."; });
+    startExam(e.target).catch((err) => { console.error(err); document.getElementById("exam-status").textContent = "The questions could not be loaded."; });
     return;
   }
   if (e.target.id === "plan-form") {
@@ -1115,8 +1258,8 @@ app.addEventListener("submit", (e) => {
     const date = fd.get("date");
     const chapters = fd.getAll("ch");
     const status = document.getElementById("plan-status");
-    if (!date || daysUntil(date) < 1) { status.textContent = "Choisis une date d'examen à partir de demain."; return; }
-    if (!chapters.length) { status.textContent = "Coche au moins un chapitre."; return; }
+    if (!date || daysUntil(date) < 1) { status.textContent = "Choose an exam date from tomorrow on."; return; }
+    if (!chapters.length) { status.textContent = "Select at least one chapter."; return; }
     store.setExam({ date, chapters });
     route();
     return;
@@ -1128,7 +1271,7 @@ app.addEventListener("submit", (e) => {
     const url = REQUEST_FORM_URL.replace(/\{(subject|semester|chapter|need|message)\}/g, (_, k) => encodeURIComponent(d[k] || ""));
     window.open(url, "_blank", "noopener");
   } else if (REQUEST_EMAIL) {
-    location.href = `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent("Demande de ressource BTSPath")}&body=${encodeURIComponent(text)}`;
+    location.href = `mailto:${REQUEST_EMAIL}?subject=${encodeURIComponent("BTSPath resource request")}&body=${encodeURIComponent(text)}`;
   }
 });
 
@@ -1153,7 +1296,22 @@ function paletteMatches() {
   return manifest.resources.filter((r) => !r.duplicateOf).filter((r) => {
     const hay = norm(`${r.label} ${r.filename} ${r.subject} ${r.semester}`);
     return words.every((w) => hay.includes(w));
-  }).slice(0, 8);
+  }).slice(0, 8).map((r) => ({
+    href: (viewFile(r) || r).path, open: r.id, subject: r.subject, title: r.label, lang: "fr", download: viewFile(r) ? "" : r.filename,
+    info: `${subjectById(r.subject).name} · ${r.semester} · ${viewFile(r) ? "PDF" : r.type.toUpperCase()}`,
+  })).concat(words.length ? paletteExams(words) : []);
+}
+
+// One line for the exam and one for the solution of each year.
+function paletteExams(words) {
+  return manifest.subjects.flatMap((s) => examsOf(s.id)).flatMap((x) => ["enonce", "corrige"].filter((k) => x[k]).map((k) => {
+    const s = subjectById(x.subject);
+    const name = k === "enonce" ? "Exam" : "Solution";
+    return {
+      href: x[k].path, subject: x.subject, title: `${name} ${x.year}`, info: `${s.name} · National exam · PDF`, download: "",
+      hay: norm(`${s.id} ${s.name} ${s.full} ${x.year} national exam examen ${k === "enonce" ? "sujet enonce" : "solution corrige correction"}`),
+    };
+  })).filter((x) => words.every((w) => x.hay.includes(w))).slice(0, 10);
 }
 
 function renderPalette() {
@@ -1161,12 +1319,12 @@ function renderPalette() {
   pIndex = Math.min(pIndex, Math.max(items.length - 1, 0));
   pr.innerHTML = items.length ? items.map((r, i) => `
     <li role="option" aria-selected="${i === pIndex}">
-      <a href="${r.path}" target="_blank" rel="noopener" data-open="${r.id}" ${r.type === "pdf" ? "" : `download="${esc(r.filename)}"`}>
-        <span class="subject-icon sm" data-subject="${r.subject}">${icon(SUBJECT_ICON[r.subject], 16)}</span>
-        <span class="p-main"><strong>${esc(r.label)}</strong><small>${esc(subjectById(r.subject).name)} · ${esc(r.semester)} · ${r.type.toUpperCase()}</small></span>
-        ${icon(r.type === "pdf" ? "external" : "download", 16)}
+      <a href="${r.href}" target="_blank" rel="noopener"${r.open ? ` data-open="${r.open}"` : ""}${r.download ? ` download="${esc(r.download)}"` : ""}>
+        ${icon(SUBJECT_ICON[r.subject], 20)}
+        <span class="p-main"><strong${r.lang ? ` lang="${r.lang}"` : ""}>${esc(r.title)}</strong><small>${esc(r.info)}</small></span>
+        ${icon(r.download ? "download" : "external", 16)}
       </a>
-    </li>`).join("") : `<li class="p-empty">Aucune ressource trouvée.</li>`;
+    </li>`).join("") : `<li class="p-empty">Nothing found.</li>`;
 }
 
 pq.addEventListener("input", () => { pIndex = 0; renderPalette(); });
@@ -1184,8 +1342,8 @@ pq.addEventListener("keydown", (e) => {
   }
 });
 pr.addEventListener("click", (e) => {
-  const a = e.target.closest("[data-open]");
-  if (a) { store.setLast(a.dataset.open); palette.close(); if (!location.hash || location.hash === "#/") route(); }
+  const a = e.target.closest("a");
+  if (a) { if (a.dataset.open) store.setLast(a.dataset.open); palette.close(); if (!location.hash || location.hash === "#/") route(); }
 });
 palette.addEventListener("click", (e) => { if (e.target === palette) palette.close(); });
 
@@ -1206,8 +1364,47 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 
 // ---------- offline + install (PWA) ----------
 
+let newVersion = false;
+const updateBox = document.getElementById("update");
+const iosBox = document.getElementById("ios-help");
+
+// iPhone and iPad have no install event, so we explain how to do it. (An iPad says it is a Mac, but it has a touch screen.)
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isInstalled = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+updateBox.innerHTML = `<p><strong>New version available</strong></p><button class="btn btn-primary btn-sm" data-reload>Reload</button>`;
+iosBox.innerHTML = `<p><strong>Install BTSPath on your iPhone</strong><br>Tap ${icon("share", 18)} Share, then “Add to Home Screen”. The app starts with empty progress:
+  use the backup on the <a href="#/progress">My progress</a> page to bring yours.</p>
+  <button class="icon-btn" data-close aria-label="Close">${icon("x", 18)}</button>`;
+iosBox.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]")) { store.closeIosHelp(); updateNotices(); }
+});
+
+// The two small messages at the bottom. Nothing appears during a quiz or a terminal, so a reload never loses answers.
+function updateNotices(page = location.hash.replace(/^#\/?/, "").split("/")[0]) {
+  updateBox.hidden = !newVersion || ["quiz", "exam", "review", "lab"].includes(page);
+  iosBox.hidden = !(isIos && !isInstalled && !store.isIosHelpClosed() && page === "" && updateBox.hidden);
+}
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Service worker:", err));
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    const check = () => {
+      // "waiting" = a new version is downloaded. No controller = first visit, nothing to update.
+      newVersion = Boolean(reg.waiting && navigator.serviceWorker.controller);
+      updateNotices();
+    };
+    check();
+    reg.addEventListener("updatefound", () => reg.installing?.addEventListener("statechange", check));
+    // an installed app can stay open for days: look for a new version when the student comes back to it
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { reg.update().catch(() => {}); paintOffline(); } });
+
+    updateBox.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-reload]")) return;
+      if (!reg.waiting) return location.reload();
+      navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
+      reg.waiting.postMessage("skip-waiting");
+    });
+  }).catch((err) => console.warn("Service worker:", err));
 }
 
 function updateOnline() {
@@ -1238,22 +1435,25 @@ window.addEventListener("appinstalled", () => (installBtn.hidden = true));
 document.getElementById("brand-logo").innerHTML = LOGO;
 document.getElementById("search-icon").innerHTML = icon("search", 18);
 document.getElementById("palette-icon").innerHTML = icon("search", 20);
-installBtn.innerHTML = icon("install", 18) + "<span>Installer</span>";
-document.getElementById("offline").innerHTML = icon("offline", 16) + "<span>Hors ligne — les pages et les ressources déjà ouvertes restent disponibles.</span>";
+installBtn.innerHTML = icon("install", 18) + "<span>Install</span>";
+document.getElementById("offline").innerHTML = icon("offline", 16) + "<span>You are offline — pages and files you already opened still work.</span>";
 applyTheme();
 
 try {
-  [manifest, quizIndex, labIndex] = await Promise.all([
+  [manifest, quizIndex, labIndex, examIndex] = await Promise.all([
     getJSON("data/manifest.json"),
     getJSON("data/quizzes/index.json"),
     getJSON("data/labs/index.json").catch(() => ({ labs: [] })),
+    getJSON("data/exams.json").catch(() => ({ exams: [] })),
   ]);
   window.addEventListener("hashchange", route);
   route();
+  const files = [...manifest.resources, ...manifest.resources.map((r) => r.pdf).filter(Boolean), ...examIndex.exams.flatMap((x) => [x.enonce, x.corrige]).filter(Boolean)];
+  offline.updateChanged(new Map(files.map((f) => [f.path, f.sizeBytes]))).catch((err) => console.warn("Offline files:", err));
 } catch (err) {
   console.error(err);
-  app.innerHTML = `<section class="container section">${emptyState("info", "Les données n'ont pas pu être chargées",
+  app.innerHTML = `<section class="container section">${emptyState("info", "The data could not be loaded",
     location.protocol === "file:"
-      ? "Ouvre BTSPath avec un petit serveur local : dans le dossier du projet, lance <code>python -m http.server 8000</code> puis va sur <code>http://localhost:8000</code>."
+      ? "Open BTSPath with a small local server: in the project folder, run <code>python -m http.server 8000</code>, then go to <code>http://localhost:8000</code>."
       : esc(err.message))}</section>`;
 }

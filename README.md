@@ -1,9 +1,10 @@
 # BTSPath
 
-**Your path to BTS success.** — *Ton parcours vers la réussite en BTS.*
+**Your path to BTS success.**
 
 An independent learning platform for BTS students in Morocco: course resources organised by
-subject, semester and chapter, a revision tracker, and chapter quizzes.
+subject, semester and chapter, past national exams with solutions, a revision planner, chapter quizzes and guided terminals.
+The interface is in English; courses, quizzes and exams are in French, like the national exam.
 
 Plain HTML + CSS + JavaScript. No framework, no database, no build step.
 
@@ -14,22 +15,26 @@ BTSpath/
 ├─ index.html                 the single page of the site
 ├─ assets/
 │  ├─ css/style.css           all the design (colours are at the top, in :root)
-│  ├─ img/logo.svg            logo + favicon
+│  ├─ fonts/                  the 3 fonts (free licences, OFL)
+│  ├─ img/                    logo, app icons, app screenshots
 │  └─ js/
 │     ├─ app.js               loads data, routes between pages, draws each page
 │     ├─ quiz.js              reusable quiz component
 │     ├─ store.js             saves progress in the browser (localStorage)
 │     ├─ icons.js             SVG icons + logo
-│     ├─ subnet.js            IPv4 subnet + VLSM calculator (page "Outils")
+│     ├─ subnet.js            IPv4 subnet + VLSM calculator (page "IPv4 calculator")
+│     ├─ offline.js           files kept offline
 │     └─ config.js            settings (resource-request form link)
 ├─ sw.js                      service worker: offline mode
 ├─ manifest.webmanifest       makes the site installable as an app
 ├─ data/
 │  ├─ manifest.json           list of all resources — GENERATED, don't edit by hand
+│  ├─ exams.json              list of national exams — GENERATED, don't edit by hand
 │  └─ quizzes/
 │     ├─ index.json           list of available quizzes
 │     └─ demo-btspath.json    demonstration quiz
 ├─ tools/build_manifest.py    builds data/manifest.json from the resources/ folder
+├─ tools/build_exams.py       builds data/exams.json from the resources/*-EXAM NATIONAL/ folders
 └─ resources/                 your course files: SUBJECT/SEMESTER/file
 ```
 
@@ -59,6 +64,12 @@ NETWORK = number and/or name (whatever the filename has) · LINUX S1-S2 = number
 LINUX S3 = name only · SEP = number only.
 To fix a label that looks wrong, add a line to `LABEL_OVERRIDES` at the top of the script.
 Files you can't classify yet go in `resources/To-Organize/`; the script lists them but doesn't show them on the site.
+
+## Add a national exam
+
+1. Put the PDFs in `resources/<SUBJECT>-EXAM NATIONAL/Enonces/` and `/Corriges/`, named like `Linux_2026_Enonce.pdf` and
+   `Linux_2026_Corrige.pdf`.
+2. Run `python tools/build_exams.py`, bump `VERSION` in `sw.js`, refresh the site.
 
 ## Add a quiz for a chapter
 
@@ -103,21 +114,22 @@ Scanned PDFs (images) give almost no text: the script says so.
 
 ## Offline mode and app install
 
-- Once a student has visited the site, the pages work without internet. Every PDF they have
-  opened once is also saved for offline use.
-- On Android/Chrome/Edge an **Installer** button appears in the top bar. On iPhone: Share → *Add to Home Screen*.
-- **When you change app files** (CSS/JS/HTML), increase `VERSION` in `sw.js` (e.g. `btspath-v2`) so
-  students' phones drop the old cached copy. Data files (manifest, quizzes) refresh automatically when online.
+- Once a student has visited the site, the pages work without internet. Every PDF they open once is saved, and a
+  **Keep offline** button saves a course, an exam or the quizzes of a subject. The *Offline files* page shows the space used.
+- On Android/Chrome/Edge an **Install** button appears in the top bar. On iPhone a small card explains Share → *Add to Home Screen*.
+- **When you change files in `assets/` or `data/`**, increase `VERSION` in `sw.js`. Students then see
+  "New version available — Reload". Their saved files stay: they are in another cache (`btspath-files`) that never changes name.
 - Offline mode only works over `http://localhost` or `https://` (GitHub Pages is https, so that's fine).
 
 ## Progress backup
 
-*Ma progression* page (link on the home page): **export** progress and quiz scores to a `.json` file, **import** it on
+*My progress* page (link in the footer): **export** progress and quiz scores to a `.json` file, **import** it on
 another device, or reset everything. This is how a student moves progress from PC to phone without accounts.
 
 ## Activate resource requests (free)
 
-At the moment the request page says clearly that requests are **not** collected, and lets students copy their request.
+At the moment there is no form, so the links to the request page (`#/request`) are hidden. They appear by themselves
+when you fill in `assets/js/config.js`.
 
 Easiest option, **Google Forms** (free):
 1. Create a form with the questions Subject, Semester, Chapter, Need and Details. Answers land in a Google Sheet.
@@ -158,10 +170,9 @@ or extending the script to read a list of external links.
 
 - Progress and quiz scores are saved **only in this browser on this device** (localStorage). They don't sync
   automatically and they disappear if you clear browsing data. Use the export/import backup to move them. There are no accounts.
-- `.pptx` files can't be previewed in the browser, only downloaded. Export them to PDF if you want "Open" to work.
-- Only one quiz exists, and it is a demonstration about using the site, not BTS course content.
-- The library only shows files that exist. Missing ones (LINUX CHP19, NETWORK S2 Ch8, SEP S1 Chap2, SEP S4 Chap3,
-  NETWORK S4) simply don't appear.
+- `.pptx` files can't be previewed in the browser. The site opens their PDF copy from `pdf/` instead (no animations).
+  After adding a `.pptx`: run `python tools/build_manifest.py`, then `powershell -ExecutionPolicy Bypass -File tools\make_pdfs.ps1`
+  (needs PowerPoint), then `python tools/build_manifest.py` again.
+- The library only shows files that exist. Missing ones (LINUX CHP19, NETWORK S2 Ch8, SEP S1 Chap2, SEP S4 Chap3) simply don't appear.
 - `NETWORK/S2/Ch9_Le Protocole EIGRP.pdf` is identical to the S1 copy. It is kept and flagged as a duplicate; you can delete it
   yourself if you want to save 1 file in the repo.
-- The font loads from Google Fonts. Offline, the site falls back to the system font.

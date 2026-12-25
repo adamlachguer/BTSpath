@@ -3,7 +3,7 @@
 
 const KEY = "btspath:v1";
 
-const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {} });
+const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {}, iosHelpClosed: false });
 
 let state = defaults();
 try {
@@ -21,9 +21,9 @@ function save() {
 }
 
 export const STATUSES = [
-  { id: "todo", label: "Pas commencé" },
-  { id: "learning", label: "En cours" },
-  { id: "revised", label: "Révisé" },
+  { id: "todo", label: "Not started" },
+  { id: "learning", label: "In progress" },
+  { id: "revised", label: "Revised" },
 ];
 
 export function getStatus(id) {
@@ -79,6 +79,18 @@ export function setExam(exam) {
   save();
 }
 
+// ---------- national exams finished: { "linux-2024": true } ----------
+
+export function isExamDone(examId) {
+  return !!state.examsDone[examId];
+}
+
+export function setExamDone(examId, done) {
+  if (done) { state.examsDone[examId] = true; markToday(); }
+  else delete state.examsDone[examId];
+  save();
+}
+
 export function getQuizBest(quizId) {
   return state.quizBest[quizId] ?? null;
 }
@@ -123,7 +135,7 @@ export function exportBackup() {
 // Returns the number of chapters restored, or throws if the file is not a BTSPath backup.
 export function importBackup(text) {
   const file = JSON.parse(text);
-  if (file?.app !== "BTSPath" || typeof file.data !== "object") throw new Error("Ce fichier n'est pas une sauvegarde BTSPath.");
+  if (file?.app !== "BTSPath" || typeof file.data !== "object") throw new Error("This file is not a BTSPath backup.");
   const valid = new Set(["learning", "revised"]);
   const progress = {};
   for (const [id, s] of Object.entries(file.data.progress || {})) if (valid.has(s)) progress[id] = s;
@@ -142,13 +154,25 @@ export function importBackup(text) {
   for (const [id, v] of Object.entries(file.data.mistakes || {})) {
     if (Array.isArray(v)) { const list = v.filter((q) => typeof q === "string"); if (list.length) mistakes[id] = list; }
   }
-  state = { ...state, progress, quizBest, labs, days, exam, mistakes, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
+  const examsDone = {};
+  for (const [id, v] of Object.entries(file.data.examsDone || {})) if (v === true) examsDone[id] = true;
+  state = { ...state, progress, quizBest, labs, days, exam, mistakes, examsDone, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
   save();
   return Object.keys(progress).length;
 }
 
 export function resetProgress() {
-  state = { ...defaults(), theme: state.theme };
+  state = { ...defaults(), theme: state.theme, iosHelpClosed: state.iosHelpClosed };
+  save();
+}
+
+// The "Add to Home Screen" card on iPhone: shown until the student closes it.
+export function isIosHelpClosed() {
+  return state.iosHelpClosed;
+}
+
+export function closeIosHelp() {
+  state.iosHelpClosed = true;
   save();
 }
 

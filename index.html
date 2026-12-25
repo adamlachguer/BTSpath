@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N9V7KD96"></script>
   <script>
@@ -8,16 +8,14 @@
     gtag('js', new Date());
   </script>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BTSPath</title>
-  <meta name="description" content="BTSPath — Ton parcours vers la réussite en BTS. Ressources, suivi de révision et quiz pour les étudiants BTS au Maroc.">
-  <meta name="theme-color" content="#0B1F3A">
+  <meta name="description" content="BTSPath — courses, quizzes and national exams with solutions for BTS SRI students in Morocco.">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1626" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>
     // apply saved theme before first paint (avoids a white flash in dark mode)
@@ -25,27 +23,27 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#app">Aller au contenu</a>
+  <a class="skip" href="#app">Skip to content</a>
 
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#/" aria-label="BTSPath — accueil">
-        <span id="brand-logo"></span><span class="brand-name">BTS<span>Path</span></span>
+      <a class="brand" href="#/" aria-label="BTSPath — home">
+        <span id="brand-logo"></span><span class="brand-name">BTSPath</span>
       </a>
-      <nav class="nav" aria-label="Navigation principale" id="nav"></nav>
+      <nav class="nav" aria-label="Main menu" id="nav"></nav>
       <div class="topbar-tools">
         <button class="btn btn-ghost btn-sm install-btn" id="install" hidden></button>
-        <button class="search-trigger" id="open-search" aria-label="Rechercher une ressource">
-          <span id="search-icon"></span><span class="search-label">Rechercher…</span><kbd>Ctrl K</kbd>
+        <button class="search-trigger" id="open-search" aria-label="Search">
+          <span id="search-icon"></span><span class="search-label">Search…</span><kbd>Ctrl K</kbd>
         </button>
-        <button class="icon-btn" id="theme-toggle" aria-label="Changer de thème"></button>
+        <button class="icon-btn" id="theme-toggle" aria-label="Change theme"></button>
       </div>
     </div>
   </header>
   <div class="offline-bar" id="offline" role="status" hidden></div>
 
   <main id="app" tabindex="-1">
-    <div class="container loading">Chargement…</div>
+    <div class="container loading">Loading…</div>
   </main>
 
   <footer class="footer">
@@ -55,27 +53,33 @@
         <p>An independent learning platform for BTS students in Morocco.</p>
         <p class="muted">© 2026 BTSPath.</p>
       </div>
-      <nav class="footer-links" aria-label="Liens secondaires">
-        <a href="#/quizzes">Quiz</a>
-        <a href="#/request">Demander une ressource</a>
-        <a href="#/about">À propos</a>
+      <nav class="footer-links" aria-label="More links">
+        <a href="#/tools">IPv4 calculator</a>
+        <a href="#/progress">My progress</a>
+        <a href="#/offline">Offline files</a>
+        <a href="#/request" id="footer-request" hidden>Request a resource</a>
+        <a href="#/about">About</a>
       </nav>
     </div>
   </footer>
 
-  <nav class="tabbar" aria-label="Navigation mobile" id="tabbar"></nav>
+  <aside class="notice" id="ios-help" aria-label="Install the app" hidden></aside>
+  <div class="notice" id="update" role="status" hidden></div>
 
-  <dialog class="palette" id="palette" aria-label="Recherche rapide">
+  <nav class="tabbar" aria-label="Main menu (phone)" id="tabbar"></nav>
+
+  <dialog class="palette" id="palette" aria-label="Quick search">
     <div class="palette-box">
       <div class="palette-input">
         <span id="palette-icon"></span>
-        <input id="palette-q" type="search" placeholder="Rechercher un chapitre ou un fichier…" autocomplete="off" aria-controls="palette-results">
-        <kbd>Échap</kbd>
+        <input id="palette-q" type="search" placeholder="Search a chapter, a file or an exam…" autocomplete="off" aria-controls="palette-results">
+        <kbd>Esc</kbd>
       </div>
       <ul id="palette-results" class="palette-results" role="listbox"></ul>
     </div>
   </dialog>
 
-  <script type="module" src="assets/js/app.js"></script>
+  <!-- onerror: a file did not download (bad connection). Without this, the page would say "Loading…" forever. -->
+  <script type="module" src="assets/js/app.js" onerror="document.querySelector('.loading').innerHTML = 'The page could not load. Check your connection. <a href=&quot;&quot;>Try again</a>'"></script>
 </body>
 </html>
