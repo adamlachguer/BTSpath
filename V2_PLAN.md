@@ -37,7 +37,7 @@ structure, better phone app, then a new look. **This is not a rewrite: keep vani
 - [x] Phase 3 — Menu, English, phone layout
 - [x] Phase 4 — PWA for phones
 - [x] Phase 5 — Rebranding
-- [ ] Phase 6 — Test and publish V2 (steps 1–3 done; steps 4–6 wait for the owner)
+- [ ] Phase 6 — Test and publish V2 (steps 1–4 done; steps 5–6 wait for the owner)
 
 ---
 

@@ -255,7 +255,7 @@ function viewHome() {
   return `
   <section class="sheet home-sheet">
     <div class="container sheet-inner"><div class="sheet-text">
-      <h1>Revise for your BTS&nbsp;SRI national exam</h1>
+      <h1>All your BTS&nbsp;SRI in one place</h1>
       <p>Courses, chapter quizzes and past national exams with their solutions, for BTS SRI students in Morocco.</p>
       <div class="sheet-actions">
         ${lastRes
@@ -898,6 +898,8 @@ function viewAbout() {
     </div>
     <h2>Your progress</h2>
     <p>Your progress and scores are saved only in this browser, on this device (<em>localStorage</em>). They are not synced between your devices and nobody else can see them. If you clear the browser data, they are lost.</p>
+    <h2>Google Tag Manager</h2>
+    <p>This site loads Google Tag Manager, a Google service. When you are online, Google can receive technical information about your visit, such as your IP address and your browser. BTSPath does not send it your progress or your quiz scores.</p>
     <h2>Why is some of it in French?</h2>
     <p>The site is in English, but the courses, quizzes and exams stay in French, because the national exam is in French.</p>
     <h2>Independence</h2>

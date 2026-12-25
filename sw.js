@@ -8,7 +8,7 @@
 //
 // Change VERSION every time you change files in assets/ or data/.
 
-const VERSION = "btspath-v25";
+const VERSION = "btspath-v28";
 const APP = `${VERSION}-app`;
 const FILES = "btspath-files"; // same name in assets/js/offline.js
 const KEEP = [APP, FILES];
