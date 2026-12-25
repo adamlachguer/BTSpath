@@ -28,7 +28,10 @@ Read README.md only if you need details not covered here. **Do not re-explore th
 - Menu (desktop and phone bar) = `NAV` in app.js: Home, Courses (`#/cours`), Quizzes, Exams, Planner. Tools/About/My progress: footer.
   Shown names: Networking, Linux, Windows (SEP); the ids stay `NETWORK`, `LINUX`, `SEP`. Request page: links hidden until `config.js` has a form/email.
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.
-- `sw.js` offline cache: **bump `VERSION` (btspath-vN) whenever assets/ or data/ files change.**
+- `assets/js/offline.js` "Keep offline" buttons + page `#/offline`. Cache `btspath-files` has a FIXED name (students keep their files).
+- `sw.js` offline cache: **bump `VERSION` (btspath-vN) whenever assets/ or data/ files change.** A new version waits until the
+  student clicks "Reload" (message hidden during quizzes/terminals). New JS file = add it to `SHELL`.
+- `manifest.webmanifest`: never change `id` (`/BTSpath/`), or installed apps are seen as another app.
 
 ## Workflow: "do chapter X" (one chapter at a time, or a small batch of the same subject)
 1. Find the chapter's id and path: `grep -i "<keyword>" data/manifest.json`.

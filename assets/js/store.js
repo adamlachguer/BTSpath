@@ -3,7 +3,7 @@
 
 const KEY = "btspath:v1";
 
-const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {} });
+const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {}, iosHelpClosed: false });
 
 let state = defaults();
 try {
@@ -162,7 +162,17 @@ export function importBackup(text) {
 }
 
 export function resetProgress() {
-  state = { ...defaults(), theme: state.theme };
+  state = { ...defaults(), theme: state.theme, iosHelpClosed: state.iosHelpClosed };
+  save();
+}
+
+// The "Add to Home Screen" card on iPhone: shown until the student closes it.
+export function isIosHelpClosed() {
+  return state.iosHelpClosed;
+}
+
+export function closeIosHelp() {
+  state.iosHelpClosed = true;
   save();
 }
 

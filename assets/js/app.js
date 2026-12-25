@@ -3,6 +3,7 @@
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
+import * as offline from "./offline.js";
 import { renderQuiz } from "./quiz.js";
 import { renderLab } from "./terminal.js";
 import { REQUEST_FORM_URL, REQUEST_EMAIL } from "./config.js";
@@ -90,6 +91,96 @@ function resourceActions(r) {
     ${lab ? `<a class="btn btn-term btn-sm" href="#/lab/${lab.id}">${icon("terminal", 16)} Terminal</a>` : ""}`;
 }
 
+// ---------- "Keep offline" buttons ----------
+
+// A key names the files that are saved together:
+// "file:<resource id>", "exam:<exam id>" (exam + solution) or "quiz:<subject id>" (all quizzes and terminals).
+function offlinePaths(key) {
+  const [kind, id] = key.split(/:(.*)/);
+  if (kind === "file") return manifest.resources.filter((r) => r.id === id).map((r) => r.path);
+  if (kind === "exam") return examIndex.exams.filter((x) => x.id === id).flatMap((x) => [x.enonce, x.corrige]).filter(Boolean).map((f) => f.path);
+  const labs = labIndex.labs.filter((l) => manifest.resources.find((r) => r.id === l.chapterId)?.subject === id);
+  return [...new Set([...subjectQuizzes(id).map((q) => `data/quizzes/${q.file}`), ...labs.map((l) => `data/labs/${l.file}`)])];
+}
+
+function offlineButton(key, name) {
+  if (!offline.supported) return "";
+  return `<button class="btn btn-ghost btn-sm offline-btn" data-offline="${key}" data-name="${esc(name)}"></button>`;
+}
+
+// Writes the right text on every "Keep offline" button of the page.
+async function paintOffline() {
+  if (!offline.supported) return;
+  await offline.refresh();
+  document.querySelectorAll("[data-offline]").forEach((b) => {
+    if (!b.disabled) paintOfflineButton(b);
+  });
+}
+
+function paintOfflineButton(b, problem = "") {
+  const on = offline.isSaved(offlinePaths(b.dataset.offline));
+  const text = problem || (on ? "Saved offline" : "Keep offline");
+  b.innerHTML = `${icon(on ? "check" : "cloud", 16)} ${text}`;
+  b.classList.toggle("is-saved", on);
+  b.setAttribute("aria-label", `${text}: ${b.dataset.name}`);
+  b.title = on ? "Click to remove it from this device" : "Save it on this device to open it without internet";
+}
+
+async function toggleOffline(b) {
+  const paths = offlinePaths(b.dataset.offline);
+  b.disabled = true;
+  let problem = "";
+  try {
+    if (offline.isSaved(paths)) await offline.remove(paths);
+    else { b.textContent = "Saving…"; await offline.save(paths); }
+  } catch (err) {
+    console.warn(err);
+    problem = err.name === "QuotaExceededError" ? "Not enough space" : "Not saved, try again";
+  }
+  b.disabled = false;
+  paintOfflineButton(b, problem);
+  if (document.getElementById("offline-list")) renderOfflineList();
+}
+
+function viewOffline() {
+  return `<section class="container section page narrow">
+    <div class="section-head">
+      <h1>Offline files</h1>
+      <p class="muted">Files saved on this device open without internet. A PDF you open once is saved by itself.</p>
+    </div>
+    ${offline.supported ? `
+    <h2 class="block-title">Keep quizzes offline</h2>
+    <ul class="line-list">${manifest.subjects.map((s) => `<li><span>${esc(s.name)} quizzes and terminals</span>${offlineButton(`quiz:${s.id}`, `${s.name} quizzes`)}</li>`).join("")}</ul>
+    <h2 class="block-title">On this device</h2>
+    <div id="offline-list" aria-live="polite"></div>` : `<p>This browser cannot save files for offline use on this address.</p>`}
+  </section>`;
+}
+
+async function renderOfflineList() {
+  const files = await offline.list();
+  const box = document.getElementById("offline-list");
+  if (!box) return; // the student already left the page
+  const known = new Map();
+  const add = (path, name, key, lang = "") => known.set(new URL(path, document.baseURI).href, { name, key, lang });
+  manifest.resources.forEach((r) => add(r.path, `${r.label} (${r.semester})`, `file:${r.id}`, "fr"));
+  examIndex.exams.forEach((x) => ["enonce", "corrige"].forEach((k) => x[k] &&
+    add(x[k].path, `${subjectById(x.subject).name} exam ${x.year}`, `exam:${x.id}`)));
+
+  // files that belong together are one line
+  const lines = new Map();
+  for (const { url, size } of files) {
+    const info = known.get(url) || (url.includes("/data/") ? { name: "Quizzes and terminals", key: "" } : { name: decodeURIComponent(url.split("/").pop()), key: "" });
+    const id = info.key || info.name;
+    lines.set(id, { ...info, size: (lines.get(id)?.size || 0) + size });
+  }
+  const total = files.reduce((n, f) => n + f.size, 0);
+  box.innerHTML = !files.length ? `<p class="muted">Nothing saved yet. Use the “Keep offline” button next to a course or an exam.</p>` : `
+    <p class="offline-total"><strong>${formatSize(total)}</strong> used
+      <button class="btn btn-ghost btn-sm" data-offline-clear>${icon("x", 16)} Free up space</button></p>
+    <ul class="line-list">${[...lines.values()].map((l) => `<li><span><span${l.lang ? ` lang="${l.lang}"` : ""}>${esc(l.name)}</span> <span class="muted">· ${formatSize(l.size)}</span></span>
+      ${l.key ? `<button class="btn btn-ghost btn-sm" data-offline-remove="${l.key}" aria-label="Remove ${esc(l.name)}">Remove</button>` : ""}</li>`).join("")}</ul>`;
+}
+
 // ---------- layout chrome ----------
 
 // The same 5 items are used by the desktop menu and by the phone bar at the bottom.
@@ -152,7 +243,7 @@ function viewCourses() {
       <p class="muted">Course files sorted by semester and chapter. The files are in French.</p>
     </div>
     ${subjectCards()}
-    <p class="page-links"><a href="#/progress">My progress and backup</a> <a href="#/tools">IPv4 and VLSM calculator</a></p>
+    <p class="page-links"><a href="#/progress">My progress and backup</a> <a href="#/offline">Offline files</a> <a href="#/tools">IPv4 and VLSM calculator</a></p>
   </section>`;
 }
 
@@ -323,6 +414,7 @@ function renderLibrary() {
       <h2 class="sem-title">${semesterLabel(sem)} <span class="count">${rs.length}</span></h2>
       <ul class="res-list">${rs.map(resourceRow).join("")}</ul>
     </div>`).join("");
+  paintOffline();
 }
 
 function resourceRow(r) {
@@ -343,7 +435,7 @@ function resourceRow(r) {
     <div class="seg" role="group" aria-label="Status of ${esc(r.label)}">
       ${store.STATUSES.map((st) => `<button data-status="${st.id}" aria-pressed="${status === st.id}">${st.id === "revised" ? icon("check", 14) : ""}${st.label}</button>`).join("")}
     </div>
-    <div class="res-actions">${resourceActions(r)}</div>
+    <div class="res-actions">${resourceActions(r)}${offlineButton(`file:${r.id}`, r.label)}</div>
   </li>`;
 }
 
@@ -766,7 +858,7 @@ function examRow(x) {
   const done = store.isExamDone(x.id);
   return `<li class="exam-row${done ? " is-done" : ""}">
     <h2 class="exam-year">${x.year}</h2>
-    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div>
+    <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}${offlineButton(`exam:${x.id}`, `${subjectById(x.subject).name} exam ${x.year}`)}</div>
     <label class="exam-check"><input type="checkbox" data-exam-done="${x.id}"${done ? " checked" : ""}> Done<span class="sr-only"> (${x.year})</span></label>
   </li>`;
 }
@@ -1014,8 +1106,11 @@ function viewNotFound() {
 // ---------- router ----------
 
 async function route() {
-  const path = location.hash.replace(/^#\/?/, "");
-  if (path === "subjects") return; // in-page anchor
+  let path = location.hash.replace(/^#\/?/, "");
+  if (path === "subjects" || path === "app") { // links inside the page, not pages
+    if (!app.querySelector(".loading")) return;
+    path = "";
+  }
   renderChrome(path);
   const [page, arg, arg2] = path.split("/");
   try {
@@ -1032,16 +1127,19 @@ async function route() {
     else if (page === "about") app.innerHTML = viewAbout();
     else if (page === "tools") { app.innerHTML = viewSubnet(); mountSubnet(); }
     else if (page === "progress") app.innerHTML = viewProgress();
+    else if (page === "offline") { app.innerHTML = viewOffline(); renderOfflineList(); }
     else if (page === "plan") app.innerHTML = viewPlan();
     else app.innerHTML = viewNotFound();
   } catch (err) {
     console.error(err);
     app.innerHTML = `<section class="container section">${emptyState("info", "This page could not be loaded", esc(err.message))}</section>`;
   }
-  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner" };
+  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
   document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
+  paintOffline();
+  updateNotices(page);
 }
 
 // ---------- events (delegated) ----------
@@ -1058,6 +1156,17 @@ app.addEventListener("click", async (e) => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     document.getElementById("backup-status").textContent = "Backup downloaded.";
+    return;
+  }
+
+  const keep = t.closest("[data-offline]");
+  if (keep) { toggleOffline(keep); return; }
+
+  const drop = t.closest("[data-offline-remove]");
+  if (drop) { await offline.remove(offlinePaths(drop.dataset.offlineRemove)); renderOfflineList(); return; }
+
+  if (t.closest("[data-offline-clear]")) {
+    if (confirm("Remove all the files saved on this device? Your progress is kept.")) { await offline.clear(); await paintOffline(); renderOfflineList(); }
     return;
   }
 
@@ -1288,8 +1397,47 @@ document.getElementById("theme-toggle").addEventListener("click", () => {
 
 // ---------- offline + install (PWA) ----------
 
+let newVersion = false;
+const updateBox = document.getElementById("update");
+const iosBox = document.getElementById("ios-help");
+
+// iPhone and iPad have no install event, so we explain how to do it. (An iPad says it is a Mac, but it has a touch screen.)
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const isInstalled = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+updateBox.innerHTML = `<p><strong>New version available</strong></p><button class="btn btn-primary btn-sm" data-reload>Reload</button>`;
+iosBox.innerHTML = `<p><strong>Install BTSPath on your iPhone</strong><br>Tap ${icon("share", 18)} Share, then “Add to Home Screen”. The app starts with empty progress:
+  use the backup on the <a href="#/progress">My progress</a> page to bring yours.</p>
+  <button class="icon-btn" data-close aria-label="Close">${icon("x", 18)}</button>`;
+iosBox.addEventListener("click", (e) => {
+  if (e.target.closest("[data-close]")) { store.closeIosHelp(); updateNotices(); }
+});
+
+// The two small messages at the bottom. Nothing appears during a quiz or a terminal, so a reload never loses answers.
+function updateNotices(page = location.hash.replace(/^#\/?/, "").split("/")[0]) {
+  updateBox.hidden = !newVersion || ["quiz", "exam", "review", "lab"].includes(page);
+  iosBox.hidden = !(isIos && !isInstalled && !store.isIosHelpClosed() && page === "" && updateBox.hidden);
+}
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Service worker:", err));
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    const check = () => {
+      // "waiting" = a new version is downloaded. No controller = first visit, nothing to update.
+      newVersion = Boolean(reg.waiting && navigator.serviceWorker.controller);
+      updateNotices();
+    };
+    check();
+    reg.addEventListener("updatefound", () => reg.installing?.addEventListener("statechange", check));
+    // an installed app can stay open for days: look for a new version when the student comes back to it
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { reg.update().catch(() => {}); paintOffline(); } });
+
+    updateBox.addEventListener("click", (e) => {
+      if (!e.target.closest("[data-reload]")) return;
+      if (!reg.waiting) return location.reload();
+      navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
+      reg.waiting.postMessage("skip-waiting");
+    });
+  }).catch((err) => console.warn("Service worker:", err));
 }
 
 function updateOnline() {
@@ -1333,6 +1481,8 @@ try {
   ]);
   window.addEventListener("hashchange", route);
   route();
+  const files = [...manifest.resources, ...examIndex.exams.flatMap((x) => [x.enonce, x.corrige]).filter(Boolean)];
+  offline.updateChanged(new Map(files.map((f) => [f.path, f.sizeBytes]))).catch((err) => console.warn("Offline files:", err));
 } catch (err) {
   console.error(err);
   app.innerHTML = `<section class="container section">${emptyState("info", "The data could not be loaded",
