@@ -326,6 +326,48 @@ select {
   .exams-page .exam-row { grid-template-columns: 1fr auto; }
   .exams-page .exam-files { grid-column: 1 / -1; grid-row: 2; }
 }
+.exam-topics { margin-top: 12px; }
+
+/* ---------- "What comes up?": one row per topic, one box per year ---------- */
+
+.topics { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.topics > li { border-bottom: 1px solid var(--line); }
+.topic summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) 3em; gap: 6px 8px; align-items: center;
+  padding: 10px 0; cursor: pointer; list-style: none;
+}
+.topic summary::-webkit-details-marker { display: none; }
+.topic summary:hover .topic-name { text-decoration: underline; text-underline-offset: 4px; }
+.topic-name { grid-column: 1 / -1; font-weight: 700; }
+.topic-name::after { /* small arrow: the row opens */
+  content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 10px;
+  border: solid var(--primary); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.topic[open] .topic-name::after { margin-bottom: -1px; transform: rotate(-135deg); }
+.topic-years { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.ybox {
+  display: grid; place-items: center; height: 26px; border: 1px solid transparent; border-radius: 4px;
+  background: var(--primary-soft); color: var(--muted); font-size: .8rem; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.ybox.is-on { background: var(--primary); color: var(--primary-ink); font-weight: 700; }
+.ybox.is-unknown { background: none; border: 1px dashed var(--edge); }
+.topic-total { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.topic-total strong { color: var(--text); }
+@media (min-width: 720px) {
+  .topic summary { grid-template-columns: minmax(0, 1fr) 340px 3em; gap: 16px; }
+  .topic-name { grid-column: auto; }
+}
+.topic-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 18px 0 8px; font-size: .925rem; }
+.topic-key > span { display: inline-flex; align-items: center; gap: 8px; }
+.topic-key .ybox { flex: none; width: 28px; }
+.topic-note { margin-top: 20px; font-size: .925rem; }
+.topic-links { padding: 2px 0 20px; }
+.topic-links h3 { margin: 12px 0 6px; }
+.topic-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.topic-list a:not(.btn) { display: inline-block; padding: 4px 0; color: var(--primary); text-underline-offset: 3px; }
+.topic-exam { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.topic-exam strong { min-width: 2.8em; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) { .ybox.is-on { forced-color-adjust: none; } } /* keep blue and pale different in high contrast mode */
 
 /* ---------- empty / notes / messages ---------- */
 

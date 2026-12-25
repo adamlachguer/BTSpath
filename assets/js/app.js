@@ -1,5 +1,5 @@
 // BTSPath — main application: loads the data, routes between pages, renders views.
-// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/plan  #/request  #/about
+// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/topics/LINUX (what comes up)  #/plan  #/request  #/about
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
@@ -10,7 +10,7 @@ import { REQUEST_FORM_URL, REQUEST_EMAIL } from "./config.js";
 import { viewSubnet, mountSubnet, handleSubnetEvent } from "./subnet.js";
 
 const app = document.getElementById("app");
-let manifest, quizIndex, labIndex, examIndex;
+let manifest, quizIndex, labIndex, examIndex, topicIndex;
 
 // ---------- helpers ----------
 
@@ -200,7 +200,7 @@ const NAV = [
   { href: "#/", label: "Home", icon: "home", match: (p) => p === "" },
   { href: "#/cours", label: "Courses", icon: "book", match: (p) => /^(cours|subject)(\/|$)/.test(p) },
   { href: "#/quizzes", label: "Quizzes", icon: "quiz", match: (p) => /^(quiz|quizzes|lab|exam|review)(\/|$)/.test(p) },
-  { href: "#/examens", label: "Exams", icon: "file", match: (p) => /^examens(\/|$)/.test(p) },
+  { href: "#/examens", label: "Exams", icon: "file", match: (p) => /^(examens|topics)(\/|$)/.test(p) },
   { href: "#/plan", label: "Planner", icon: "clock", match: (p) => p === "plan" },
 ];
 
@@ -284,6 +284,7 @@ function viewHome() {
     <ul class="exam-list">${latest.map((x) => `<li class="exam-row">
       <h3>${esc(subjectById(x.subject).name)} ${x.year}</h3>
       <div class="exam-files">${examFile(x, "enonce")}${examFile(x, "corrige")}</div></li>`).join("")}</ul>
+    <p class="page-links"><a href="#/topics">What comes up? Topics of the past exams</a></p>
   </section>` : ""}
 
   <section class="container section" id="subjects">
@@ -839,8 +840,67 @@ function viewExams(subjectId) {
     <nav class="tabs" aria-label="Subject">
       ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/examens/${x.id}">${esc(x.name)}</a>`).join("")}
     </nav>
+    <p class="page-links exam-topics"><a href="#/topics/${s.id}">What comes up? Topics of the past ${esc(s.name)} exams</a></p>
     ${list.length ? `<ul class="exam-list">${list.map(examRow).join("")}</ul>` : emptyState("inbox", "No exams yet", "The exams of this subject are not available yet.")}
     <p class="muted exam-source">Source of the files: hhcours.com, national exam centre. The PDFs are in French.</p>
+  </section>`;
+}
+
+// ---------- "What comes up?" (#/topics): topics of the past exams. Data: tools/build_topics.py. ----------
+
+// Links of one topic: the exams where it came up, then our quizzes and terminals on the same chapters.
+function topicLinks(subjectId, t) {
+  const exams = examsOf(subjectId).filter((x) => t.years.includes(x.year));
+  const unique = (list) => list.filter((x, i) => list.indexOf(x) === i); // one quiz can be listed for two chapters
+  const quizzes = unique(t.chapters.flatMap(quizzesForChapter));
+  const labs = unique(t.chapters.map(labForChapter).filter(Boolean));
+  const list = (title, items, none) => `<h3>${title}</h3>
+    ${items.length ? `<ul class="topic-list">${items.join("")}</ul>` : `<p class="muted">${none}</p>`}`;
+  return `<div class="topic-links">
+    ${list("Exams", exams.map((x) => `<li class="topic-exam"><strong>${x.year}</strong>${examFile(x, "enonce")}${examFile(x, "corrige")}</li>`), "")}
+    ${list("Quizzes", quizzes.map((q) => `<li><a href="#/quiz/${q.id}"><span lang="fr">${esc(q.title)}</span>${q.level ? ` (${LEVELS[q.level].toLowerCase()})` : ""}</a></li>`), "No quiz on this topic yet.")}
+    ${list("Terminals", labs.map((l) => `<li><a href="#/lab/${l.id}" lang="fr">${esc(l.title)}</a></li>`), "No terminal on this topic yet.")}
+  </div>`;
+}
+
+// One row. The boxes are only visual: a screen reader gets the years as text.
+function topicRow(subjectId, data, t) {
+  const box = (y) => {
+    const state = t.years.includes(y) ? " is-on" : data.incomplete.includes(y) ? " is-unknown" : "";
+    return `<span class="ybox${state}">${String(y).slice(2)}</span>`;
+  };
+  return `<li><details class="topic">
+    <summary>
+      <span class="topic-name" lang="fr">${esc(t.name)}</span>
+      <span class="topic-years" aria-hidden="true">${data.years.map(box).join("")}</span>
+      <span class="topic-total" aria-hidden="true"><strong>${t.years.length}</strong>/${data.years.length}</span>
+      <span class="sr-only">: came up in ${t.years.length} of ${data.years.length} exams (${t.years.join(", ")})</span>
+    </summary>
+    ${topicLinks(subjectId, t)}
+  </details></li>`;
+}
+
+function viewTopics(subjectId) {
+  const s = subjectById(subjectId) || manifest.subjects[0];
+  const data = topicIndex.subjects[s.id];
+  return `<section class="container section page narrow topics-page">
+    <div class="section-head">
+      <h1>What comes up?</h1>
+      <p>The topics of the national exams from ${topicIndex.from} to ${topicIndex.to}, most frequent first. <strong>This is what came up before, not a prediction.</strong></p>
+    </div>
+    <nav class="tabs" aria-label="Subject">
+      ${manifest.subjects.map((x) => `<a class="tab" ${x.id === s.id ? `aria-current="page"` : ""} href="#/topics/${x.id}">${esc(x.name)}</a>`).join("")}
+    </nav>
+    ${data ? `<p class="topic-key">
+      <span><span class="ybox is-on" aria-hidden="true">${String(topicIndex.to).slice(2)}</span> It came up that year</span>
+      <span><span class="ybox" aria-hidden="true">${String(topicIndex.to).slice(2)}</span> Not found</span>
+      ${data.incomplete.map((y) => `<span><span class="ybox is-unknown" aria-hidden="true">${String(y).slice(2)}</span> Not found, but pages are missing in our ${y} files</span>`).join("")}
+    </p>
+    <p class="muted">Click a topic to see its exams, quizzes and terminals.</p>
+    <ul class="topics">${data.topics.map((t) => topicRow(s.id, data, t)).join("")}</ul>
+    <p class="muted topic-note">Found by searching for keywords in the exams and their solutions, so there can be small mistakes. Open the exam to check.</p>`
+    : emptyState("inbox", "No topics yet", "The topics of this subject are not available yet.")}
+    <p class="page-links"><a href="#/examens/${s.id}">All ${esc(s.name)} exams</a></p>
   </section>`;
 }
 
@@ -1076,6 +1136,7 @@ async function route() {
     path = "";
   }
   renderChrome(path);
+  const fromTopicTab = document.activeElement?.matches(".topics-page .tab"); // to keep the keyboard on the tabs
   const [page, arg, arg2] = path.split("/");
   try {
     if (page === "") app.innerHTML = viewHome();
@@ -1086,6 +1147,7 @@ async function route() {
     else if (page === "lab") await viewLab(arg);
     else if (page === "exam") app.innerHTML = viewExam(arg, arg2);
     else if (page === "examens") app.innerHTML = viewExams(arg);
+    else if (page === "topics") app.innerHTML = viewTopics(arg);
     else if (page === "review") await viewReview(arg);
     else if (page === "request") { app.innerHTML = viewRequest(); fillChapterSelect(); }
     else if (page === "about") app.innerHTML = viewAbout();
@@ -1098,10 +1160,11 @@ async function route() {
     console.error(err);
     app.innerHTML = `<section class="container section">${emptyState("info", "This page could not be loaded", esc(err.message))}</section>`;
   }
-  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
+  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", topics: "What comes up?", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
   document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
+  if (fromTopicTab) app.querySelector(".topics-page .tab[aria-current]")?.focus({ preventScroll: true });
   // "Continue": go to the chapter and highlight it
   const here = page === "subject" && arg2 && app.querySelector(`[data-id="${CSS.escape(arg2)}"]`);
   if (here) { here.classList.add("is-here"); here.scrollIntoView({ block: "center" }); }
@@ -1440,11 +1503,12 @@ document.getElementById("offline").innerHTML = icon("offline", 16) + "<span>You 
 applyTheme();
 
 try {
-  [manifest, quizIndex, labIndex, examIndex] = await Promise.all([
+  [manifest, quizIndex, labIndex, examIndex, topicIndex] = await Promise.all([
     getJSON("data/manifest.json"),
     getJSON("data/quizzes/index.json"),
     getJSON("data/labs/index.json").catch(() => ({ labs: [] })),
     getJSON("data/exams.json").catch(() => ({ exams: [] })),
+    getJSON("data/topics.json").catch(() => ({ from: 2016, to: 2025, subjects: {} })),
   ]);
   window.addEventListener("hashchange", route);
   route();

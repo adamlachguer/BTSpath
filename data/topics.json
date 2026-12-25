@@ -1,0 +1,1034 @@
+{
+ "generated": "2026-12-25",
+ "from": 2016,
+ "to": 2025,
+ "subjects": {
+  "NETWORK": {
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "incomplete": [],
+   "topics": [
+    {
+     "id": "acl",
+     "name": "Listes de contrôle d'accès (ACL)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s4-s35-ch4-listes-de-contoles-d-acces-1",
+      "network-s4-s35-ch5-listes-de-contoles-d-acces-2"
+     ]
+    },
+    {
+     "id": "nat",
+     "name": "NAT et PAT",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s4-s34-ch7-services-d-adressage-ip"
+     ]
+    },
+    {
+     "id": "adressage",
+     "name": "Plan d'adressage (VLSM)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s1-vlsm",
+      "network-s1-adressage-ipv4",
+      "network-s2-ch6-vlsm-et-cidr"
+     ]
+    },
+    {
+     "id": "stp",
+     "name": "Protocole STP (pont racine)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch5-protocole-stp"
+     ]
+    },
+    {
+     "id": "statique",
+     "name": "Routage statique",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s2-ch2-routage-staique-cdp"
+     ]
+    },
+    {
+     "id": "vlan",
+     "name": "VLAN",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch3-reseaux-locaux-virtuels-vlan"
+     ]
+    },
+    {
+     "id": "frame-relay",
+     "name": "Frame Relay",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s4-s34-ch3-frame-relay"
+     ]
+    },
+    {
+     "id": "gestion",
+     "name": "Gestion du commutateur (VLAN de gestion, passerelle)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch2-concepts-et-configuration-de-base-de-la-commutation"
+     ]
+    },
+    {
+     "id": "ppp",
+     "name": "Liaisons PPP et HDLC",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s4-s34-ch2-protocole-ppp"
+     ]
+    },
+    {
+     "id": "modeles",
+     "name": "Modèles OSI et TCP/IP, ports",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s1-chapitre-3",
+      "network-s1-couche-transport",
+      "network-s1-couche-application"
+     ]
+    },
+    {
+     "id": "trame",
+     "name": "Trame Ethernet et ARP",
+     "years": [
+      2016,
+      2017,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+     ],
+     "chapters": [
+      "network-s1-chapitre-5",
+      "network-s1-chapitre-6"
+     ]
+    },
+    {
+     "id": "vtp",
+     "name": "Protocole VTP",
+     "years": [
+      2016,
+      2017,
+      2019,
+      2021,
+      2022,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch4-protocole-vtp"
+     ]
+    },
+    {
+     "id": "inter-vlan",
+     "name": "Routage inter-VLAN",
+     "years": [
+      2016,
+      2019,
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch6-routage-inter-vlan"
+     ]
+    },
+    {
+     "id": "ospf",
+     "name": "Protocole OSPF",
+     "years": [
+      2017,
+      2018,
+      2020,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s2-ch11-protocole-ospf",
+      "network-s2-ch10-protocoles-de-routage-a-etat-de-liens"
+     ]
+    },
+    {
+     "id": "wifi",
+     "name": "Réseau sans fil (Wi-Fi)",
+     "years": [
+      2017,
+      2018,
+      2019,
+      2021,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch7-concepts-et-configuration-de-base-d-un-reseau-sans-fil"
+     ]
+    },
+    {
+     "id": "snmp",
+     "name": "Supervision (SNMP)",
+     "years": [
+      2016,
+      2019,
+      2022,
+      2023,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "supports",
+     "name": "Supports physiques (cuivre, fibre)",
+     "years": [
+      2017,
+      2018,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "network-s1-chapitre-4"
+     ]
+    },
+    {
+     "id": "eigrp",
+     "name": "Protocole EIGRP",
+     "years": [
+      2016,
+      2019,
+      2022,
+      2024
+     ],
+     "chapters": [
+      "network-s1-ch9-le-protocole-eigrp"
+     ]
+    },
+    {
+     "id": "resume",
+     "name": "Résumé de routes",
+     "years": [
+      2017,
+      2018,
+      2024
+     ],
+     "chapters": [
+      "network-s2-ch6-vlsm-et-cidr"
+     ]
+    },
+    {
+     "id": "rip",
+     "name": "Protocole RIP",
+     "years": [
+      2017,
+      2018,
+      2021
+     ],
+     "chapters": [
+      "network-s2-ch5-protocole-rip-version-1",
+      "network-s2-ch7-protocole-rip-version2"
+     ]
+    },
+    {
+     "id": "securite-ports",
+     "name": "Sécurité des ports",
+     "years": [
+      2022,
+      2025
+     ],
+     "chapters": [
+      "network-s3-s33-ch2-concepts-et-configuration-de-base-de-la-commutation"
+     ]
+    }
+   ]
+  },
+  "LINUX": {
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "incomplete": [
+    2019
+   ],
+   "topics": [
+    {
+     "id": "reseau",
+     "name": "Configuration des interfaces réseau",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s1-s2-chp18-configurer-les-cartes-reseaux"
+     ]
+    },
+    {
+     "id": "demarrage",
+     "name": "Démarrage et niveaux d'exécution",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap-2-demarrage-du-systeme-controle",
+      "linux-s1-s2-chp16-demarrage-linux"
+     ]
+    },
+    {
+     "id": "noyau",
+     "name": "Noyau et modules",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap1-noyau-1",
+      "linux-s1-s2-chp17-mise-a-jour-du-noyau-linux"
+     ]
+    },
+    {
+     "id": "sauvegarde",
+     "name": "Sauvegarde et archivage",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chapitre-sauvegardevd",
+      "linux-s3-archivage2",
+      "linux-s1-s2-chp13-archiver-et-compresser"
+     ]
+    },
+    {
+     "id": "script",
+     "name": "Script bash",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-scripts-en-linux"
+     ]
+    },
+    {
+     "id": "dns",
+     "name": "Serveur DNS (bind9)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "fs",
+     "name": "Systèmes de fichiers et montage",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap-4-systemes-de-fichier-linux-controle-1"
+     ]
+    },
+    {
+     "id": "dhcp",
+     "name": "Serveur DHCP",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "apache",
+     "name": "Serveur web Apache",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "lvm",
+     "name": "LVM",
+     "years": [
+      2016,
+      2018,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap-8-lvm"
+     ]
+    },
+    {
+     "id": "raid",
+     "name": "RAID",
+     "years": [
+      2017,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap-7-raid"
+     ]
+    },
+    {
+     "id": "cron",
+     "name": "Tâches planifiées (cron)",
+     "years": [
+      2016,
+      2017,
+      2019,
+      2020,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-planification-des-taches-avec-cron",
+      "linux-s1-s2-chp15-planification-des-taches-avec-cron"
+     ]
+    },
+    {
+     "id": "ssh",
+     "name": "Accès distant SSH",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "nfs",
+     "name": "Partage NFS",
+     "years": [
+      2017,
+      2021,
+      2022,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "linux-s3-chap-9-quotas"
+     ]
+    },
+    {
+     "id": "iptables",
+     "name": "Pare-feu et NAT (iptables)",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2023,
+      2024
+     ],
+     "chapters": []
+    },
+    {
+     "id": "annuaire",
+     "name": "Annuaires LDAP et NIS",
+     "years": [
+      2018,
+      2021,
+      2022,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "mail",
+     "name": "Messagerie (Postfix)",
+     "years": [
+      2018,
+      2020,
+      2022,
+      2025
+     ],
+     "chapters": []
+    },
+    {
+     "id": "samba",
+     "name": "Partage Samba",
+     "years": [
+      2016,
+      2018,
+      2020,
+      2023
+     ],
+     "chapters": [
+      "linux-s3-chap-9-quotas"
+     ]
+    },
+    {
+     "id": "proxy",
+     "name": "Proxy Squid",
+     "years": [
+      2023
+     ],
+     "chapters": []
+    }
+   ]
+  },
+  "SEP": {
+   "years": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "incomplete": [],
+   "topics": [
+    {
+     "id": "ntfs",
+     "name": "Autorisations NTFS et partages",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s2-s42-chap3",
+      "sep-s1-s41-chap5"
+     ]
+    },
+    {
+     "id": "dhcp",
+     "name": "DHCP",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap2",
+      "sep-s3-s43-chap3"
+     ]
+    },
+    {
+     "id": "dns",
+     "name": "DNS",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap5",
+      "sep-s3-s43-chap6"
+     ]
+    },
+    {
+     "id": "ipsec",
+     "name": "IPSec",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap8"
+     ]
+    },
+    {
+     "id": "gpo",
+     "name": "Stratégies de groupe (GPO)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s2-s42-chap6",
+      "sep-s2-s42-chap7",
+      "sep-s4-s44-chap5"
+     ]
+    },
+    {
+     "id": "comptes",
+     "name": "Utilisateurs, groupes et OU",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s2-s42-chap2",
+      "sep-s2-s42-chap5",
+      "sep-s4-s44-chap4"
+     ]
+    },
+    {
+     "id": "vpn",
+     "name": "VPN et accès distant",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap9",
+      "sep-s3-s43-chap10"
+     ]
+    },
+    {
+     "id": "wins",
+     "name": "WINS et NetBIOS",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap7",
+      "sep-s3-s43-chap4"
+     ]
+    },
+    {
+     "id": "ad",
+     "name": "Active Directory : forêt et domaines",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s4-s44-chap1",
+      "sep-s4-s44-chap2"
+     ]
+    },
+    {
+     "id": "disques",
+     "name": "Disques, volumes et RAID",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s2-s42-chap12",
+      "sep-s1-s41-chap4"
+     ]
+    },
+    {
+     "id": "impression",
+     "name": "Impression",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s2-s42-chap4"
+     ]
+    },
+    {
+     "id": "fsmo",
+     "name": "Maîtres d'opérations (FSMO)",
+     "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s4-s44-chap9"
+     ]
+    },
+    {
+     "id": "sites",
+     "name": "Sites et réplication AD",
+     "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s4-s44-chap7",
+      "sep-s4-s44-chap8"
+     ]
+    },
+    {
+     "id": "logiciels",
+     "name": "Déploiement de logiciels par GPO",
+     "years": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s4-s44-chap6"
+     ]
+    },
+    {
+     "id": "approbation",
+     "name": "Relations d'approbation",
+     "years": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s4-s44-chap2"
+     ]
+    },
+    {
+     "id": "routage",
+     "name": "Routage sous Windows Server",
+     "years": [
+      2017,
+      2019,
+      2020,
+      2022,
+      2024,
+      2025
+     ],
+     "chapters": [
+      "sep-s3-s43-chap1"
+     ]
+    },
+    {
+     "id": "quotas",
+     "name": "Quotas de disque",
+     "years": [
+      2016,
+      2018,
+      2019,
+      2021
+     ],
+     "chapters": [
+      "sep-s2-s42-chap13"
+     ]
+    },
+    {
+     "id": "audit",
+     "name": "Audit",
+     "years": [
+      2016,
+      2019,
+      2024
+     ],
+     "chapters": [
+      "sep-s2-s42-chap8"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -8,7 +8,7 @@
 //
 // Change VERSION every time you change files in assets/ or data/.
 
-const VERSION = "btspath-v30";
+const VERSION = "btspath-v31";
 const APP = `${VERSION}-app`;
 const FILES = "btspath-files"; // same name in assets/js/offline.js
 const KEEP = [APP, FILES];
@@ -20,7 +20,7 @@ const SHELL = [
   "assets/js/config.js", "assets/js/subnet.js", "assets/js/terminal.js", "assets/js/offline.js",
   "assets/fonts/atkinson-400.woff2", "assets/fonts/atkinson-700.woff2", "assets/fonts/bricolage-700.woff2", "assets/fonts/jetbrains.woff2",
   "assets/img/logo.svg", "assets/img/icon-192.png",
-  "data/manifest.json", "data/exams.json", "data/quizzes/index.json", "data/labs/index.json",
+  "data/manifest.json", "data/exams.json", "data/topics.json", "data/quizzes/index.json", "data/labs/index.json",
 ];
 
 self.addEventListener("install", (e) => {
