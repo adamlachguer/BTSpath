@@ -21,9 +21,9 @@ function save() {
 }
 
 export const STATUSES = [
-  { id: "todo", label: "Pas commencé" },
-  { id: "learning", label: "En cours" },
-  { id: "revised", label: "Révisé" },
+  { id: "todo", label: "Not started" },
+  { id: "learning", label: "In progress" },
+  { id: "revised", label: "Revised" },
 ];
 
 export function getStatus(id) {
@@ -135,7 +135,7 @@ export function exportBackup() {
 // Returns the number of chapters restored, or throws if the file is not a BTSPath backup.
 export function importBackup(text) {
   const file = JSON.parse(text);
-  if (file?.app !== "BTSPath" || typeof file.data !== "object") throw new Error("Ce fichier n'est pas une sauvegarde BTSPath.");
+  if (file?.app !== "BTSPath" || typeof file.data !== "object") throw new Error("This file is not a BTSPath backup.");
   const valid = new Set(["learning", "revised"]);
   const progress = {};
   for (const [id, s] of Object.entries(file.data.progress || {})) if (valid.has(s)) progress[id] = s;

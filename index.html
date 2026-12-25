@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N9V7KD96"></script>
   <script>
@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BTSPath</title>
-  <meta name="description" content="BTSPath — Ton parcours vers la réussite en BTS. Ressources, suivi de révision et quiz pour les étudiants BTS au Maroc.">
+  <meta name="description" content="BTSPath — courses, quizzes and national exams with solutions for BTS SRI students in Morocco.">
   <meta name="theme-color" content="#0B1F3A">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -25,27 +25,27 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#app">Aller au contenu</a>
+  <a class="skip" href="#app">Skip to content</a>
 
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#/" aria-label="BTSPath — accueil">
+      <a class="brand" href="#/" aria-label="BTSPath — home">
         <span id="brand-logo"></span><span class="brand-name">BTS<span>Path</span></span>
       </a>
-      <nav class="nav" aria-label="Navigation principale" id="nav"></nav>
+      <nav class="nav" aria-label="Main menu" id="nav"></nav>
       <div class="topbar-tools">
         <button class="btn btn-ghost btn-sm install-btn" id="install" hidden></button>
-        <button class="search-trigger" id="open-search" aria-label="Rechercher une ressource">
-          <span id="search-icon"></span><span class="search-label">Rechercher…</span><kbd>Ctrl K</kbd>
+        <button class="search-trigger" id="open-search" aria-label="Search">
+          <span id="search-icon"></span><span class="search-label">Search…</span><kbd>Ctrl K</kbd>
         </button>
-        <button class="icon-btn" id="theme-toggle" aria-label="Changer de thème"></button>
+        <button class="icon-btn" id="theme-toggle" aria-label="Change theme"></button>
       </div>
     </div>
   </header>
   <div class="offline-bar" id="offline" role="status" hidden></div>
 
   <main id="app" tabindex="-1">
-    <div class="container loading">Chargement…</div>
+    <div class="container loading">Loading…</div>
   </main>
 
   <footer class="footer">
@@ -55,22 +55,23 @@
         <p>An independent learning platform for BTS students in Morocco.</p>
         <p class="muted">© 2026 BTSPath.</p>
       </div>
-      <nav class="footer-links" aria-label="Liens secondaires">
-        <a href="#/quizzes">Quiz</a>
-        <a href="#/request">Demander une ressource</a>
-        <a href="#/about">À propos</a>
+      <nav class="footer-links" aria-label="More links">
+        <a href="#/tools">IPv4 calculator</a>
+        <a href="#/progress">My progress</a>
+        <a href="#/request" id="footer-request" hidden>Request a resource</a>
+        <a href="#/about">About</a>
       </nav>
     </div>
   </footer>
 
-  <nav class="tabbar" aria-label="Navigation mobile" id="tabbar"></nav>
+  <nav class="tabbar" aria-label="Main menu (phone)" id="tabbar"></nav>
 
-  <dialog class="palette" id="palette" aria-label="Recherche rapide">
+  <dialog class="palette" id="palette" aria-label="Quick search">
     <div class="palette-box">
       <div class="palette-input">
         <span id="palette-icon"></span>
-        <input id="palette-q" type="search" placeholder="Rechercher un chapitre ou un fichier…" autocomplete="off" aria-controls="palette-results">
-        <kbd>Échap</kbd>
+        <input id="palette-q" type="search" placeholder="Search a chapter, a file or an exam…" autocomplete="off" aria-controls="palette-results">
+        <kbd>Esc</kbd>
       </div>
       <ul id="palette-results" class="palette-results" role="listbox"></ul>
     </div>

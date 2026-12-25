@@ -9,8 +9,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 // Same command written slightly differently should still count: extra spaces, long dashes, trailing ";".
 const normalize = (cmd) => cmd.replace(/[\u2013\u2014\u2212]/g, "-").replace(/\s+/g, " ").replace(/\s*;\s*$/, "").trim();
 
+const hintOf = (step) => (step.hint ? `<span lang="fr">${esc(step.hint)}</span>` : "Read the task again.");
+
 const BUILTINS = ["cd", "echo", "pwd", "type", "history", "help", "exit", "export", "alias"];
 
+// The outputs stay in French: they copy a Linux system installed in French, like in the course.
 // A few generic commands behave like a real terminal, so the student can look around freely.
 function simulate(cmd, ctx) {
   const [name, ...args] = cmd.split(" ");
@@ -34,10 +37,10 @@ function simulate(cmd, ctx) {
       return BUILTINS.includes(args[0]) ? `${args[0]} est une primitive du shell` : `${args[0]} est /usr/bin/${args[0]}`;
     }
     case "man":
-      if (args[0] === "ls") return "LS(1)                    Commandes de l'utilisateur                    LS(1)\n\nNOM\n       ls - afficher le contenu de répertoires\n\nSYNOPSIS\n       ls [OPTION]... [FICHIER]...\n\n(simulation — dans un vrai terminal, appuie sur q pour quitter)";
-      return args[0] ? `(simulation) Pas de page de manuel pour ${args[0]} dans le simulateur.` : "Quelle page de manuel voulez-vous ?";
+      if (args[0] === "ls") return "LS(1)                    Commandes de l'utilisateur                    LS(1)\n\nNOM\n       ls - afficher le contenu de répertoires\n\nSYNOPSIS\n       ls [OPTION]... [FICHIER]...\n\n(simulation: in a real terminal, press q to quit)";
+      return args[0] ? `(simulation) No manual page for ${args[0]} in the simulator.` : "Quelle page de manuel voulez-vous ?";
     case "help":
-      return "Commandes du simulateur : clear, history, pwd, whoami, help\nBoutons « Indice » et « Solution » sous le terminal.\nTape la commande demandée dans la consigne, puis Entrée.";
+      return "Simulator commands: clear, history, pwd, whoami, help\nUse the “Hint” and “Solution” buttons under the terminal.\nType the command asked in the task, then press Enter.";
     default: return null;
   }
 }
@@ -71,7 +74,7 @@ export function renderLab(root, lab, labId) {
 
   root.innerHTML = `
     <div class="lab-top">
-      <div class="lab-steps" id="lab-steps" aria-label="Étapes"></div>
+      <div class="lab-steps" id="lab-steps" aria-label="Steps"></div>
       <div class="lab-task" id="lab-task" aria-live="polite"></div>
     </div>
     <div class="term" id="term">
@@ -80,14 +83,14 @@ export function renderLab(root, lab, labId) {
         <div id="term-out"></div>
         <form class="term-line" id="term-form" autocomplete="off">
           <label class="term-prompt" for="term-in">${esc(lab.prompt)}</label>
-          <input id="term-in" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" aria-label="Commande">
+          <input id="term-in" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" aria-label="Command">
         </form>
       </div>
     </div>
     <div class="lab-help">
-      <button class="btn btn-ghost btn-sm" data-hint>${icon("quiz", 16)} Indice</button>
+      <button class="btn btn-ghost btn-sm" data-hint>${icon("quiz", 16)} Hint</button>
       <button class="btn btn-ghost btn-sm" data-solution>${icon("info", 16)} Solution</button>
-      <button class="btn btn-ghost btn-sm" data-restart>${icon("retry", 16)} Recommencer</button>
+      <button class="btn btn-ghost btn-sm" data-restart>${icon("retry", 16)} Start again</button>
     </div>`;
 
   const out = root.querySelector("#term-out");
@@ -110,7 +113,7 @@ export function renderLab(root, lab, labId) {
   function renderHeader() {
     root.querySelector("#lab-steps").innerHTML = steps.map((s, i) => {
       const cls = i < state.index ? (state.helped.has(i) ? "helped" : "done") : i === state.index ? "now" : "";
-      return `<span class="lab-dot ${cls}" title="${s.challenge ? "Défi" : `Étape ${i + 1}`}">${s.challenge ? "★" : i + 1}</span>`;
+      return `<span class="lab-dot ${cls}" title="${s.challenge ? "Challenge" : `Step ${i + 1}`}">${s.challenge ? "★" : i + 1}</span>`;
     }).join("");
 
     const task = root.querySelector("#lab-task");
@@ -119,11 +122,11 @@ export function renderLab(root, lab, labId) {
     if (!step) {
       const clean = steps.length - state.helped.size;
       task.innerHTML = `<div class="lab-done">
-        <strong>${icon("check", 20)} Terminal terminé !</strong>
-        <p>${clean}/${steps.length} étapes réussies sans aide.${state.helped.size ? " Refais les étapes en jaune pour t'entraîner." : " Parfait."}</p>
+        <strong>${icon("check", 20)} Terminal finished!</strong>
+        <p>${clean}/${steps.length} steps done without help.${state.helped.size ? " Try the yellow steps again to practise." : " Perfect."}</p>
         <div class="row-actions">
-          <button class="btn btn-primary btn-sm" data-restart>${icon("retry", 16)} Recommencer</button>
-          <a class="btn btn-ghost btn-sm" href="#/subject/${lab.chapterId.split("-")[0].toUpperCase()}">Retour au chapitre</a>
+          <button class="btn btn-primary btn-sm" data-restart>${icon("retry", 16)} Start again</button>
+          <a class="btn btn-ghost btn-sm" href="#/subject/${lab.chapterId.split("-")[0].toUpperCase()}">Back to the course</a>
         </div></div>`;
       input.disabled = true;
       root.querySelector(".lab-help").hidden = true;
@@ -132,10 +135,10 @@ export function renderLab(root, lab, labId) {
     input.disabled = false;
     root.querySelector(".lab-help").hidden = false;
     root.querySelector("[data-hint]").hidden = !!step.challenge;
-    const seqInfo = step.accept_sequence ? ` <span class="muted">(${state.seq + 1}/${step.accept_sequence.length} commandes)</span>` : "";
-    task.innerHTML = `<span class="lab-label">${step.challenge ? "Défi final · sans indice" : `Étape ${state.index + 1} / ${steps.length - (lab.challenge ? 1 : 0)}`}</span>
-      ${step.section ? `<span class="lab-section">${icon("book", 14)} Cours : ${esc(step.section)}</span>` : ""}
-      <p>${esc(step.task)}${seqInfo}</p>`;
+    const seqInfo = step.accept_sequence ? ` <span class="muted">(${state.seq + 1}/${step.accept_sequence.length} commands)</span>` : "";
+    task.innerHTML = `<span class="lab-label">${step.challenge ? "Final challenge · no hints" : `Step ${state.index + 1} / ${steps.length - (lab.challenge ? 1 : 0)}`}</span>
+      ${step.section ? `<span class="lab-section">${icon("book", 14)} Course: <span lang="fr">${esc(step.section)}</span></span>` : ""}
+      <p><span lang="fr">${esc(step.task)}</span>${seqInfo}</p>`;
   }
 
   function nextStep() {
@@ -144,7 +147,7 @@ export function renderLab(root, lab, labId) {
     state.seq = 0;
     persist();
     renderHeader();
-    if (state.index >= steps.length) print(`${icon("check", 14)} Bravo, tu as terminé « ${esc(lab.title)} ».`, "t-ok");
+    if (state.index >= steps.length) print(`${icon("check", 14)} Well done, you finished “<span lang="fr">${esc(lab.title)}</span>”.`, "t-ok");
   }
 
   function run(raw) {
@@ -159,7 +162,7 @@ export function renderLab(root, lab, labId) {
     const step = current();
     if (!step) {
       const res = simulate(cmd, ctx);
-      print(res === null ? `${esc(cmd.split(" ")[0])} : commande non disponible dans le simulateur` : esc(res), res === null ? "t-err" : "");
+      print(res === null ? `${esc(cmd.split(" ")[0])}: command not available in the simulator` : esc(res), res === null ? "t-err" : "");
       return;
     }
 
@@ -172,11 +175,11 @@ export function renderLab(root, lab, labId) {
       if (result) print(esc(result));
       if (step.accept_sequence && state.seq + 1 < step.accept_sequence.length) {
         state.seq += 1;
-        print(`${icon("check", 14)} Bien. Continue…`, "t-ok");
+        print(`${icon("check", 14)} Good. Keep going…`, "t-ok");
         renderHeader();
         return;
       }
-      print(`${icon("check", 14)} Correct !${step.note ? " " + esc(step.note) : ""}`, "t-ok");
+      print(`${icon("check", 14)} Correct!${step.note ? ` <span lang="fr">${esc(step.note)}</span>` : ""}`, "t-ok");
       nextStep();
       return;
     }
@@ -189,12 +192,12 @@ export function renderLab(root, lab, labId) {
 
     state.tries += 1;
     if (step.challenge) {
-      print(`✗ Ce n'est pas ça.${state.tries >= 3 ? " Tu peux afficher la solution." : ""}`, "t-err");
+      print(`✗ That is not it.${state.tries >= 3 ? " You can show the solution." : ""}`, "t-err");
     } else if (state.tries === 1) {
-      print(`✗ Pas tout à fait. 💡 ${esc(step.hint || "Relis la consigne.")}`, "t-err");
+      print(`✗ Not quite. Hint: ${hintOf(step)}`, "t-err");
     } else if (state.tries === 2) {
       const first = expected(step)[0].split(" ")[0];
-      print(`✗ Encore un essai. La commande commence par : <code>${esc(first)} …</code>`, "t-err");
+      print(`✗ Try once more. The command starts with: <code>${esc(first)} …</code>`, "t-err");
     } else {
       showSolution();
     }
@@ -205,7 +208,7 @@ export function renderLab(root, lab, labId) {
     if (!step) return;
     state.helped.add(state.index);
     persist();
-    print(`Solution : <code>${esc(expected(step)[0])}</code> — tape-la pour continuer.`, "t-hint");
+    print(`Solution: <code>${esc(expected(step)[0])}</code> — type it to continue.`, "t-hint");
     renderHeader();
   }
 
@@ -231,7 +234,7 @@ export function renderLab(root, lab, labId) {
   root.addEventListener("click", (e) => {
     if (e.target.closest("[data-hint]")) {
       const step = current();
-      if (step) { state.helped.add(state.index); persist(); renderHeader(); print(`💡 ${esc(step.hint || "Relis la consigne.")}`, "t-hint"); }
+      if (step) { state.helped.add(state.index); persist(); renderHeader(); print(`Hint: ${hintOf(step)}`, "t-hint"); }
     } else if (e.target.closest("[data-solution]")) {
       showSolution();
     } else if (e.target.closest("[data-restart]")) {
@@ -248,9 +251,9 @@ export function renderLab(root, lab, labId) {
   });
 
   function intro() {
-    print(esc(lab.intro), "t-intro");
-    print("Tape <code>help</code> pour l'aide. Flèche ↑ pour reprendre une commande.", "t-intro");
-    if (state.index > 0 && state.index < steps.length) print(`Reprise à l'étape ${state.index + 1}.`, "t-intro");
+    print(`<span lang="fr">${esc(lab.intro)}</span>`, "t-intro");
+    print("Type <code>help</code> for help. Press ↑ to reuse a command.", "t-intro");
+    if (state.index > 0 && state.index < steps.length) print(`Back at step ${state.index + 1}.`, "t-intro");
   }
 
   intro();

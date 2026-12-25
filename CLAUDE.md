@@ -1,7 +1,8 @@
 # BTSPath — instructions for Claude
 
 BTSPath is an independent learning platform for BTS students in Morocco (owner: a BTS SRI student, beginner level,
-limited Claude Pro usage). Static site: plain HTML/CSS/JS, no framework, no backend, no database. UI text is French.
+limited Claude Pro usage). Static site: plain HTML/CSS/JS, no framework, no backend, no database. Interface text is English;
+course titles, quizzes, terminal tasks and exams stay in French (marked `lang="fr"`), because the national exam is in French.
 V2 work follows `V2_PLAN.md` (branch `v2`).
 Read README.md only if you need details not covered here. **Do not re-explore the whole project: this file is the map.**
 
@@ -24,6 +25,8 @@ Read README.md only if you need details not covered here. **Do not re-explore th
   Those folders are NOT committed (public repo): before publishing, the owner must confirm he may publish them.
 - `data/quizzes/index.json` + `data/quizzes/<id>.json` — quizzes (engine: `assets/js/quiz.js`).
 - `data/labs/index.json` + `data/labs/<id>.json` — guided terminals (engine: `assets/js/terminal.js`).
+- Menu (desktop and phone bar) = `NAV` in app.js: Home, Courses (`#/cours`), Quizzes, Exams, Planner. Tools/About/My progress: footer.
+  Shown names: Networking, Linux, Windows (SEP); the ids stay `NETWORK`, `LINUX`, `SEP`. Request page: links hidden until `config.js` has a form/email.
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.
 - `sw.js` offline cache: **bump `VERSION` (btspath-vN) whenever assets/ or data/ files change.**
 

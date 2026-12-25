@@ -22,10 +22,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES = os.path.join(ROOT, "resources")
 OUTPUT = os.path.join(ROOT, "data", "manifest.json")
 
+# "name" and "full" are only what students see (English). Never change the keys: saved progress uses them.
 SUBJECTS = {
-    "NETWORK": {"name": "Network", "full": "Réseaux informatiques"},
-    "LINUX": {"name": "Linux", "full": "Administration Linux"},
-    "SEP": {"name": "SEP", "full": "Systèmes d'exploitation propriétaires"},
+    "NETWORK": {"name": "Networking", "full": "Computer networks, Cisco"},
+    "LINUX": {"name": "Linux", "full": "Linux administration"},
+    "SEP": {"name": "Windows (SEP)", "full": "Proprietary operating systems"},
 }
 
 ALLOWED_EXT = {".pdf", ".pptx", ".ppt", ".docx", ".doc", ".xlsx", ".zip", ".txt"}
@@ -33,6 +34,14 @@ ALLOWED_EXT = {".pdf", ".pptx", ".ppt", ".docx", ".doc", ".xlsx", ".zip", ".txt"
 # Manual label fixes for file names that are not clear enough on their own.
 # Key = path relative to resources/ (with forward slashes).
 LABEL_OVERRIDES = {
+    # these files have no title in their name: titles come from the first page of each course
+    "NETWORK/S1/Chapitre 1.pdf": "Chapitre 1 · Mise en réseau aujourd'hui",
+    "NETWORK/S1/chapitre 2.pdf": "Chapitre 2 · Configuration des paramètres de base de commutateur et de périphérique final",
+    "NETWORK/S1/Chapitre 3.pdf": "Chapitre 3 · Protocoles et Modèles",
+    "NETWORK/S1/chapitre 4.pdf": "Chapitre 4 · Couche physique",
+    "NETWORK/S1/Chapitre 5.pdf": "Chapitre 5 · Couche liaison de données",
+    "NETWORK/S1/chapitre 6.pdf": "Chapitre 6 · Commutation Ethernet",
+    "NETWORK/S1/CHapitre 7.pdf": "Chapitre 7 · Couche réseau",  # its first page says "Chapitre 6"
     "LINUX/S3/archivage2.pdf": "Archivage",
     "LINUX/S3/chapitre sauvegardevd.pdf": "Sauvegarde",
     "NETWORK/S2/Ch2_Routage_Staique_CDP.pdf": "Chapitre 2 · Routage statique et CDP",

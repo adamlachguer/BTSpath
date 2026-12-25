@@ -56,10 +56,10 @@ export function renderQuiz(root, original, quizId, options = {}) {
         <span style="width:${pct}%"></span>
       </div>
       <p class="quiz-count">Question ${index + 1} / ${quiz.questions.length}
-        ${options.timeLimit ? `<span class="quiz-timer" data-timer aria-label="Temps restant">${clock(endAt - Date.now())}</span>` : ""}</p>
-      ${q.srcTitle ? `<p class="quiz-src">${esc(q.srcTitle)}</p>` : ""}
-      <h2 class="quiz-question">${esc(q.question)}</h2>
-      <div class="choices" role="group" aria-label="Réponses">
+        ${options.timeLimit ? `<span class="quiz-timer" data-timer aria-label="Time left">${clock(endAt - Date.now())}</span>` : ""}</p>
+      ${q.srcTitle ? `<p class="quiz-src" lang="fr">${esc(q.srcTitle)}</p>` : ""}
+      <h2 class="quiz-question" lang="fr">${esc(q.question)}</h2>
+      <div class="choices" role="group" aria-label="Answers" lang="fr">
         ${q.choices.map((c, i) => {
           let state = "";
           if (done && i === q.answer) state = "is-correct";
@@ -73,12 +73,12 @@ export function renderQuiz(root, original, quizId, options = {}) {
       <div class="quiz-feedback" aria-live="polite">
         ${done ? `
           <div class="feedback ${chosen === q.answer ? "good" : "bad"}">
-            <strong>${chosen === q.answer ? "Bonne réponse !" : "Pas tout à fait."}</strong>
-            ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ""}
+            <strong>${chosen === q.answer ? "Right answer!" : "Not quite."}</strong>
+            ${q.explanation ? `<p lang="fr">${esc(q.explanation)}</p>` : ""}
           </div>
           <button class="btn btn-primary" data-next>
-            ${index + 1 < quiz.questions.length ? "Question suivante" : "Voir mon score"} ${icon("arrow", 18)}
-          </button>` : `<p class="hint">Astuce : tu peux répondre avec les touches A, B, C, D.</p>`}
+            ${index + 1 < quiz.questions.length ? "Next question" : "See my score"} ${icon("arrow", 18)}
+          </button>` : `<p class="hint">Tip: you can answer with the keys A, B, C, D.</p>`}
       </div>`;
     if (done) root.querySelector("[data-next]").focus({ preventScroll: true });
   }
@@ -90,7 +90,7 @@ export function renderQuiz(root, original, quizId, options = {}) {
     const pct = Math.round((score / total) * 100);
     const previousBest = quizId ? getQuizBest(quizId) : null;
     if (quizId) setQuizBest(quizId, pct);
-    const message = pct === 100 ? "Parfait, tout est juste !" : pct >= 70 ? "Très bien, continue comme ça." : pct >= 40 ? "Pas mal — relis le chapitre et réessaie." : "Reprends le chapitre, puis retente ta chance.";
+    const message = pct === 100 ? "Perfect, everything is right!" : pct >= 70 ? "Very good, keep going." : pct >= 40 ? "Not bad. Read the chapter again and retry." : "Go back to the chapter, then try again.";
     const r = 52, c = 2 * Math.PI * r;
 
     root.innerHTML = `
@@ -100,24 +100,24 @@ export function renderQuiz(root, original, quizId, options = {}) {
           <circle cx="60" cy="60" r="${r}" class="ring-value" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct / 100)}"/>
         </svg>
         <div class="ring-label"><strong>${score}/${total}</strong><span>${pct}%</span></div>
-        ${timeUp ? `<p class="muted"><strong>Temps écoulé.</strong> Les questions sans réponse comptent comme fausses.</p>` : ""}
+        ${timeUp ? `<p class="muted"><strong>Time is up.</strong> Questions without an answer count as wrong.</p>` : ""}
         <h2>${message}</h2>
-        ${previousBest !== null ? `<p class="muted">Meilleur score précédent : ${previousBest}%</p>` : ""}
+        ${previousBest !== null ? `<p class="muted">Previous best score: ${previousBest}%</p>` : ""}
         <div class="row-actions center">
-          <button class="btn btn-primary" data-retry>${icon("retry", 18)} Réessayer</button>
-          ${score < total && options.reviewHref ? `<a class="btn btn-ghost" href="${options.reviewHref}">Revoir mes erreurs</a>` : ""}
-          <a class="btn btn-ghost" href="${options.backHref || "#/quizzes"}">${esc(options.backLabel || "Tous les quiz")}</a>
+          <button class="btn btn-primary" data-retry>${icon("retry", 18)} Try again</button>
+          ${score < total && options.reviewHref ? `<a class="btn btn-ghost" href="${options.reviewHref}">Review my mistakes</a>` : ""}
+          <a class="btn btn-ghost" href="${options.backHref || "#/quizzes"}">${esc(options.backLabel || "All quizzes")}</a>
         </div>
       </div>
-      <h3 class="review-title">Correction</h3>
+      <h3 class="review-title">Answers</h3>
       <ol class="review">
         ${quiz.questions.map((q, i) => `
           <li class="${answers[i] === q.answer ? "good" : "bad"}">
             <span class="review-icon">${icon(answers[i] === q.answer ? "check" : "x", 16)}</span>
-            <div><p>${esc(q.question)}</p>
-            ${q.srcTitle ? `<p class="quiz-src">${esc(q.srcTitle)}</p>` : ""}
-            ${answers[i] === undefined ? `<p class="muted">Pas de réponse.</p>` : ""}
-            <p class="muted">Bonne réponse : ${esc(q.choices[q.answer])}</p></div>
+            <div><p lang="fr">${esc(q.question)}</p>
+            ${q.srcTitle ? `<p class="quiz-src" lang="fr">${esc(q.srcTitle)}</p>` : ""}
+            ${answers[i] === undefined ? `<p class="muted">No answer.</p>` : ""}
+            <p class="muted">Right answer: <span lang="fr">${esc(q.choices[q.answer])}</span></p></div>
           </li>`).join("")}
       </ol>`;
     root.querySelector("[data-retry]").focus({ preventScroll: true });

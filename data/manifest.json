@@ -3,8 +3,8 @@
   "subjects": [
     {
       "id": "NETWORK",
-      "name": "Network",
-      "full": "Réseaux informatiques",
+      "name": "Networking",
+      "full": "Computer networks, Cisco",
       "semesters": [
         "S1",
         "S2",
@@ -15,7 +15,7 @@
     {
       "id": "LINUX",
       "name": "Linux",
-      "full": "Administration Linux",
+      "full": "Linux administration",
       "semesters": [
         "S1-S2",
         "S3"
@@ -23,8 +23,8 @@
     },
     {
       "id": "SEP",
-      "name": "SEP",
-      "full": "Systèmes d'exploitation propriétaires",
+      "name": "Windows (SEP)",
+      "full": "Proprietary operating systems",
       "semesters": [
         "S1",
         "S2",
@@ -380,7 +380,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 1,
-      "label": "Chapitre 1",
+      "label": "Chapitre 1 · Mise en réseau aujourd'hui",
       "filename": "Chapitre 1.pdf",
       "type": "pdf",
       "sizeBytes": 958580,
@@ -391,7 +391,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 2,
-      "label": "Chapitre 2",
+      "label": "Chapitre 2 · Configuration des paramètres de base de commutateur et de périphérique final",
       "filename": "chapitre 2.pdf",
       "type": "pdf",
       "sizeBytes": 797627,
@@ -402,7 +402,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 3,
-      "label": "Chapitre 3",
+      "label": "Chapitre 3 · Protocoles et Modèles",
       "filename": "Chapitre 3.pdf",
       "type": "pdf",
       "sizeBytes": 1052566,
@@ -413,7 +413,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 4,
-      "label": "Chapitre 4",
+      "label": "Chapitre 4 · Couche physique",
       "filename": "chapitre 4.pdf",
       "type": "pdf",
       "sizeBytes": 868030,
@@ -424,7 +424,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 5,
-      "label": "Chapitre 5",
+      "label": "Chapitre 5 · Couche liaison de données",
       "filename": "Chapitre 5.pdf",
       "type": "pdf",
       "sizeBytes": 420224,
@@ -435,7 +435,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 6,
-      "label": "Chapitre 6",
+      "label": "Chapitre 6 · Commutation Ethernet",
       "filename": "chapitre 6.pdf",
       "type": "pdf",
       "sizeBytes": 787458,
@@ -446,7 +446,7 @@
       "subject": "NETWORK",
       "semester": "S1",
       "chapterNumber": 7,
-      "label": "Chapitre 7",
+      "label": "Chapitre 7 · Couche réseau",
       "filename": "CHapitre 7.pdf",
       "type": "pdf",
       "sizeBytes": 4229949,

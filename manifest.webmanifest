@@ -1,8 +1,8 @@
 {
   "name": "BTSPath — Your path to BTS success",
   "short_name": "BTSPath",
-  "description": "Ressources, suivi de révision et quiz pour les étudiants BTS au Maroc.",
-  "lang": "fr",
+  "description": "Courses, quizzes and national exams with solutions for BTS SRI students in Morocco.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
