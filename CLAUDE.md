@@ -32,6 +32,11 @@ Read README.md only if you need details not covered here. **Do not re-explore th
   `Linux_2026_Enonce.pdf` is scanned (no text) and outside the range.
 - `data/quizzes/index.json` + `data/quizzes/<id>.json` — quizzes (engine: `assets/js/quiz.js`).
 - `data/labs/index.json` + `data/labs/<id>.json` — guided terminals (engine: `assets/js/terminal.js`).
+- Databases = page `#/databases` "Database workshop" (branch `v2.2`), 5 steps, one case (TD_BTS_Inscriptions). Not in the manifest (no files).
+  Code: `assets/js/workshop.js`. Questions: `data/db/workshop.json` (`check` = answer written by Claude, shown "To check"), `data/db/access.json`.
+  `python tools/build_db.py` makes `base_bts.sql` + `td_exemple.sql` (SQLite) from the private `extracted/db/` and checks every answer: run it
+  after a change. SQL answers are compared by RESULT on both databases (the 90 invented students are all "validée"). New question = change `total`
+  in `STEPS`. Progress = `db` in store. sql.js 1.17.0 is in `assets/js/lib`. **Never publish the PDFs of `extracted/db`** (owner's decision for now).
 - Menu (desktop and phone bar) = `NAV` in app.js: Home, Courses (`#/cours`), Quizzes, Exams, Planner. Tools/About/My progress: footer.
   Shown names: Networking, Linux, Windows (SEP); the ids stay `NETWORK`, `LINUX`, `SEP`. Request page: links hidden until `config.js` has a form/email.
 - `assets/js/app.js` pages/router (incl. `#/plan` exam countdown + revision planner, home streak) · `store.js` localStorage (`days` = study days for the streak, `exam` = plan) · `subnet.js` IPv4/VLSM tool · `style.css` design.
@@ -83,6 +88,8 @@ Accept common IOS abbreviations only if the course uses them (e.g. `conf t` for 
 Many NETWORK config commands are on image slides: if the extracted text has no commands, say so (needs OCR).
 
 ## Status (update this section when you finish work)
+- Branch `v2.2` (local, not pushed): Math exams + Réseaux 2026, Databases workshop. The owner still has to confirm the 2 "To check" texts
+  (MCD questions 4 and 5) in `data/db/workshop.json`: then move the text from `check` to `explain`.
 - V2 is live since 2026-12-25 (merged into `main`, tag `v2.0`). Upload is slow here (about 85 KB/s): push big commits in the background, no time limit.
 - Done (quiz): every chapter that has text (86). LINUX CHP1–5, CHP16, CHP17 · NETWORK all (S1 ch1–7, IPv4, transport, application, VLSM, EIGRP; S2 ch1–7, 10, 11; S3 ch1–7). Older: LINUX CHP6, S3 Noyau, Démarrage, Systèmes de fichiers, Quotas (+Samba/NFS in same PDF), RAID, LVM · NETWORK S3 Ch3 VLAN · SEP S1 complete (S41 Chap1, Chap3–12; no Chap2 file exists) · SEP S2 complete (S42 Chap1–13) · SEP S3 complete (S43 Chap1–10) · SEP S4 complete (S44 Chap1–2, Chap4–10; no Chap3 file exists).
 - LINUX S3 quizzes now come from the owner's file `Révision GNU_Linux — BTS SRI.html` (110 case questions; file

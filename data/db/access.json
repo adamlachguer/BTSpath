@@ -1,0 +1,226 @@
+{
+ "title": "QCM Access 2016",
+ "description": "20 questions du QCM Access 2016 du TD, avec son corrigé.",
+ "questions": [
+  {
+   "question": "Quelle est la principale différence entre Access et Excel ?",
+   "choices": [
+    "Access ne permet que des tableaux en lignes et colonnes",
+    "Access permet de relier plusieurs tables et de créer une application sur mesure",
+    "Access est plus facile à apprendre qu'Excel",
+    "Access ne gère pas de grandes quantités de données"
+   ],
+   "answer": 1,
+   "explanation": "Access relie plusieurs tables (clients, commandes, facturation, stocks) et se personnalise en application sur mesure ; il est en revanche plus strict et demande plus d'apprentissage."
+  },
+  {
+   "question": "Pour créer une nouvelle base de données, sur quel bouton faut-il cliquer à l'ouverture d'Access ?",
+   "choices": [
+    "Base de données du bureau vide",
+    "Ouvrir d'autres fichiers",
+    "Composants d'application",
+    "Création de requête"
+   ],
+   "answer": 0,
+   "explanation": "« Base de données du bureau vide », puis nom et emplacement, puis « Créer »."
+  },
+  {
+   "question": "Quel objet Access sert à IMPRIMER les données sous différentes présentations ?",
+   "choices": [
+    "Les tables",
+    "Les formulaires",
+    "Les états",
+    "Les macros"
+   ],
+   "answer": 2,
+   "explanation": "Les états servent à imprimer les données (liste sur 3 colonnes, regroupée par région, etc.)."
+  },
+  {
+   "question": "Quelle touche permet de faire apparaître à tout moment la fenêtre principale contenant les objets ?",
+   "choices": [
+    "F1",
+    "F5",
+    "F11",
+    "F12"
+   ],
+   "answer": 2,
+   "explanation": "La touche F11 affiche la fenêtre principale contenant les objets."
+  },
+  {
+   "question": "Quel langage faut-il maîtriser pour utiliser les modules ?",
+   "choices": [
+    "HTML",
+    "Python",
+    "VBA (Visual Basic for Applications)",
+    "JavaScript"
+   ],
+   "answer": 2,
+   "explanation": "Les modules permettent une programmation plus pointue que les macros et nécessitent VBA."
+  },
+  {
+   "question": "Par quoi doit-on commencer lors de la création d'une table ?",
+   "choices": [
+    "Saisir les données en mode feuille de données",
+    "Construire la structure en mode Création",
+    "Créer une requête",
+    "Créer un formulaire"
+   ],
+   "answer": 1,
+   "explanation": "On construit d'abord la structure (champs, types de données, propriétés) en mode Création."
+  },
+  {
+   "question": "Que garantit la clé primaire d'une table ?",
+   "choices": [
+    "Elle trie automatiquement les enregistrements",
+    "Elle chiffre les données",
+    "Elle interdit la création de doublons dans le champ qui la contient",
+    "Elle relie la table à un état"
+   ],
+   "answer": 2,
+   "explanation": "La clé primaire porte sur un champ à information unique (souvent NumeroAuto) et interdit les doublons."
+  },
+  {
+   "question": "Que se passe-t-il lorsqu'on supprime un champ en mode Création ?",
+   "choices": [
+    "Les données sont conservées dans une corbeille",
+    "Seul le nom du champ disparaît",
+    "Les données du champ sont définitivement supprimées pour tous les enregistrements, sans annulation possible",
+    "Le champ est simplement masqué"
+   ],
+   "answer": 2,
+   "explanation": "La suppression d'un champ efface définitivement ses données pour tous les enregistrements."
+  },
+  {
+   "question": "Comment sauvegarder durablement un filtre appliqué dans une table ?",
+   "choices": [
+    "En cliquant sur « Enregistrer le filtre »",
+    "En créant une requête",
+    "En créant un état",
+    "Les filtres sont sauvegardés automatiquement"
+   ],
+   "answer": 1,
+   "explanation": "Les filtres dans les tables sont éphémères ; pour les conserver, il faut créer des requêtes."
+  },
+  {
+   "question": "Quel critère permet d'obtenir tous les noms commençant par « du » (duchmol, dutronc, dufour…) ?",
+   "choices": [
+    "du?",
+    "du%",
+    "du*",
+    "#du#"
+   ],
+   "answer": 2,
+   "explanation": "L'étoile remplace une suite quelconque de caractères, le ? un seul caractère ; Access ne comprend pas le signe %."
+  },
+  {
+   "question": "Access est-il sensible à la casse (majuscules / minuscules) ?",
+   "choices": [
+    "Oui, toujours",
+    "Non, mais il faut faire attention aux accents",
+    "Non, et les accents sont aussi ignorés",
+    "Oui, mais pas pour les nombres"
+   ],
+   "answer": 1,
+   "explanation": "Access ne distingue pas majuscules et minuscules, mais il faut être attentif aux accents."
+  },
+  {
+   "question": "Quelle est la syntaxe correcte pour créer un champ calculé dans une requête ?",
+   "choices": [
+    "Total = (Quantite)*(Prix)",
+    "Total: [Quantite]*[Prix]",
+    "[Total] = Quantite*Prix",
+    "=Quantite*Prix"
+   ],
+   "answer": 1,
+   "explanation": "Nouvelle colonne : nom du champ, deux-points, puis le calcul avec les noms de champs entre crochets."
+  },
+  {
+   "question": "Comment rend-on une requête paramétrée (interactive) ?",
+   "choices": [
+    "En saisissant entre crochets le texte à afficher dans la ligne Critères",
+    "En saisissant le texte entre guillemets dans la ligne Tri",
+    "En cochant la case Afficher",
+    "En utilisant la ligne Opération"
+   ],
+   "answer": 0,
+   "explanation": "Le texte saisi entre crochets dans la ligne Critères s'affiche dans une boîte de dialogue à chaque exécution."
+  },
+  {
+   "question": "Quelle icône fait apparaître la ligne « Opération » pour réaliser des regroupements et statistiques ?",
+   "choices": [
+    "Le point d'exclamation (!)",
+    "Le signe Sigma (Totaux)",
+    "La clé primaire",
+    "L'entonnoir (filtre)"
+   ],
+   "answer": 1,
+   "explanation": "L'icône Sigma (Totaux) affiche la ligne Opération (Regroupement, Somme, Moyenne…)."
+  },
+  {
+   "question": "Pour afficher les 3 employés les mieux payés avec « Premières valeurs », que faut-il faire sur le champ Salaire ?",
+   "choices": [
+    "Le trier par ordre décroissant",
+    "Le trier par ordre croissant",
+    "Ne pas le trier",
+    "Le regrouper"
+   ],
+   "answer": 0,
+   "explanation": "Cela suppose que les salaires soient triés du plus élevé au plus faible, donc en tri décroissant."
+  },
+  {
+   "question": "Quelle requête action permet d'augmenter la prime de chaque employé de 100 € ?",
+   "choices": [
+    "Requête Ajout",
+    "Requête Suppression",
+    "Requête Création de table",
+    "Requête Mise à jour avec [prime]+100"
+   ],
+   "answer": 3,
+   "explanation": "La requête Mise à jour modifie les données d'un champ : on saisit [prime]+100 dans la ligne « Mise à jour »."
+  },
+  {
+   "question": "Quelle requête permet d'ajouter à une table des enregistrements provenant d'une autre table ?",
+   "choices": [
+    "Requête Ajout",
+    "Requête Analyse croisée",
+    "Requête Sélection",
+    "Requête Suppression"
+   ],
+   "answer": 0,
+   "explanation": "La requête Ajout ajoute à une table de destination des enregistrements d'une table d'origine, avec un critère éventuel."
+  },
+  {
+   "question": "De quoi une requête Analyse croisée est-elle l'équivalent dans Excel, et de quels champs a-t-elle besoin ?",
+   "choices": [
+    "D'un graphique ; 2 champs",
+    "D'une macro ; 1 champ",
+    "D'une mise en forme conditionnelle ; 4 champs",
+    "D'un tableau croisé dynamique ; en-tête de colonne, en-tête de ligne et valeur"
+   ],
+   "answer": 3,
+   "explanation": "Il faut un champ en-tête de colonne, au moins un champ en-tête de ligne (regroupés) et un champ valeur, généralement numérique."
+  },
+  {
+   "question": "Que permet « Appliquer l'intégrité référentielle » dans la fenêtre des relations, et comment est représentée la relation ?",
+   "choices": [
+    "Une relation un à plusieurs, représentée par une ligne avec les symboles 1 et infini",
+    "Une relation plusieurs à plusieurs, représentée par une ligne pointillée",
+    "La suppression des doublons, sans ligne",
+    "La copie d'une table, représentée par une flèche"
+   ],
+   "answer": 0,
+   "explanation": "Relation un à plusieurs, symbolisée par une ligne noire avec 1 et infini. Pour la supprimer : clic sur le lien puis touche Suppr."
+  },
+  {
+   "question": "Comment affecter une macro à un bouton de commande dans un formulaire ?",
+   "choices": [
+    "Catégorie « Divers » puis action « Exécuter une macro » dans l'assistant Bouton de commande",
+    "Catégorie « Applications » puis « Quitter »",
+    "Catégorie « Opérations sur état » puis « Imprimer »",
+    "Directement dans l'onglet Fichier > Options"
+   ],
+   "answer": 0,
+   "explanation": "En mode Création, on insère un bouton ; dans l'assistant : catégorie Divers, action Exécuter une macro, puis on choisit la macro."
+  }
+ ]
+}

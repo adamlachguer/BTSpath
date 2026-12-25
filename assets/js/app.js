@@ -1,5 +1,5 @@
 // BTSPath — main application: loads the data, routes between pages, renders views.
-// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/topics/LINUX (what comes up)  #/plan  #/request  #/about
+// Pages (hash routes): #/  #/subject/LINUX  #/quizzes  #/quiz/<id>  #/exam/LINUX/S3  #/review/LINUX  #/examens/LINUX (national exams)  #/topics/LINUX (what comes up)  #/databases/sql (database workshop)  #/plan  #/request  #/about
 
 import { icon, LOGO, SUBJECT_ICON } from "./icons.js";
 import * as store from "./store.js";
@@ -7,6 +7,7 @@ import * as offline from "./offline.js";
 import { renderQuiz } from "./quiz.js";
 import { renderLab } from "./terminal.js";
 import { REQUEST_FORM_URL, REQUEST_EMAIL } from "./config.js";
+import { renderWorkshop, workshopStats } from "./workshop.js";
 import { viewSubnet, mountSubnet, handleSubnetEvent } from "./subnet.js";
 
 const app = document.getElementById("app");
@@ -202,7 +203,7 @@ async function renderOfflineList() {
 // match: says if the item is highlighted for the current page.
 const NAV = [
   { href: "#/", label: "Home", icon: "home", match: (p) => p === "" },
-  { href: "#/cours", label: "Courses", icon: "book", match: (p) => /^(cours|subject)(\/|$)/.test(p) },
+  { href: "#/cours", label: "Courses", icon: "book", match: (p) => /^(cours|subject|databases)(\/|$)/.test(p) },
   { href: "#/quizzes", label: "Quizzes", icon: "quiz", match: (p) => /^(quiz|quizzes|lab|exam|review)(\/|$)/.test(p) },
   { href: "#/examens", label: "Exams", icon: "file", match: (p) => /^(examens|topics)(\/|$)/.test(p) },
   { href: "#/plan", label: "Planner", icon: "clock", match: (p) => p === "plan" },
@@ -245,7 +246,18 @@ function subjectList() {
       ${st.revised + st.learning ? `<div class="subject-progress">${progressBar(st, s.name)}<span class="muted">${st.revised} revised · ${st.learning} in progress</span></div>` : ""}
       ${icon("arrow", 20)}
     </a></li>`;
-  }).join("")}</ul>`;
+  }).join("")}${databasesRow()}</ul>`;
+}
+
+// Databases has no course files: its row opens the workshop.
+function databasesRow() {
+  const st = workshopStats();
+  return `<li><a class="subject-row" href="#/databases">
+      ${icon("database", 28)}
+      <div><h3>Databases</h3><p class="muted">Database workshop: MCD, MLD, algebra, SQL, Access</p></div>
+      ${st.revised ? `<div class="subject-progress">${progressBar(st, "Databases")}<span class="muted">${st.revised} of ${st.total} done</span></div>` : ""}
+      ${icon("arrow", 20)}
+    </a></li>`;
 }
 
 function viewCourses() {
@@ -990,6 +1002,18 @@ function viewAbout() {
   </section>`;
 }
 
+function databasesProgress() {
+  const st = workshopStats();
+  return `<div class="progress-card">
+      <div class="progress-head">
+        <div><h3>Databases</h3><p class="muted">${st.revised} of ${st.total} questions of the workshop done</p></div>
+        <strong class="progress-pct">${st.pct}%</strong>
+      </div>
+      ${progressBar(st, "Databases")}
+      <p><a href="#/databases">Database workshop</a></p>
+    </div>`;
+}
+
 function viewProgress() {
   const all = stats(manifest.resources);
   const rows = manifest.subjects.map((s) => {
@@ -1013,7 +1037,7 @@ function viewProgress() {
       <h1>My progress</h1>
       <p class="muted">${all.revised} of ${all.total} chapters revised (${all.pct}%). Saved in this browser, on this device.</p>
     </div>
-    <div class="progress-grid">${rows}</div>
+    <div class="progress-grid">${rows}${databasesProgress()}</div>
 
     <h2 class="block-title">Backup or transfer</h2>
     <div class="tiles-2">
@@ -1156,7 +1180,7 @@ async function route() {
   }
   renderChrome(path);
   // to keep the keyboard on the tabs of the exam pages
-  const fromTab = [".exam-switch a", ".topics-page .tab", ".exams-page .tab"].find((x) => document.activeElement?.matches(x));
+  const fromTab = [".exam-switch a", ".topics-page .tab", ".exams-page .tab", ".ws-tabs .tab"].find((x) => document.activeElement?.matches(x));
   const [page, arg, arg2] = path.split("/");
   try {
     if (page === "") app.innerHTML = viewHome();
@@ -1174,13 +1198,14 @@ async function route() {
     else if (page === "tools") { app.innerHTML = viewSubnet(); mountSubnet(); }
     else if (page === "progress") app.innerHTML = viewProgress();
     else if (page === "offline") { app.innerHTML = viewOffline(); renderOfflineList(); }
+    else if (page === "databases") await renderWorkshop(app, arg);
     else if (page === "plan") app.innerHTML = viewPlan();
     else app.innerHTML = viewNotFound();
   } catch (err) {
     console.error(err);
     app.innerHTML = `<section class="container section">${emptyState("info", "This page could not be loaded", esc(err.message))}</section>`;
   }
-  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", topics: "What comes up?", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
+  const titles = { "": "", cours: "Courses", subject: subjectById(arg)?.name, databases: "Database workshop", quizzes: "Quizzes", quiz: "Quiz", exam: "Mock exam", examens: "National exams", topics: "What comes up?", review: "Review my mistakes", lab: "Terminal", request: "Request a resource", about: "About", tools: "IPv4 calculator", progress: "My progress", plan: "Revision planner", offline: "Offline files" };
   document.querySelector("#footer-request").hidden = !CAN_REQUEST;
   document.title = titles[page] ? `${titles[page]} · BTSPath` : "BTSPath";
   window.scrollTo(0, 0);
@@ -1465,7 +1490,7 @@ iosBox.addEventListener("click", (e) => {
 
 // The two small messages at the bottom. Nothing appears during a quiz or a terminal, so a reload never loses answers.
 function updateNotices(page = location.hash.replace(/^#\/?/, "").split("/")[0]) {
-  updateBox.hidden = !newVersion || ["quiz", "exam", "review", "lab"].includes(page);
+  updateBox.hidden = !newVersion || ["quiz", "exam", "review", "lab", "databases"].includes(page);
   iosBox.hidden = !(isIos && !isInstalled && !store.isIosHelpClosed() && page === "" && updateBox.hidden);
 }
 

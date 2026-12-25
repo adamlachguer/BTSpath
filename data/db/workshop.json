@@ -1,0 +1,537 @@
+{
+ "mcd": [
+  {
+   "id": "entites",
+   "type": "pick",
+   "task": "Quelles sont les trois entités du MCD ?",
+   "options": [
+    "Statut",
+    "Étudiant",
+    "Niveau",
+    "Filière",
+    "Frais d'inscription",
+    "Année scolaire",
+    "Adresse",
+    "Date d'inscription"
+   ],
+   "answer": [
+    "Étudiant",
+    "Filière",
+    "Année scolaire"
+   ],
+   "hint": "Une entité se suffit à elle-même et possède ses propres propriétés. Relisez la phrase : « Un étudiant peut s'inscrire à une filière pour une année scolaire donnée ».",
+   "explain": "ÉTUDIANT, FILIÈRE et ANNÉE_SCOLAIRE. Le statut, le niveau, l'adresse, la date et les frais sont des propriétés."
+  },
+  {
+   "id": "identifiants",
+   "type": "match",
+   "task": "Choisissez l'identifiant de chaque entité.",
+   "rows": [
+    {
+     "label": "ÉTUDIANT",
+     "answer": "numEtudiant",
+     "options": [
+      "nom",
+      "email",
+      "numEtudiant",
+      "dateNaissance"
+     ]
+    },
+    {
+     "label": "FILIÈRE",
+     "answer": "codeFilière",
+     "options": [
+      "intitulé",
+      "codeFilière",
+      "durée",
+      "nbPlaces"
+     ]
+    },
+    {
+     "label": "ANNÉE_SCOLAIRE",
+     "answer": "codeAnnée",
+     "options": [
+      "codeAnnée",
+      "libellé",
+      "dateDébut",
+      "dateFin"
+     ]
+    }
+   ],
+   "hint": "L'identifiant est unique : deux lignes ne peuvent pas avoir la même valeur.",
+   "explain": "numEtudiant, codeFilière et codeAnnée. L'identifiant (clé primaire) est unique et il est souligné dans le MCD."
+  },
+  {
+   "id": "ternaire",
+   "type": "match",
+   "task": "INSCRIRE relie les trois entités. Quel est le type de cette association ?",
+   "rows": [
+    {
+     "label": "INSCRIRE",
+     "answer": "ternaire",
+     "options": [
+      "binaire",
+      "ternaire",
+      "réflexive"
+     ]
+    }
+   ],
+   "hint": "Comptez les entités reliées par l'association.",
+   "explain": "Une association qui relie trois entités est une association ternaire. Une inscription concerne à la fois un étudiant, une filière et une année scolaire."
+  },
+  {
+   "id": "cardinalites",
+   "type": "match",
+   "task": "Choisissez les cardinalités entre chaque entité et INSCRIRE.",
+   "options": [
+    "0,1",
+    "1,1",
+    "0,n",
+    "1,n"
+   ],
+   "rows": [
+    {
+     "label": "ÉTUDIANT",
+     "answer": "0,n"
+    },
+    {
+     "label": "FILIÈRE",
+     "answer": "0,n"
+    },
+    {
+     "label": "ANNÉE_SCOLAIRE",
+     "answer": "0,n"
+    }
+   ],
+   "hint": "Minimum : est-ce qu'une ligne peut exister sans aucune inscription ? Maximum : peut-elle avoir plusieurs inscriptions ?",
+   "explain": "Le TD donne (0,n) des trois côtés. Cours Merise : dans une ternaire, les cardinalités sont des 0,n ou, plus généralement, de la forme a,n.",
+   "check": "Justification : un étudiant peut être enregistré sans inscription (0) ou s'inscrire plusieurs années (n) ; une filière peut n'avoir aucun inscrit (0) ou en avoir jusqu'à 30 par an (n) ; une année scolaire peut être créée avant les inscriptions (0) puis en recevoir plusieurs (n)."
+  },
+  {
+   "id": "portees",
+   "type": "pick",
+   "task": "Quelles propriétés sont portées par l'association INSCRIRE ?",
+   "options": [
+    "niveau",
+    "nom",
+    "dateInscription",
+    "intitulé",
+    "statut",
+    "nbPlaces",
+    "fraisInscription",
+    "libellé"
+   ],
+   "answer": [
+    "niveau",
+    "dateInscription",
+    "statut",
+    "fraisInscription"
+   ],
+   "hint": "Cherchez ce qui change d'une inscription à l'autre pour le même étudiant.",
+   "explain": "dateInscription, niveau, statut et fraisInscription : ce sont les propriétés portées par l'association.",
+   "check": "Justification : ces valeurs dépendent de l'étudiant, de la filière et de l'année ensemble. Dans le TD, Youssef Alaoui est en 1ère année en A2526 et en 2ème année en A2627 : dans ÉTUDIANT, on ne pourrait garder qu'un seul niveau."
+  }
+ ],
+ "mld": [
+  {
+   "id": "tables",
+   "type": "pick",
+   "task": "Quelles tables obtient-on en passant du MCD au MLD ?",
+   "options": [
+    "NIVEAU",
+    "ÉTUDIANT",
+    "INSCRIPTION",
+    "STATUT",
+    "FILIÈRE",
+    "PAIEMENT",
+    "ANNÉE_SCOLAIRE"
+   ],
+   "answer": [
+    "ÉTUDIANT",
+    "INSCRIPTION",
+    "FILIÈRE",
+    "ANNÉE_SCOLAIRE"
+   ],
+   "hint": "Chaque entité devient une table. Regardez aussi l'association : ses trois cardinalités maximales sont n.",
+   "explain": "Chaque entité correspond à une table. INSCRIRE n'a que des cardinalités de la forme X,n : c'est une CIM, elle correspond donc aussi à une table, INSCRIPTION."
+  },
+  {
+   "id": "cles",
+   "type": "match",
+   "task": "Choisissez la clé primaire de chaque table issue d'une entité.",
+   "rows": [
+    {
+     "label": "ÉTUDIANT",
+     "answer": "numEtudiant",
+     "options": [
+      "nom",
+      "numEtudiant",
+      "téléphone",
+      "email"
+     ]
+    },
+    {
+     "label": "FILIÈRE",
+     "answer": "codeFilière",
+     "options": [
+      "codeFilière",
+      "intitulé",
+      "durée",
+      "nbPlaces"
+     ]
+    },
+    {
+     "label": "ANNÉE_SCOLAIRE",
+     "answer": "codeAnnée",
+     "options": [
+      "dateDébut",
+      "libellé",
+      "codeAnnée",
+      "dateFin"
+     ]
+    }
+   ],
+   "hint": "L'identifiant de l'entité devient la clé primaire de la table.",
+   "explain": "L'identifiant de chaque entité devient la clé primaire de sa table. Elle est soulignée."
+  },
+  {
+   "id": "cle-composee",
+   "type": "pick",
+   "task": "Quels attributs forment la clé primaire de INSCRIPTION ?",
+   "options": [
+    "statut",
+    "numEtudiant",
+    "dateInscription",
+    "codeFilière",
+    "codeAnnée",
+    "niveau",
+    "fraisInscription"
+   ],
+   "answer": [
+    "numEtudiant",
+    "codeFilière",
+    "codeAnnée"
+   ],
+   "hint": "La clé d'une association est formée avec les clés des entités qu'elle relie.",
+   "explain": "(numEtudiant, codeFilière, codeAnnée) : une clé primaire composée, formée de la clé primaire de chaque entité reliée."
+  },
+  {
+   "id": "etrangeres",
+   "type": "pick",
+   "task": "Quels attributs de INSCRIPTION sont des clés étrangères (#) ?",
+   "options": [
+    "niveau",
+    "codeAnnée",
+    "statut",
+    "numEtudiant",
+    "fraisInscription",
+    "codeFilière",
+    "dateInscription"
+   ],
+   "answer": [
+    "codeAnnée",
+    "numEtudiant",
+    "codeFilière"
+   ],
+   "hint": "Une clé étrangère contient la valeur de la clé primaire d'une autre table.",
+   "explain": "#numEtudiant, #codeFilière et #codeAnnée. Ici, les clés étrangères font aussi partie de la clé primaire."
+  },
+  {
+   "id": "references",
+   "type": "match",
+   "task": "Chaque clé étrangère fait référence à quelle table ?",
+   "options": [
+    "ANNÉE_SCOLAIRE",
+    "ÉTUDIANT",
+    "FILIÈRE",
+    "INSCRIPTION"
+   ],
+   "rows": [
+    {
+     "label": "#numEtudiant",
+     "answer": "ÉTUDIANT"
+    },
+    {
+     "label": "#codeFilière",
+     "answer": "FILIÈRE"
+    },
+    {
+     "label": "#codeAnnée",
+     "answer": "ANNÉE_SCOLAIRE"
+    }
+   ],
+   "hint": "Cherchez la table où cet attribut est la clé primaire.",
+   "explain": "Chaque clé étrangère fait référence à la clé primaire de sa table d'origine."
+  }
+ ],
+ "algebra": [
+  {
+   "id": "a1",
+   "type": "algebra",
+   "task": "Nom et prénom des étudiants de Kénitra.",
+   "choices": [
+    "σ{nom, prenom}(π{adresse = 'Kénitra'}(ETUDIANT))",
+    "π{nom, prenom}(ETUDIANT)",
+    "π{nom, prenom}(σ{adresse = 'Kénitra'}(ETUDIANT))",
+    "σ{adresse = 'Kénitra'}(ETUDIANT)"
+   ],
+   "answer": 2,
+   "sql": "SELECT nom, prenom FROM etudiant WHERE adresse = 'Kénitra';",
+   "explain": "σ choisit les lignes (Kénitra), puis π garde les colonnes nom et prenom.",
+   "source": "Exercice 1"
+  },
+  {
+   "id": "a2",
+   "type": "algebra",
+   "task": "Étudiants nés en 2008.",
+   "choices": [
+    "σ{dateNaissance ≥ '2008-01-01' ∧ dateNaissance ≤ '2008-12-31'}(ETUDIANT)",
+    "π{dateNaissance}(ETUDIANT)",
+    "σ{dateNaissance ≤ '2008-01-01'}(ETUDIANT)",
+    "σ{dateNaissance < '2008-01-01' ∧ dateNaissance > '2008-12-31'}(ETUDIANT)"
+   ],
+   "answer": 0,
+   "sql": "SELECT * FROM etudiant WHERE dateNaissance BETWEEN '2008-01-01' AND '2008-12-31';",
+   "explain": "Les deux conditions doivent être vraies ensemble : on les relie avec ∧ (et).",
+   "source": "Exercice 2"
+  },
+  {
+   "id": "a3",
+   "type": "algebra",
+   "task": "Intitulés des filières qui ont des inscrits.",
+   "choices": [
+    "π{intitule}(FILIERE)",
+    "σ{intitule}(FILIERE ⋈ INSCRIPTION)",
+    "π{codeFiliere}(INSCRIPTION)",
+    "π{intitule}(FILIERE ⋈ INSCRIPTION)"
+   ],
+   "answer": 3,
+   "sql": "SELECT DISTINCT f.intitule FROM filiere f INNER JOIN inscription i ON f.codeFiliere = i.codeFiliere;",
+   "explain": "La jointure garde seulement les filières présentes dans INSCRIPTION. La projection supprime les doublons, d'où DISTINCT en SQL.",
+   "source": "Exercice 3"
+  },
+  {
+   "id": "a4",
+   "type": "algebra",
+   "task": "Villes des étudiants inscrits en ELT.",
+   "choices": [
+    "π{adresse}(σ{codeFiliere = 'ELT'}(ETUDIANT))",
+    "π{adresse}(σ{codeFiliere = 'ELT'}(ETUDIANT ⋈ INSCRIPTION))",
+    "σ{codeFiliere = 'ELT'}(ETUDIANT ⋈ INSCRIPTION)",
+    "π{adresse}(ETUDIANT ⋈ INSCRIPTION)"
+   ],
+   "answer": 1,
+   "sql": "SELECT DISTINCT e.adresse FROM etudiant e INNER JOIN inscription i ON e.numEtudiant = i.numEtudiant WHERE i.codeFiliere = 'ELT';",
+   "explain": "codeFiliere est dans INSCRIPTION et adresse est dans ETUDIANT : il faut la jointure.",
+   "source": "Exercice 4"
+  },
+  {
+   "id": "a5",
+   "type": "algebra",
+   "task": "Étudiants de Rabat inscrits en SRI.",
+   "choices": [
+    "σ{adresse = 'Rabat' ∧ codeFiliere = 'SRI'}(ETUDIANT ⋈ INSCRIPTION)",
+    "σ{adresse = 'Rabat' ∨ codeFiliere = 'SRI'}(ETUDIANT ⋈ INSCRIPTION)",
+    "σ{adresse = 'Rabat'}(ETUDIANT)",
+    "σ{codeFiliere = 'SRI'}(ETUDIANT ⋈ INSCRIPTION)"
+   ],
+   "answer": 0,
+   "sql": "SELECT e.nom, e.prenom FROM etudiant e INNER JOIN inscription i ON e.numEtudiant = i.numEtudiant WHERE e.adresse = 'Rabat' AND i.codeFiliere = 'SRI';",
+   "explain": "Les deux conditions sont obligatoires : ∧ (et), pas ∨ (ou). Comme dans le cours, le tableau montre seulement nom et prenom.",
+   "source": "Exercice 5"
+  },
+  {
+   "id": "a6",
+   "type": "algebra",
+   "task": "Années scolaires sans aucune inscription.",
+   "choices": [
+    "π{codeAnnee}(ANNEE_SCOLAIRE ⋈ INSCRIPTION)",
+    "π{codeAnnee}(INSCRIPTION) − π{codeAnnee}(ANNEE_SCOLAIRE)",
+    "π{codeAnnee}(ANNEE_SCOLAIRE) − π{codeAnnee}(INSCRIPTION)",
+    "π{codeAnnee}(ANNEE_SCOLAIRE) ∩ π{codeAnnee}(INSCRIPTION)"
+   ],
+   "answer": 2,
+   "sql": "SELECT codeAnnee FROM annee_scolaire EXCEPT SELECT codeAnnee FROM inscription;",
+   "explain": "On enlève de toutes les années celles qui ont une inscription. La différence n'est pas commutative : l'ordre compte.",
+   "source": "Exercice 6"
+  },
+  {
+   "id": "a7",
+   "type": "algebra",
+   "task": "Nombre d'inscrits par filière, avec l'intitulé de la filière.",
+   "choices": [
+    "π{intitule, nb}(FILIERE ⋈ INSCRIPTION)",
+    "γ{intitule ; COUNT(*) → nb}(FILIERE)",
+    "γ{intitule ; SUM(nbPlaces) → nb}(FILIERE ⋈ INSCRIPTION)",
+    "γ{intitule ; COUNT(*) → nb}(FILIERE ⋈ INSCRIPTION)"
+   ],
+   "answer": 3,
+   "sql": "SELECT f.intitule, COUNT(*) AS nb FROM filiere f INNER JOIN inscription i ON f.codeFiliere = i.codeFiliere GROUP BY f.intitule;",
+   "explain": "γ groupe par intitulé, puis compte les lignes de chaque groupe.",
+   "source": "Exercice 7"
+  },
+  {
+   "id": "a8",
+   "type": "algebra",
+   "task": "Villes qui comptent plus de 12 étudiants.",
+   "choices": [
+    "σ{adresse > 12}(ETUDIANT)",
+    "σ{nb > 12}(γ{adresse ; COUNT(*) → nb}(ETUDIANT))",
+    "γ{adresse ; COUNT(*) → nb}(σ{numEtudiant > 12}(ETUDIANT))",
+    "γ{adresse ; COUNT(*) → nb}(ETUDIANT)"
+   ],
+   "answer": 1,
+   "sql": "SELECT adresse, COUNT(*) AS nb FROM etudiant GROUP BY adresse HAVING COUNT(*) > 12;",
+   "explain": "On compte d'abord avec γ, puis on filtre le résultat avec σ. En SQL, ce filtre s'écrit HAVING.",
+   "source": "Exercice 8"
+  },
+  {
+   "id": "a9",
+   "type": "algebra",
+   "task": "Prénoms communs aux étudiants de Rabat et de Salé.",
+   "choices": [
+    "R ∪ S",
+    "R − S",
+    "R ∩ S",
+    "R × S"
+   ],
+   "answer": 2,
+   "sql": "SELECT prenom FROM etudiant WHERE adresse = 'Rabat' INTERSECT SELECT prenom FROM etudiant WHERE adresse = 'Salé';",
+   "explain": "L'intersection ∩ garde les tuples présents à la fois dans R et dans S.",
+   "source": "3.2 Intersection",
+   "given": [
+    "R = π{prenom}(σ{adresse = 'Rabat'}(ETUDIANT))",
+    "S = π{prenom}(σ{adresse = 'Salé'}(ETUDIANT))"
+   ]
+  },
+  {
+   "id": "a10",
+   "type": "algebra",
+   "task": "Toutes les combinaisons filière et année scolaire.",
+   "choices": [
+    "π{codeFiliere, codeAnnee}(FILIERE ∪ ANNEE_SCOLAIRE)",
+    "π{codeFiliere, codeAnnee}(INSCRIPTION)",
+    "π{codeFiliere, codeAnnee}(FILIERE ∩ ANNEE_SCOLAIRE)",
+    "π{codeFiliere, codeAnnee}(FILIERE × ANNEE_SCOLAIRE)"
+   ],
+   "answer": 3,
+   "sql": "SELECT f.codeFiliere, a.codeAnnee FROM filiere f CROSS JOIN annee_scolaire a;",
+   "explain": "Le produit cartésien associe chaque filière à chaque année : 3 × 2 = 6 tuples.",
+   "source": "3.4 Produit cartésien"
+  }
+ ],
+ "sql": [
+  {
+   "id": "q13",
+   "type": "sql",
+   "number": 13,
+   "task": "Afficher la liste de tous les étudiants par ordre alphabétique.",
+   "hint": "Une seule table. ORDER BY trie : d'abord par nom, puis par prenom.",
+   "sql": "SELECT *\nFROM etudiant\nORDER BY nom, prenom;",
+   "ordered": true,
+   "accept": [
+    "SELECT nom, prenom FROM etudiant ORDER BY nom, prenom",
+    "SELECT numEtudiant, nom, prenom FROM etudiant ORDER BY nom, prenom"
+   ]
+  },
+  {
+   "id": "q14",
+   "type": "sql",
+   "number": 14,
+   "task": "Afficher les étudiants inscrits en filière SRI pour l'année A2627.",
+   "hint": "Il faut deux tables : INNER JOIN sur numEtudiant, puis deux conditions dans WHERE avec AND.",
+   "sql": "SELECT e.nom, e.prenom\nFROM etudiant AS e\nINNER JOIN inscription AS i ON e.numEtudiant = i.numEtudiant\nWHERE i.codeFiliere = 'SRI'\n  AND i.codeAnnee = 'A2627';",
+   "accept": [
+    "SELECT e.* FROM etudiant e JOIN inscription i ON e.numEtudiant = i.numEtudiant WHERE i.codeFiliere='SRI' AND i.codeAnnee='A2627'",
+    "SELECT e.numEtudiant, e.nom, e.prenom FROM etudiant e JOIN inscription i ON e.numEtudiant = i.numEtudiant WHERE i.codeFiliere='SRI' AND i.codeAnnee='A2627'"
+   ]
+  },
+  {
+   "id": "q15",
+   "type": "sql",
+   "number": 15,
+   "task": "Afficher le nom, le prénom, la filière et le statut de chaque inscription (jointure).",
+   "hint": "Trois tables, donc deux INNER JOIN : etudiant avec inscription, puis inscription avec filiere.",
+   "sql": "SELECT e.nom, e.prenom, f.intitule, i.statut\nFROM etudiant AS e\nINNER JOIN inscription AS i ON e.numEtudiant = i.numEtudiant\nINNER JOIN filiere AS f     ON i.codeFiliere = f.codeFiliere;",
+   "accept": [
+    "SELECT e.nom, e.prenom, i.codeFiliere, i.statut FROM etudiant e JOIN inscription i ON e.numEtudiant = i.numEtudiant "
+   ]
+  },
+  {
+   "id": "q16",
+   "type": "sql",
+   "number": 16,
+   "task": "Afficher les inscriptions dont le statut est validée.",
+   "hint": "Une seule table, avec une condition WHERE sur statut. N'oubliez pas les accents.",
+   "sql": "SELECT *\nFROM inscription\nWHERE statut = 'validée';"
+  },
+  {
+   "id": "q17",
+   "type": "sql",
+   "number": 17,
+   "task": "Compter le nombre d'inscriptions validées par filière.",
+   "hint": "COUNT(*) compte les lignes et GROUP BY fait un groupe par filière.",
+   "sql": "SELECT codeFiliere, COUNT(*) AS nbValidees\nFROM inscription\nWHERE statut = 'validée'\nGROUP BY codeFiliere;",
+   "accept": [
+    "SELECT f.intitule, COUNT(*) FROM inscription i JOIN filiere f ON f.codeFiliere=i.codeFiliere WHERE i.statut='validée' GROUP BY f.codeFiliere"
+   ]
+  },
+  {
+   "id": "q18",
+   "type": "sql",
+   "number": 18,
+   "task": "Afficher le total des frais d'inscription perçus pour l'année 2026-2027 (inscriptions validées uniquement).",
+   "hint": "SUM additionne une colonne. L'année 2026-2027 a le code A2627.",
+   "sql": "SELECT SUM(fraisInscription) AS totalFrais\nFROM inscription\nWHERE statut = 'validée'\n  AND codeAnnee = 'A2627';"
+  },
+  {
+   "id": "q19",
+   "type": "sql",
+   "number": 19,
+   "task": "Afficher les étudiants qui n'ont aucune inscription validée.",
+   "hint": "Écrivez d'abord la liste des numEtudiant qui ont une inscription validée, puis utilisez NOT IN.",
+   "sql": "SELECT nom, prenom\nFROM etudiant\nWHERE numEtudiant NOT IN (\n    SELECT numEtudiant\n    FROM inscription\n    WHERE statut = 'validée'\n);",
+   "showTd": true,
+   "accept": [
+    "SELECT * FROM etudiant WHERE numEtudiant NOT IN (SELECT numEtudiant FROM inscription WHERE statut='validée')",
+    "SELECT numEtudiant, nom, prenom FROM etudiant WHERE numEtudiant NOT IN (SELECT numEtudiant FROM inscription WHERE statut='validée')"
+   ],
+   "note": "0 ligne avec les 90 étudiants : tout le monde est validé."
+  },
+  {
+   "id": "q20",
+   "type": "sql",
+   "number": 20,
+   "task": "Afficher les filières pour lesquelles le nombre d'inscriptions validées en 2026-2027 est supérieur ou égal à 1.",
+   "hint": "Groupez par filière, puis filtrez les groupes avec HAVING (WHERE filtre les lignes, HAVING filtre les groupes).",
+   "sql": "SELECT codeFiliere, COUNT(*) AS nbValidees\nFROM inscription\nWHERE statut = 'validée'\n  AND codeAnnee = 'A2627'\nGROUP BY codeFiliere\nHAVING COUNT(*) >= 1;",
+   "accept": [
+    "SELECT DISTINCT codeFiliere FROM inscription WHERE statut='validée' AND codeAnnee='A2627'",
+    "SELECT DISTINCT f.intitule FROM inscription i JOIN filiere f ON f.codeFiliere=i.codeFiliere WHERE statut='validée' AND codeAnnee='A2627'",
+    "SELECT f.intitule, COUNT(*) FROM inscription i JOIN filiere f ON f.codeFiliere=i.codeFiliere WHERE statut='validée' AND codeAnnee='A2627' GROUP BY f.codeFiliere"
+   ]
+  },
+  {
+   "id": "q21",
+   "type": "sql",
+   "number": 21,
+   "task": "Calculer le nombre de places restantes par filière pour l'année A2627.",
+   "hint": "nbPlaces moins le nombre d'inscriptions validées. Avec LEFT JOIN, une filière sans inscription reste dans le résultat.",
+   "sql": "SELECT f.codeFiliere,\n       f.nbPlaces - COUNT(i.numEtudiant) AS placesRestantes\nFROM filiere AS f\nLEFT JOIN inscription AS i\n       ON f.codeFiliere = i.codeFiliere\n      AND i.codeAnnee = 'A2627'\n      AND i.statut = 'validée'\nGROUP BY f.codeFiliere, f.nbPlaces;",
+   "accept": [
+    "SELECT f.intitule, f.nbPlaces - COUNT(i.numEtudiant) FROM filiere f LEFT JOIN inscription i ON f.codeFiliere=i.codeFiliere AND i.codeAnnee='A2627' AND i.statut='validée' GROUP BY f.codeFiliere"
+   ]
+  },
+  {
+   "id": "q22",
+   "type": "sql",
+   "number": 22,
+   "task": "Passer à 'validée' le statut de l'inscription d'Omar El Idrissi.",
+   "hint": "UPDATE … SET … WHERE. Une sous-requête sur etudiant donne le numéro d'Omar.",
+   "sql": "UPDATE inscription\nSET statut = 'validée'\nWHERE numEtudiant = (\n    SELECT numEtudiant\n    FROM etudiant\n    WHERE nom = 'El Idrissi' AND prenom = 'Omar'\n);",
+   "update": true,
+   "showTd": true,
+   "note": "0 ligne modifiée avec les 90 étudiants : Omar El Idrissi existe seulement dans le petit exemple du TD."
+  }
+ ]
+}

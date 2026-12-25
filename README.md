@@ -24,6 +24,8 @@ BTSpath/
 │     ├─ icons.js             SVG icons + logo
 │     ├─ subnet.js            IPv4 subnet + VLSM calculator (page "IPv4 calculator")
 │     ├─ offline.js           files kept offline
+│     ├─ workshop.js          database workshop (MCD, MLD, algebra, SQL, Access)
+│     ├─ lib/                 sql.js (SQLite in the browser, MIT licence)
 │     └─ config.js            settings (resource-request form link)
 ├─ sw.js                      service worker: offline mode
 ├─ manifest.webmanifest       makes the site installable as an app
@@ -33,6 +35,7 @@ BTSpath/
 │  └─ quizzes/
 │     ├─ index.json           list of available quizzes
 │     └─ demo-btspath.json    demonstration quiz
+├─ data/db/                   questions and SQLite database of the workshop (tools/build_db.py)
 ├─ tools/build_manifest.py    builds data/manifest.json from the resources/ folder
 ├─ tools/build_exams.py       builds data/exams.json from the resources/*-EXAM NATIONAL/ folders
 └─ resources/                 your course files: SUBJECT/SEMESTER/file

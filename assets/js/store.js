@@ -3,7 +3,7 @@
 
 const KEY = "btspath:v1";
 
-const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {}, iosHelpClosed: false });
+const defaults = () => ({ progress: {}, last: null, quizBest: {}, labs: {}, theme: null, days: [], exam: null, mistakes: {}, examsDone: {}, db: {}, iosHelpClosed: false });
 
 let state = defaults();
 try {
@@ -126,6 +126,16 @@ export function setLab(labId, value) {
   save();
 }
 
+// Database workshop: { mcd: { done: [question ids], helped: [question ids] }, mld: … }
+export function getDb(step) {
+  return state.db[step] ?? { done: [], helped: [] };
+}
+
+export function setDb(step, value) {
+  state.db[step] = value;
+  save();
+}
+
 // ---------- backup / restore (moves progress to another device by file) ----------
 
 export function exportBackup() {
@@ -156,7 +166,13 @@ export function importBackup(text) {
   }
   const examsDone = {};
   for (const [id, v] of Object.entries(file.data.examsDone || {})) if (v === true) examsDone[id] = true;
-  state = { ...state, progress, quizBest, labs, days, exam, mistakes, examsDone, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
+  const db = {};
+  const texts = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  for (const id of ["mcd", "mld", "algebra", "sql"]) {
+    const v = file.data.db?.[id];
+    if (v) db[id] = { done: texts(v.done), helped: texts(v.helped) };
+  }
+  state = { ...state, progress, quizBest, labs, days, exam, mistakes, examsDone, db, last: file.data.last?.id ? { id: String(file.data.last.id), at: Number(file.data.last.at) || 0 } : null };
   save();
   return Object.keys(progress).length;
 }
